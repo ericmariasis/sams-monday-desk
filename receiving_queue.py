@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 from datetime import date
+import hashlib
+import json
 import re
 
 from order_recovery import AS_OF, RECEIPT_DATE, plan_with_promises
@@ -118,6 +120,16 @@ def rank(source, shipments, receipts, window="week", promises=()):
             "receipts": sorted(receipts, key=lambda row: (row["receivedOn"], row["lotId"]))}
 
 
+def forecast_revision(source, shipments, receipts, promises):
+    """Identify the actual inputs even if a change leaves the ready count unchanged."""
+    # IRIS can return inventory in any order. Stock availability and expiry still matter.
+    inventory = sorted(source["lots"], key=lambda row: row["id"])
+    snapshot = [{**source, "lots": inventory}, shipments, receipts, promises,
+                GOLDEN_CALL_DATES, ASSUMED_EXPIRY]
+    encoded = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
 def call_date_comparison(source, shipments, receipts, promises=()):
     """Compare one truck's two offers with independent calls on every other pending shipment."""
     floor = earliest_arrival(receipts)
@@ -171,6 +183,7 @@ def call_date_comparison(source, shipments, receipts, promises=()):
         dates[day] = {"ranking": [{"id": offer["id"], "gain": offer["gain"]} for offer in offers]}
 
     return {"status": "available", "golden": GOLDEN_CALL_SHIPMENT, "assumedReceiptFloor": floor,
+            "forecastRevision": forecast_revision(source, shipments, receipts, promises),
             "assumedExpiry": ASSUMED_EXPIRY, "baseline": baseline["ready"], "total": baseline["total"],
             "shipments": [{key: truck[key] for key in ("id", "supplier", "availableOn", "lines")}
                           for truck, _ in pending.values()],

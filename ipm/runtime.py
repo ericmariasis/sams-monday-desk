@@ -163,9 +163,11 @@ def store_tickets(issue, order_id):
                       separators=(",", ":"))
 
 
-def ticket(issue, action, report_id, units):
+def ticket(issue, action, report_id, units, station=""):
+    from .audit import record_edit
     f = fixture()
     body = json.dumps({"reportId":report_id,"heldUnits":int(units)}) if action=="save" else None
+    previous = json.loads(crew_report(issue, json.dumps(f["reports"]))) if body else None
     crew = json.loads(crew_report(issue,json.dumps(f["reports"]),body))
     if "error" in crew:
         return json.dumps(crew)
@@ -186,6 +188,8 @@ def ticket(issue, action, report_id, units):
                          "lines": t["lines"], "beforeShortages": t["before"]["shortages"],
                          "releasedPick": {**released_pick, "bin": bins[B02]} if released_pick else None})
         crew["releaseImpact"] = {**comparison, "tickets": rows}
+    if body:
+        record_edit(previous, crew, station)
     return json.dumps({**crew,"history":[{k:r[k] for k in ("reportId","heldUnits","recordedAt")} for r in crew["history"]],
                        "orderId":order["orderId"],"shipDate":order["shipDate"],"ready":order["after"]["ready"],
                        "totalOrders":impact["total"],"readyOrders":impact["afterReady"],"barkPick":pick,"expiry":original["expiry"],

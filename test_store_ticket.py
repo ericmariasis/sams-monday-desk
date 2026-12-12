@@ -103,10 +103,19 @@ class DispatchTests(unittest.TestCase):
 
     def test_return_links_and_no_saved_count(self):
         body=self.page()
-        self.assertIn('href="/">Return to Hilltop',body)
+        self.assertIn('href="/">Return to the B02 inspection shift',body)
+        self.assertNotIn("Hilltop",body)
         self.assertNotIn('href="/ticket"',body)
         self.assertNotIn("broken seal",body)
         self.assertNotIn("1,529",body)
+
+    def test_hilltop_keeps_its_own_return_link(self):
+        self.w.request.return_value["state"]["orderId"]=self.order
+        self.w.store_tickets.return_value["customer"]="Hilltop General Store"
+        self.record["customer"]="Hilltop General Store"
+        body=self.w.dated_ticket(self.order).decode()
+        self.assertIn('href="/">Return to Hilltop',body)
+        self.assertNotIn('Return to the B02 inspection shift',body)
 
     def test_unknown_basket_unit_needs_review(self):
         self.shipment("A",2,unit="basket")

@@ -63,10 +63,13 @@ ClassMethod Dispatch(orderId As %String) As %String(MAXLEN = "") [ Language = py
     return dispatch(orderId)
 }
 
-ClassMethod Save(issueUid As %String, reportId As %String, heldUnits As %String) As %String
+ClassMethod Save(issueUid As %String, reportId As %String, heldUnits As %String, station As %String = "") As %String
 {
     if (heldUnits'?1.N)||($length(heldUnits)>7) { return "{""error"":""invalid_crew_report""}" }
-    return ..Run("save",issueUid,reportId,heldUnits)
+    if (station'="") {
+        if '$match(station,"^[A-F0-9]{8}$") { return "{""error"":""invalid_desk""}" }
+    }
+    return ..Run("save",issueUid,reportId,heldUnits,station)
 }
 
 /// Record the judge's first label separately from the warehouse's actual pick.
@@ -96,7 +99,7 @@ ClassMethod WithChoice(owned As %String, reply As %String(MAXLEN = ""), bin As %
     return state.%ToJSON()
 }
 
-ClassMethod Run(action As %String, issueUid As %String, reportId As %String, units As %String) As %String [ Private ]
+ClassMethod Run(action As %String, issueUid As %String, reportId As %String, units As %String, station As %String = "") As %String [ Private ]
 {
     if $namespace'="SC" { return "{""error"":""use_sc_namespace""}" }
     lock +^CrunchCo.HilltopCase("gate"):15
@@ -129,7 +132,7 @@ ClassMethod Run(action As %String, issueUid As %String, reportId As %String, uni
             if action="choose" {
                 set reply=..WithChoice(owned,..Ticket(owned,"read","",""),reportId)
             } else {
-                set reply=..WithChoice(owned,..Ticket(owned,action,reportId,units),"")
+                set reply=..WithChoice(owned,..Ticket(owned,action,reportId,units,station),"")
             }
         }
         set result=##class(%DynamicObject).%FromJSON(reply)
@@ -185,9 +188,9 @@ ClassMethod ReadStoreTickets(issueUid As %String, orderId As %String) As %String
     return store_tickets(issueUid, orderId)
 }
 
-ClassMethod Ticket(issueUid As %String, action As %String, reportId As %String, units As %String) As %String [ Language = python, Private ]
+ClassMethod Ticket(issueUid As %String, action As %String, reportId As %String, units As %String, station As %String = "") As %String [ Language = python, Private ]
 {
     from crunchco_hilltop_v1.runtime import ticket
-    return ticket(issueUid, action, reportId, units)
+    return ticket(issueUid, action, reportId, units, station)
 }
 }

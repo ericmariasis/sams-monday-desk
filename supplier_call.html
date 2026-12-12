@@ -90,7 +90,30 @@
   #supplier-call-comparison .dispatch { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #supplier-call-comparison .dispatch > :first-child { border-right:1px solid var(--line); border-bottom:0; }
 }
-  </style>
+  
+#sc-ev-sheet {border-block:1px solid var(--line); margin:.65rem 0}
+#sc-ev-sheet summary {cursor:pointer; font-weight:650; padding:.85rem 0}
+#sc-ev-copy {margin:.4rem 0; padding:.25rem .8rem .8rem; background:#fff; border-left:4px solid #98742e}
+#sc-ev-copy h4 {font:600 1.35rem/1.2 Georgia,serif; margin:.75rem 0}
+#sc-ev-copy p {margin:.55rem 0}
+#sc-ev-copy ol {margin:.5rem 0; padding-left:1.3rem}
+#sc-ev-copy li {padding:.35rem 0; border-top:1px solid var(--line)}
+#sc-ev-print {min-height:44px; margin:.2rem 0 1rem; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:.65rem 1rem; font-weight:650}
+#sc-ev-check {max-width:56ch; font-weight:600}
+#sc-ev-refresh {padding:.6rem 1rem; min-height:44px; margin-bottom:.8rem}
+#sc-print-sheet {display:none}
+@media print {
+  #supplier-call-comparison {display:none!important}
+  body:has(> #sc-print-sheet) > :not(#sc-print-sheet) {display:none!important}
+  body:has(> #sc-print-sheet) {background:white!important; margin:0!important; padding:0!important; height:auto!important; overflow:visible!important}
+  body > #sc-print-sheet {display:block!important; width:100%!important; position:static!important; margin:0!important; padding:.15in!important;
+                         color:#111; font:12pt/1.4 Arial,sans-serif}
+  #sc-print-sheet h4 {font:600 22pt/1.15 Georgia,serif; border-bottom:3px solid #193d31; padding:0 0 12pt; margin:6pt 0}
+  #sc-print-sheet p {margin:10pt 0}
+  #sc-print-sheet ol {padding-left:20pt}
+  #sc-print-sheet li {border-top:1px solid #888; padding:8pt 0; break-inside:avoid}
+}
+</style>
   <h2 id="sc-title" tabindex="-1"><span class="forecast-label">Truck-date forecast</span><br>Golden Oven’s truck dates</h2>
   <p class="intro">Test an arrival date on the recorded stock. Which shipment would fill the most complete store orders through December 28?</p>
   <div id="sc-view"></div>
@@ -150,6 +173,13 @@
             <strong id="sc-ev-question">Which ship date should Sam call Evergreen about if the truck is late?</strong>
           </div>
           <p id="sc-ev-answer" role="status" aria-atomic="true"></p>
+          <details id="sc-ev-sheet" hidden>
+            <summary>Review Evergreen call sheet</summary>
+            <article id="sc-ev-copy" aria-label="Evergreen call sheet"></article>
+            <p id="sc-ev-check" role="status" aria-atomic="true"></p>
+            <button type="button" id="sc-ev-print">Print Evergreen call sheet</button>
+            <button type="button" id="sc-ev-refresh" hidden>Refresh the truck comparison</button>
+          </details>
           <details id="sc-ev-why" hidden>
             <summary>Why are there more cookies for Christmas?</summary>
             <p id="sc-ev-reason"></p>
@@ -196,6 +226,20 @@
   const dayLabel = iso => new Intl.DateTimeFormat('en-US', {
     month: 'long', day: 'numeric', timeZone: 'UTC'
   }).format(new Date(iso + 'T00:00:00Z'));
+
+  // A browser shortcut cannot wait for an asynchronous IRIS check.
+  // Never let that shortcut print a copy of the old forecast.
+  window.addEventListener('beforeprint', () => {
+    if (document.getElementById('sc-print-sheet') ||
+        document.body.matches('.printing-basket-pick, .printing-recovery')) return;
+    const sheet = el('ev-sheet');
+    if (!sheet?.open || sheet.closest('[hidden]')) return;
+    const paper = document.createElement('p');
+    paper.id = 'sc-print-sheet';
+    paper.textContent = 'Use Print Evergreen call sheet on the desk so IRIS can check the current warehouse first.';
+    document.body.append(paper);
+  });
+  window.addEventListener('afterprint', () => document.getElementById('sc-print-sheet')?.remove());
 
   function showComparison(data) {
     const {golden, baseline, total, tickets, states} = data;
@@ -278,7 +322,105 @@
       if (show) guess.setAttribute('aria-describedby','sc-ev-tip');
       else guess.removeAttribute('aria-describedby');
     }
+    const sheet = el('ev-sheet');
+    const copy = el('ev-copy');
+    const printButton = el('ev-print');
+    const refresh = el('ev-refresh');
+    const check = el('ev-check');
+    const opened = generation;
+    let printVersion = 0;
+    let stale = false;
+    function resetPrint() {
+      ++printVersion;
+      printButton.disabled = false;
+      printButton.hidden = stale;
+      refresh.hidden = !stale;
+      copy.hidden = stale;
+      if (!stale) check.textContent = 'IRIS will check for changes before printing.';
+    }
+    function clearSheet() {
+      resetPrint();
+      sheet.open = false;
+      sheet.hidden = true;
+      copy.replaceChildren();
+      document.getElementById('sc-print-sheet')?.remove();
+    }
+    function makeSheet(summary, forecast) {
+      resetPrint();
+      const {before,after,changed} = forecast;
+      copy.replaceChildren();
+      function line(tag, value) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        copy.append(node);
+      }
+      line('h4', 'Evergreen Grocers · December 2026');
+      line('p', 'CrunchCo Distribution  /  Call sheet  /  Forecast only');
+      line('p', 'If Golden Oven arrives December 18 instead of December 17');
+      line('p', summary);
+      line('p', 'Evergreen · ' + el('ev-total').textContent + '  /  ' + el('ev-warehouse').textContent);
+      const list = document.createElement('ol');
+      for (const item of changed) {
+        const row = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = dayLabel(item.shipDate) + ' · order ' + item.id.slice(-4);
+        row.append(label, document.createElement('br'), outcome(before[item.id]) + ' → ' + outcome(after[item.id]));
+        list.append(row);
+      }
+      copy.append(list);
+      line('p', 'Golden Oven load ' + golden.slice(-8) + '. Other truck dates stay fixed. ' +
+        'The comparison uses the same orders and stock for both plans. Check the current tickets before promising a date.');
+      line('p', 'Called by ___________________   Time __________');
+      line('p', 'Agreed next step _____________________________________');
+      sheet.hidden = false;
+    }
+    refresh.onclick = () => loadComparison(day);
+    printButton.onclick = async () => {
+      if (stale || printButton.disabled || !sheet.open || !sheet.getClientRects().length) return;
+      const version = ++printVersion;
+      const active = () => version === printVersion && opened === generation &&
+        sheet.isConnected && sheet.open && !sheet.closest('[hidden]') && day === days[1];
+      printButton.disabled = true;
+      check.textContent = 'Checking stock, receipts and saved promises in IRIS…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch('/csp/holiday/receiving/call-comparison',
+          {cache:'no-store', signal:controller.signal});
+        if (!response.ok) throw new Error('Unavailable');
+        const latest = await response.json();
+        if (!active()) return;
+        if (latest.status !== 'available' || !data.forecastRevision ||
+            latest.forecastRevision !== data.forecastRevision) {
+          stale = true;
+          copy.replaceChildren();
+          resetPrint();
+          check.textContent = 'The warehouse changed. Nothing printed. Refresh the comparison and check the dated orders again.';
+          refresh.focus();
+          return;
+        }
+        const when = new Date().toLocaleString('en-US', {timeZoneName:'short'});
+        const paper = copy.cloneNode(true);
+        paper.id = 'sc-print-sheet';
+        const stamp = document.createElement('p');
+        stamp.textContent = 'Checked against IRIS · ' + when + ' · ' + latest.forecastRevision.slice(0, 10);
+        paper.append(stamp);
+        document.body.append(paper);
+        check.textContent = 'Checked against IRIS at ' + when + '.';
+        try { window.print(); } finally { paper.remove(); }
+      } catch (error) {
+        if (active()) check.textContent = 'Could not verify the forecast. Nothing printed. Try printing again when IRIS is available.';
+      } finally {
+        clearTimeout(timeout);
+        if (version === printVersion) {
+          printButton.disabled = false;
+          if (!sheet.open) resetPrint();
+        }
+      }
+    };
+    sheet.addEventListener('toggle', () => { if (!sheet.open && printButton.disabled) resetPrint(); });
     function showEvergreen() {
+      clearSheet();
       const section = el('evergreen');
       section.hidden = true;
       if (day !== days[1] || !evergreen) return;
@@ -351,6 +493,7 @@
             option.setAttribute('aria-pressed', String(choice === option));
           }
           el('ev-answer').textContent = (date === lost[0].shipDate ? 'Correct. ' : 'Those orders gain coverage. ') + summary;
+          makeSheet(summary, evergreen);
           el('ev-why').hidden = !el('ev-flow').childElementCount;
         });
         choices.append(choice);
@@ -498,6 +641,7 @@
       ticket.scrollIntoView({block:'start'});
     });
     el('dates').addEventListener('change', e => {
+      clearSheet();
       day = e.target.value;
       showNextStep();
       guess.value = '';
@@ -505,7 +649,7 @@
       el('notice').textContent = 'Golden Oven moved to ' + dayLabel(day) + '. ' +
         (el('competing').open ? 'Competing offers are open. ' : '') + 'Choose your call to see the new forecast.';
     });
-    guess.addEventListener('change', () => { el('results').hidden = true; });
+    guess.addEventListener('change', () => { clearSheet(); el('results').hidden = true; });
     basis.addEventListener('change', () => changeList(true));
     ticket.addEventListener('change', () => ticketView(true));
   }

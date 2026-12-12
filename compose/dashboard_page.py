@@ -3,8 +3,12 @@ from datetime import datetime
 from html import escape
 
 if __package__:
+    from .score_view import scores
+    from .history import history_panel, STYLES
     from .dispatch_page import document, ship_day
 else:
+    from score_view import scores
+    from history import history_panel, STYLES
     from dispatch_page import document, ship_day
 
 
@@ -35,7 +39,7 @@ def dashboard_page(snapshot, dashboard_path, inspection=False):
         back = f'<a href="{escape(dashboard_path, quote=True)}">Back to warehouse dashboard</a>'
         shift = '<a href="/">Return to Hilltop’s ticket</a>' if context == "?from=hilltop" else ""
         return document("A3 inspection", inspection_body(snapshot["inspection"]) +
-                        f'<nav class="evidence-links" aria-label="Warehouse records">{shift}{back}{dispatch_link}</nav>')
+                        f'<nav class="evidence-links" aria-label="Warehouse records">{shift}{back}{dispatch_link}</nav>', extra_style=STYLES)
 
     gauges = snapshot["gauges"]
     day = ship_day(snapshot["asOf"])
@@ -45,6 +49,12 @@ def dashboard_page(snapshot, dashboard_path, inspection=False):
                      'inventory units fell within the 21-day expiry window.</p>')
     supplier_detail = (f'<p>Through {day}, {supplier["numerator"]:,} of {supplier["denominator"]:,} '
                        'scored supplier receipts arrived on time.</p>')
+    views = snapshot.get("supplierViews")
+    if views and "unavailable" not in views:
+        supplier_detail += '<a href="#delivery-score">Compare promises and estimates</a>'
+    elif views:
+        supplier_detail += '<p>Supplier comparison temporarily unavailable.</p>'
+        views = None
     weather_detail = f'<p>Outdoor station {escape(humidity["stationId"])}'
     if humidity["observedAt"]:
         weather_detail += ' · ' + time_label(humidity["observedAt"])
@@ -52,14 +62,16 @@ def dashboard_page(snapshot, dashboard_path, inspection=False):
     if humidity["episodeStartedAt"] and humidity["episodeOpeningHumidityPct"] is not None and humidity["highThresholdPct"] is not None:
         weather_detail += (f'<p>The inspection opened at {humidity["episodeOpeningHumidityPct"]:g}% outdoors '
                            f'with a threshold of {humidity["highThresholdPct"]:g}%.</p>')
-    weather_detail += f'<a href="{open_inspection}">Open A3 inspection</a>'
+    counted = snapshot["inspection"].get("activeReport") == "counted"
+    evidence = "B02 count and affected orders" if counted else "B02 crew reports"
+    weather_detail += f'<a href="{open_inspection}">Open A3 inspection · {evidence}</a>'
     body = ('<p class="eyebrow">Your warehouse · Read only</p><h1>Warehouse dashboard</h1>'
             '<div class="gauge-grid">' +
             gauge("expiry", "Stock expiring within 21 days", expiry["value"], expiry_detail) +
             gauge("supplier", "Supplier on-time deliveries", supplier["value"], supplier_detail) +
             gauge("humidity", "Outdoor relative humidity", humidity["value"], weather_detail) +
-            f'</div><nav class="evidence-links" aria-label="Warehouse records">{dispatch_link}</nav>')
-    return document("Warehouse dashboard", body)
+            f'</div>{scores(views)}<nav class="evidence-links" aria-label="Warehouse records">{dispatch_link}</nav>')
+    return document("Warehouse dashboard", body, extra_style=STYLES)
 
 
 def packs(units):
@@ -122,4 +134,4 @@ def inspection_body(lot):
         records.append(entry + '</li>')
     if stage != "counted":
         records.append('<li><strong>Crew count</strong><p>Pending. The handoff shows the count after Sam saves it.</p></li>')
-    return body + '<section><h2>Indoor crew reports</h2><ul>' + "".join(records) + '</ul></section>'
+    return body + history_panel(lot, time_label, ship_day) + '<section><h2>Indoor crew reports</h2><ul>' + "".join(records) + '</ul></section>'

@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 PACKAGES = HERE.parent / "packages"
 CLIENT = PACKAGES / "ipm-client/zpm-0.10.7.xml"
 CLIENT_SHA = "e04fbd077e179a39d55518292e949f95359d64f298467a559c105f9e07fa45af"
-ARCHIVE = PACKAGES / "crunchco-hilltop-1.0.0.tgz"
+ARCHIVE = PACKAGES / "crunchco-hilltop-1.0.2.tgz"
 DATA_READY = "HILLTOP-DATA-READY|80aa4cd60c4f0222887388cdbb1b2215d54637a943a1b1dd34b0d3c9d09787b4"
 
 
@@ -55,14 +55,14 @@ def main():
         if "LOOKUPS|1" not in loaded.splitlines():
             raise RuntimeError("The installed package did not provide the store ticket and dispatch lookups or warehouse dashboard.")
     listing=session("SC",checked('##class(%IPM.Main).Shell("list")'))
-    if not re.search(r"\bcrunchco-hilltop\s+1\.0\.0\b",listing):
-        raise RuntimeError("Could not confirm crunchco-hilltop 1.0.0 in SC.")
+    if not re.search(r"\bcrunchco-hilltop\s+1\.0\.2\b",listing):
+        raise RuntimeError("Could not confirm crunchco-hilltop 1.0.2 in SC.")
     print("Preparing Hilltop from the pinned contest data...",flush=True)
     prepared=session("SC",['write !,##class(CrunchCo.Hilltop).PrepareData(),!'],timeout=630)
     if DATA_READY not in prepared.splitlines():
         raise RuntimeError("Pinned contest data setup failed.\n"+prepared[-4000:])
     print(prepared.strip(),flush=True)
-    print("Using crunchco-hilltop 1.0.0 in SC. Starting the browser service.",flush=True)
+    print("Using crunchco-hilltop 1.0.2 in SC. Starting the browser service.",flush=True)
     # Detach from the short-lived iris-main --after command. Keep iris-main as the
     # container supervisor so stop/start use the vendor's normal shutdown path.
     with Path("/tmp/crunchco-browser.log").open("a",encoding="utf8") as logfile:

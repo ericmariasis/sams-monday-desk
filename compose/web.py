@@ -1,5 +1,8 @@
 """Serve one local practice shift using the IPM module installed in this SCO container."""
 import argparse
+import hmac
+import secrets
+from http.cookies import SimpleCookie, CookieError
 import json
 import re
 import subprocess
@@ -136,7 +139,7 @@ class Warehouse:
             raise Problem(503, "IRIS could not confirm the inspection for this warehouse.")
         return data
 
-    def request(self, action, body=None, match=None):
+    def request(self, action, body=None, match=None, station=""):
         if action not in ("state","report","pack"):
             raise Problem(404,"Route unavailable.")
         if action != "state" and match != self.issue:
@@ -147,7 +150,10 @@ class Warehouse:
                         or body["reportId"] not in ("precaution","counted") or type(body["heldUnits"]) is not int
                         or not 0 <= body["heldUnits"] <= 9999999):
                     raise Problem(400,"Enter a whole number of packs for the current crew report.")
-                raw = self.call('Save("'+self.issue+'","'+body["reportId"]+'",'+str(body["heldUnits"])+')')
+                if station and not re.fullmatch("[A-F0-9]{8}", station):
+                    raise Problem(400, "Invalid practice desk.")
+                at = f',"{station}"' if station else ""
+                raw = self.call(f'Save("{self.issue}","{body["reportId"]}",{body["heldUnits"]}{at})')
             else:
                 raw = self.call('State("'+self.issue+'")')
             if str(UUID(raw["issueUid"])).upper()!=self.issue:
@@ -172,12 +178,33 @@ class Warehouse:
 
 
 class Handler(BaseHTTPRequestHandler):
+    # A desk identifies one practice browser only. It grants no access or authority.
+    _key = secrets.token_bytes(32)
+
+    def station(self):
+        jar = SimpleCookie()
+        try:
+            jar.load(self.headers.get("Cookie", ""))
+        except CookieError:
+            jar = SimpleCookie()
+        cookie = jar.get("hilltop_desk")
+        token = cookie.value if cookie else ""
+        def sign(label):
+            return hmac.digest(self._key, (self.server.warehouse.issue + label).encode(), "sha256").hex()
+        if re.fullmatch("[A-F0-9]{8}[a-f0-9]{64}", token) and hmac.compare_digest(token[8:], sign(token[:8])):
+            return token[:8]
+        label = secrets.token_hex(4).upper()
+        self._issued = label + sign(label)
+        return label
+
     def log_message(self, *unused):
         pass
 
     def send(self,status,value,html=False):
         data = value if html else json.dumps(value,separators=(",",":")).encode()
         self.send_response(status)
+        if getattr(self, "_issued", None):
+            self.send_header("Set-Cookie","hilltop_desk="+self._issued+"; HttpOnly; SameSite=Strict; Path=/")
         self.send_header("Content-Type", ("text/html" if html else "application/json")+"; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control","no-store")
@@ -198,7 +225,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem(403,"Administration is private.")
             if not write:
                 if self.path=="/":
-                    return self.send(200,s.page,html=True)
+                    label = self.station()
+                    return self.send(200,s.page.replace(b"Warehouse operations", b"Practice desk " + label.encode(), 1),html=True)
                 if self.path in ("/healthz","/health"):
                     if not s.warehouse.health():
                         raise Problem(503,"Waiting for the installed warehouse.")
@@ -242,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
                     body=json.loads(self.rfile.read(int(size)))
                 except (ValueError,UnicodeError):
                     raise Problem(400,"Invalid JSON.")
-                return self.send(200,s.warehouse.request(self.path[5:],body,self.headers.get("If-Match")))
+                return self.send(200,s.warehouse.request(self.path[5:],body,self.headers.get("If-Match"),self.station()))
             raise Problem(404,"Route unavailable.")
         except Problem as exc:
             self.send(exc.status,{"error":str(exc)})

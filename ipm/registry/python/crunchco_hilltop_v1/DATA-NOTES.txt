@@ -1,0 +1,3 @@
+Inventory, reference data, recipes and open order lines derive from the organizers' contest dataset.
+https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset
+Two synthetic warehouse crew reports illustrate receiving and inspection decisions. No people were contacted and no product was harmed.

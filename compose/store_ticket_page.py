@@ -244,7 +244,7 @@ def count_result(ticket, state):
     cleared = old.get("PART002", 0) - now.get("PART002", 0)
     if cleared > 0 and any(p.get("bin") == "B02" and p["part"] == "PART002" for p in ticket["picks"]):
         effect = (f'IRIS filled the shortage of {cleared:,} peppermint bark pack{"s" if cleared != 1 else ""} '
-                  'from B02. The crew count released stock. The Hilltop label choice records a prediction.')
+                  'from B02 after the crew cleared the dry packs.')
     elif old == now:
         effect = "This order’s packing status and shortages stayed the same."
     else:
@@ -317,6 +317,7 @@ def dated_ticket_page(ticket, state, record):
     status = departure_state(ticket, record)
     body = (heading(ticket, practice) + callout(ticket, status) + decision(ticket, state, status)
             + count_result(ticket, state) + assigned(ticket, state["minimumShelfDays"]) + audit(ticket, state)
-            + '<a href="/">Return to Hilltop’s shift</a>')
+            + ('<a href="/">Return to Hilltop’s shift</a>' if ticket["orderId"] == state.get("orderId")
+               else '<a href="/">Return to the B02 inspection shift</a>'))
     title = f'Pick ticket · {ticket["customer"]} · {ship_day(ticket["shipDate"])} · {ticket["orderId"][-4:]}'
     return document(title, body, extra_style=TICKET_STYLE)

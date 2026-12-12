@@ -13,7 +13,7 @@ from xml.etree import ElementTree
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 NAME="crunchco-hilltop"
-VERSION="1.0.0"
+VERSION="1.0.2"
 PY="python/crunchco_hilltop_v1/"
 
 
@@ -21,6 +21,10 @@ def assets():
     files={"module.xml":(HERE/"module.xml").read_bytes(),
            "src/cls/CrunchCo/Hilltop.cls":(HERE/"src/cls/CrunchCo/Hilltop.cls").read_bytes(),
            PY+"__init__.py":b'"""Embedded Python for the private CrunchCo Hilltop exercise."""\n',
+           "src/cls/CrunchCo/HilltopCheck.cls":(HERE/"src/cls/CrunchCo/HilltopCheck.cls").read_bytes(),
+           PY+"audit.py":(HERE/"audit.py").read_bytes(),
+           PY+"score.py":(HERE/"score.py").read_bytes(),
+           PY+"incoming_stock.sql":(ROOT/"incoming_stock.sql").read_bytes(),
            PY+"runtime.py":(HERE/"runtime.py").read_bytes(),
            PY+"dashboard.py":(HERE/"dashboard.py").read_bytes(),
            PY+"bootstrap/prepare.py":(HERE/"prepare.py").read_bytes(),
@@ -44,7 +48,7 @@ def assets():
     nodes=[n for n in ast.parse(s).body if isinstance(n,ast.FunctionDef) and n.name in {"rows","order_snapshot"}]
     files[PY+"bootstrap/order_book.py"]=("import csv\nfrom pathlib import Path\nDATA=Path(__file__).parent/'data'\n\n"+
                                           "\n\n".join(ast.get_source_segment(s,n) for n in nodes)+"\n").encode()
-    for name in ("HumidityIssue","HumidityReading","InspectionDecision","InspectionReportEvent"):
+    for name in ("HumidityIssue","HumidityReading","InspectionDecision","InspectionReportEvent","InspectionChange"):
         files["src/cls/Holiday/"+name+".cls"]=(ROOT/"src/Holiday"/(name+".cls")).read_bytes()
     for name in ("order_recovery","receiving_queue","inspection_impact"):
         s=(ROOT/(name+".py")).read_text(encoding="utf8")

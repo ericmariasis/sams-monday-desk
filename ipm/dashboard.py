@@ -117,7 +117,16 @@ def read_dashboard(issue):
                                        issue, B02)), None)
     lot = next(iter(iris.sql.exec("SELECT expirationDate FROM SC_Data.ProductInventory WHERE uid=? AND siteLocationId=?",
                                   B02, WAREHOUSE)))
+    from .audit import audit_rows
+    crew["edits"] = audit_rows(crew)
     crew.update(aisle=reports[0]["aisle"], bin=reports[0]["bin"], expiry=str(lot[0])[:10],
                 decision=decision[0] if decision else "pending")
-    return json.dumps({"issueUid": issue, "asOf": AS_OF, "gauges": {"expiry": percentage(expiry),
+    from .score import supplier_views
+    try:
+        # Resolve the Embedded Python SQL proxy on each call in this process.
+        views = supplier_views(lambda sql, *args: list(iris.sql.exec(sql, *args)), receipt_source, WAREHOUSE, CUTOFF)
+    except Exception as exc:
+        # A secondary explanation must never prevent a shift from reading its stock hold.
+        views = {"unavailable": type(exc).__name__}
+    return json.dumps({"issueUid": issue, "supplierViews": views, "asOf": AS_OF, "gauges": {"expiry": percentage(expiry),
                       "supplier": percentage(supplier), "humidity": humidity}, "inspection": crew}, separators=(",", ":"))

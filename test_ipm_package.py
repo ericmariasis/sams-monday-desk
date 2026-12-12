@@ -73,6 +73,7 @@ class PrivateHilltopPackage(unittest.TestCase):
             CREATE TABLE SC_Data.ProductInventory(uid,siteLocationId,productId,quantity);
             CREATE TABLE Holiday.InspectionDecision(issueUid,lotId,decision,activeCrewReport,countedHoldUnits,decisionRevision,reviewRequired);
             CREATE TABLE Holiday.InspectionReportEvent(ID INTEGER PRIMARY KEY,issueUid,lotId,reportId,heldUnits,recordedAt,reportJson);
+            CREATE TABLE Holiday.InspectionChange(ID INTEGER PRIMARY KEY,issueUid,lotId,reportEventId,deskLabel,changesJson,UNIQUE(issueUid,lotId,reportEventId));
         """)
         db.execute("INSERT INTO SC_Data.Issue VALUES (?,'open','WarehouseHumidityInspection','Location',?,NULL,NULL,NULL,NULL)",(issue,WAREHOUSE))
         db.execute("INSERT INTO SC_Data.Product VALUES ('PART002','Peppermint bark')")
@@ -136,6 +137,7 @@ class PrivateHilltopPackage(unittest.TestCase):
             CREATE TABLE SC_Data.ProductInventory(uid,siteLocationId,productId,quantity);
             CREATE TABLE Holiday.InspectionDecision(issueUid,lotId,decision,activeCrewReport,countedHoldUnits,decisionRevision,reviewRequired);
             CREATE TABLE Holiday.InspectionReportEvent(ID INTEGER PRIMARY KEY,issueUid,lotId,reportId,heldUnits,recordedAt,reportJson);
+            CREATE TABLE Holiday.InspectionChange(ID INTEGER PRIMARY KEY,issueUid,lotId,reportEventId,deskLabel,changesJson,UNIQUE(issueUid,lotId,reportEventId));
         """)
         db.execute("INSERT INTO SC_Data.Issue VALUES (?,'open','WarehouseHumidityInspection','Location',?,NULL,NULL,NULL,NULL)",(issue,WAREHOUSE))
         db.execute("INSERT INTO SC_Data.Product VALUES ('PART002','Peppermint bark')")
@@ -239,6 +241,7 @@ class PrivateHilltopPackage(unittest.TestCase):
         CREATE TABLE SC_Data.Issue(uid TEXT PRIMARY KEY,status,issueCategory,impactedObjectType,impactedObjectId);
         CREATE TABLE Holiday.InspectionDecision(issueUid,lotId,decision,activeCrewReport,countedHoldUnits,decisionRevision INTEGER,reviewRequired);
         CREATE TABLE Holiday.InspectionReportEvent(ID INTEGER PRIMARY KEY,issueUid,lotId,reportId,heldUnits,recordedAt,reportJson);
+            CREATE TABLE Holiday.InspectionChange(ID INTEGER PRIMARY KEY,issueUid,lotId,reportEventId,deskLabel,changesJson,UNIQUE(issueUid,lotId,reportEventId));
         """)
         issue="E42D870E-7E37-41EF-9D8E-E587111351A3"
         con.execute("INSERT INTO SC_Data.Issue VALUES (?, 'open','WarehouseHumidityInspection','Location','LOC-WARE-001')",(issue,))
