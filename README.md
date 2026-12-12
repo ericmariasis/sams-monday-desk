@@ -2,10 +2,10 @@
 
 **TL;DR** Sam runs CrunchCo’s holiday basket warehouse. Compare two arrival dates for Golden Oven’s truck, decide which supplier to call, and see what a day’s delay does to a store’s pick ticket in InterSystems IRIS. On the inspection shift, use lot dates and a crew count to decide whether Hilltop’s December 19 order can ship.
 
-**First visit?** [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on the full warehouse desk, or [take the Hilltop inspection shift](#start-with-hilltop) with Docker Compose. [See the technology bonus evidence](#technology-bonus-table).
+**First visit?** [Get the project](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.0/Sams-Monday-Desk.zip) and extract the ZIP. [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on the full warehouse desk, or [take the Hilltop inspection shift](#start-with-hilltop) with Docker Compose. [See the technology bonus evidence](#technology-bonus-table).
 
 **Prefer to watch first?**\
-[Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). [Read the transcript](demo/Sams-Monday-transcript.md).
+[Watch with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). [Read the transcript](demo/Sams-Monday-transcript.md).
 
 The [full warehouse desk](#run-locally-with-iris) covers all four contest tasks in InterSystems IRIS for Supply Chain Orchestrator (SCO). The films play immediately without Docker. To explore a browser replay without Docker, run `python -B prepare_replay.py` once from the extracted folder with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html`. The full-desk launcher also prepares the replays.
 
@@ -28,6 +28,8 @@ Golden Oven can unload on December 17 or December 18. Sam has one call to make. 
 4. Find **Evergreen Grocers**. The ready count stays the same. Which ship date should Sam call about? Pick a date and open each of the four order numbers to check your answer. Use **Back to Evergreen** to return to the table.
 5. Expand **Why are there more cookies for Christmas?** Follow the packs that move to other orders when the truck arrives a day later.
 6. Select **Open a changed store ticket**. Read the store name and ship date, then compare the two outcomes. Can the crew pick that order under each arrival date? If a pack is missing, which one and how many?
+
+Use the standard launch for the supplier prediction. The separate `--reader-review` exercise starts with B02 on hold, which changes the forecast.
 
 <details>
 <summary>Check your answer</summary>
@@ -120,7 +122,7 @@ To check the count, open **Inspect aisle A3** on the same running full desk whos
 | Embedded Python | In IRIS, [`EvaluateMainStreet`](src/Holiday/LotAPI.cls#L70-L74) runs as Embedded Python. It calls [`receiving_iris.main_street`](receiving_iris.py#L87-L104) to read stock and shipments, then [`challenge_report`](main_street_challenge.py#L87-L100) checks whether the replacement pack recovers Main Street’s order. | + |
 | Docker Container Usage | The [Compose configuration](compose.yaml) starts the contest SCO image. [Start with Hilltop](README.md#start-with-hilltop) gives the launch command and shows how to check the store’s ticket after the crew counts the wet carton. | + |
 | Find a Bug in Supply Chain Orchestrator | [SCO issue #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) reproduces a shipment update that requires `lineItems` even when the shipment has no lines. The published API schema marks the field optional. | + |
-| Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
+| Video | [Watch Sam’s Monday at CrunchCo with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 ## Run locally with IRIS
 
@@ -138,7 +140,7 @@ Use the command above on a fresh desk for the Evergreen comparison. The incoming
 
 For a separate run of the incoming inspection shift with the outgoing crew’s B01 release and B02 hold already saved, use `python -B start_warehouse.py --reader-review`.
 
-**How long should I allow?** In a ZIP-only rehearsal of the previous release (RC32), the incoming-shift command above opened Hilltop’s short ticket in **10 min 8 sec** and all three Workbench gauges in **21 min 27 sec**. This was one cold run on an Ubuntu VM with 2 CPUs and 4 GiB of RAM. Image downloads and the source build are included. Your connection and disk affect the times.
+**How long should I allow?** On a two-CPU Ubuntu VM with 4 GiB of RAM and an empty Docker cache, the incoming shift opened Hilltop’s short ticket in **7 min 08 sec**, the supplier forecast in **7 min 24 sec** and all three Workbench gauges in **22 min 16 sec**. This was one run of the release ZIP, including image downloads and the source build. Your connection, processor load and disk affect the times.
 
 At the desk, open **Stores to call** once. If IRIS is busy reading the inspection, leave the list open while it retries. When Hilltop appears, choose **View pick ticket** to see what the December 19 order still needs.
 
