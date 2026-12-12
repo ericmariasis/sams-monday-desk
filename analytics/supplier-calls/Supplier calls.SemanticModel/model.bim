@@ -1,0 +1,311 @@
+{
+  "name": "Supplier calls",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "expressions": [
+      {
+        "name": "WarehouseOrigin",
+        "kind": "m",
+        "expression": "\"http://127.0.0.1\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "9f120e72-cb82-5d31-8bfd-bf2c45f097fc"
+      }
+    ],
+    "tables": [
+      {
+        "name": "Supplier",
+        "lineageTag": "9ead6a40-72a4-504d-8a5f-c0af1b47163a",
+        "columns": [
+          {
+            "name": "Supplier ID",
+            "dataType": "string",
+            "sourceColumn": "Supplier ID",
+            "summarizeBy": "none",
+            "lineageTag": "f02e38fb-3466-5186-b932-82768d20a46f"
+          },
+          {
+            "name": "Supplier name",
+            "dataType": "string",
+            "sourceColumn": "Supplier name",
+            "summarizeBy": "none",
+            "lineageTag": "b69a3b88-3307-5f5a-997f-6242eeb23d2d"
+          },
+          {
+            "name": "On time",
+            "dataType": "int64",
+            "sourceColumn": "On time",
+            "summarizeBy": "none",
+            "lineageTag": "4de2ec1d-1f9f-55d3-a554-7c5f87741d05"
+          },
+          {
+            "name": "Received",
+            "dataType": "int64",
+            "sourceColumn": "Received",
+            "summarizeBy": "none",
+            "lineageTag": "31ee39f4-2aeb-59a1-a7d7-475b2f5e7d9d"
+          },
+          {
+            "name": "Late",
+            "dataType": "int64",
+            "sourceColumn": "Late",
+            "summarizeBy": "none",
+            "lineageTag": "38f395d4-29d2-5935-9c51-ee19f7f01fd1"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Supplier",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    H = Json.Document(Web.Contents(WarehouseOrigin, [RelativePath=\"csp/holiday/suppliers/on-time\"])),",
+                "    History = if H[asOf] <> \"2026-12-11\" or H[warehouse] <> \"LOC-WARE-001\" then error \"Unexpected supplier snapshot\" else Table.FromRecords(H[suppliers], {\"supplierId\",\"supplierName\",\"onTime\",\"totalReceived\",\"late\"}),",
+                "    Named = Table.RenameColumns(History, {{\"supplierId\",\"Supplier ID\"},{\"supplierName\",\"Supplier name\"},{\"onTime\",\"On time\"},{\"totalReceived\",\"Received\"},{\"late\",\"Late\"}}),",
+                "    Typed = Table.TransformColumnTypes(Named, {{\"Supplier ID\",type text},{\"Supplier name\",type text},{\"On time\",Int64.Type},{\"Received\",Int64.Type},{\"Late\",Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "On-time rate",
+            "expression": "DIVIDE(SUM('Supplier'[On time]), SUM('Supplier'[Received]))",
+            "formatString": "0.0%",
+            "lineageTag": "3d43c830-820f-558f-902c-e3ca7b0798a6"
+          },
+          {
+            "name": "Receipts scored",
+            "expression": "SUM('Supplier'[Received])",
+            "formatString": "#,0",
+            "lineageTag": "e571b046-a267-5904-9c0d-9d4541c454bc"
+          },
+          {
+            "name": "Late receipts",
+            "expression": "SUM('Supplier'[Late])",
+            "formatString": "#,0",
+            "lineageTag": "22d630d2-a2b4-5056-a45d-64ed4ea79200"
+          },
+          {
+            "name": "Bark units due Dec 12",
+            "expression": "COALESCE([Unconfirmed bark units], 0)",
+            "formatString": "#,0",
+            "lineageTag": "60651d22-987a-57f9-958d-88ed0abc3440"
+          },
+          {
+            "name": "Unconfirmed bark units",
+            "expression": "CALCULATE(SUM('Inbound'[Unconfirmed units]), 'Inbound'[Arrival window] = \"due_next_day\")",
+            "formatString": "#,0",
+            "lineageTag": "8b0c4d63-2f13-517a-9492-51b78a14d477"
+          },
+          {
+            "name": "On time on prior receipts",
+            "expression": "IF(NOT ISBLANK([Unconfirmed bark units]), [On-time rate])",
+            "formatString": "0.0%",
+            "lineageTag": "7ad41a4e-1940-5f2c-a37f-06c4bfc67070"
+          },
+          {
+            "name": "Prior receipts on time",
+            "expression": "IF(NOT ISBLANK([Unconfirmed bark units]), FORMAT(SUM('Supplier'[On time]), \"#,0\") & \" of \" & FORMAT(SUM('Supplier'[Received]), \"#,0\"))",
+            "lineageTag": "51428576-48c8-5072-b591-c822c5f5f314"
+          },
+          {
+            "name": "Receipts heading",
+            "expression": [
+              "VAR Vendor = SELECTEDVALUE('Supplier'[Supplier name])",
+              "RETURN IF(NOT ISBLANK(Vendor), \"Late receipts for \" & Vendor, IF(ISFILTERED('Supplier'[Supplier name]), \"Late receipts for selected suppliers\", \"Late receipts for all suppliers\"))"
+            ],
+            "lineageTag": "bfa6b503-a301-5a69-a6c0-ff1ab074a889"
+          },
+          {
+            "name": "Bark units past ETA",
+            "expression": "CALCULATE(SUM('Inbound'[Unconfirmed units]), 'Inbound'[Arrival window] = \"past_eta\")",
+            "lineageTag": "080e3533-36a6-5dec-90ab-712fe3f56133",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Past ETA title",
+            "expression": [
+              "VAR Lines = CALCULATE(COUNTROWS('Inbound'), 'Inbound'[Arrival window] = \"past_eta\")",
+              "RETURN \"Past estimated arrival   |   \" & FORMAT(Lines, \"#,0\") & \" lines · \" & FORMAT([Bark units past ETA], \"#,0\") & \" units\""
+            ],
+            "lineageTag": "5a1545f9-b96d-5487-a871-2c7f29bb337c"
+          },
+          {
+            "name": "Dec 12 title",
+            "expression": [
+              "VAR Lines = CALCULATE(COUNTROWS('Inbound'), 'Inbound'[Arrival window] = \"due_next_day\")",
+              "RETURN \"Expected Dec 12   |   \" & FORMAT(Lines, \"#,0\") & \" lines · \" & FORMAT([Unconfirmed bark units], \"#,0\") & \" units\""
+            ],
+            "lineageTag": "2adb3bd5-7767-57e9-a86c-0e18ee2ddb35"
+          }
+        ]
+      },
+      {
+        "name": "Late receipt",
+        "lineageTag": "fc244028-31ef-5b0b-b054-ec7e203c3e2b",
+        "columns": [
+          {
+            "name": "Receipt ID",
+            "dataType": "string",
+            "sourceColumn": "Receipt ID",
+            "summarizeBy": "none",
+            "lineageTag": "360c2aaa-d049-532b-a86b-513d2d092f31"
+          },
+          {
+            "name": "Supplier ID",
+            "dataType": "string",
+            "sourceColumn": "Supplier ID",
+            "summarizeBy": "none",
+            "lineageTag": "f2c1108c-0e52-5a8e-9aa1-38bed70cc5cc"
+          },
+          {
+            "name": "Supplier name",
+            "dataType": "string",
+            "sourceColumn": "Supplier name",
+            "summarizeBy": "none",
+            "lineageTag": "04ff6fb4-ccc5-5796-8c90-ef6264a709cc"
+          },
+          {
+            "name": "Promised",
+            "dataType": "string",
+            "sourceColumn": "Promised",
+            "summarizeBy": "none",
+            "lineageTag": "803762a9-a7a3-576a-bd97-ca1224ef684f"
+          },
+          {
+            "name": "Received",
+            "dataType": "string",
+            "sourceColumn": "Received",
+            "summarizeBy": "none",
+            "lineageTag": "762c1344-1aeb-5ba7-a204-061371c85d38"
+          },
+          {
+            "name": "Days late",
+            "dataType": "int64",
+            "sourceColumn": "Days late",
+            "summarizeBy": "none",
+            "lineageTag": "a9892336-6721-5249-8c46-3d9191d8a751"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Late receipt",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    D = Json.Document(Web.Contents(WarehouseOrigin, [RelativePath=\"csp/holiday/suppliers/on-time\", Query=[view=\"late-receipts\"]])),",
+                "    Details = if D[asOf] <> \"2026-12-11\" or D[warehouse] <> \"LOC-WARE-001\" then error \"Unexpected receipt snapshot\" else Table.FromRecords(D[receipts], {\"shipmentId\",\"supplierId\",\"supplierName\",\"promisedDate\",\"arrivalDate\",\"daysLate\"}),",
+                "    Named = Table.RenameColumns(Details, {{\"shipmentId\",\"Receipt ID\"},{\"supplierId\",\"Supplier ID\"},{\"supplierName\",\"Supplier name\"},{\"promisedDate\",\"Promised\"},{\"arrivalDate\",\"Received\"},{\"daysLate\",\"Days late\"}}),",
+                "    Typed = Table.TransformColumnTypes(Named, {{\"Receipt ID\",type text},{\"Supplier ID\",type text},{\"Supplier name\",type text},{\"Promised\",type text},{\"Received\",type text},{\"Days late\",Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Inbound",
+        "lineageTag": "6f40cf2c-9aa8-586e-908d-d8225bc026ba",
+        "columns": [
+          {
+            "name": "Shipment ID",
+            "dataType": "string",
+            "sourceColumn": "Shipment ID",
+            "summarizeBy": "none",
+            "lineageTag": "d7ecbc3b-57f4-5d86-85f8-080a3138ee4c"
+          },
+          {
+            "name": "Supplier name",
+            "dataType": "string",
+            "sourceColumn": "Supplier name",
+            "summarizeBy": "none",
+            "lineageTag": "4eb7328c-4d3a-5c77-900b-f9d05741a078"
+          },
+          {
+            "name": "Due",
+            "dataType": "string",
+            "sourceColumn": "Due",
+            "summarizeBy": "none",
+            "lineageTag": "cc973170-6d6b-5742-b0cd-5a504a4a26e4"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status",
+            "summarizeBy": "none",
+            "lineageTag": "74a229ab-978a-5825-b18f-46b17e07b4d6"
+          },
+          {
+            "name": "Unconfirmed units",
+            "dataType": "int64",
+            "sourceColumn": "Unconfirmed units",
+            "summarizeBy": "none",
+            "lineageTag": "158ad0ff-2b14-5afa-a0c3-d42c063fe745"
+          },
+          {
+            "name": "Shipment line ID",
+            "dataType": "string",
+            "sourceColumn": "Shipment line ID",
+            "summarizeBy": "none",
+            "lineageTag": "db297657-cc58-5c72-a036-e37b3210ad52"
+          },
+          {
+            "name": "Arrival window",
+            "dataType": "string",
+            "sourceColumn": "Arrival window",
+            "summarizeBy": "none",
+            "lineageTag": "9cd3a9a4-46d7-5825-8015-94eee30a25b4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Inbound",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    P = Json.Document(Web.Contents(WarehouseOrigin, [RelativePath=\"csp/holiday/items/PART002/incoming-stock\"])),",
+                "    Incoming = if P[asOf] <> \"2026-12-11\" or P[warehouse] <> \"LOC-WARE-001\" or P[productId] <> \"PART002\" then error \"Unexpected peppermint bark snapshot\" else Table.FromRecords(P[shipments], {\"shipmentLineId\",\"shipmentId\",\"arrivalWindow\",\"supplier\",\"estimatedArrival\",\"receiptStatus\",\"quantity\"}),",
+                "    OpenLines = Table.SelectRows(Incoming, each [receiptStatus] = \"unconfirmed\"),",
+                "    Named = Table.RenameColumns(OpenLines, {{\"shipmentLineId\",\"Shipment line ID\"},{\"arrivalWindow\",\"Arrival window\"},{\"shipmentId\",\"Shipment ID\"},{\"supplier\",\"Supplier name\"},{\"estimatedArrival\",\"Due\"},{\"receiptStatus\",\"Status\"},{\"quantity\",\"Unconfirmed units\"}}),",
+                "    Typed = Table.TransformColumnTypes(Named, {{\"Shipment line ID\",type text},{\"Arrival window\",type text},{\"Shipment ID\",type text},{\"Supplier name\",type text},{\"Due\",type text},{\"Status\",type text},{\"Unconfirmed units\",Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "b1719e66-fa87-55bd-8347-99cfd8ae8f86",
+        "fromTable": "Late receipt",
+        "fromColumn": "Supplier ID",
+        "toTable": "Supplier",
+        "toColumn": "Supplier ID"
+      },
+      {
+        "name": "665f2d95-6a0a-5d57-bdac-79afc48affbf",
+        "fromTable": "Inbound",
+        "fromColumn": "Supplier name",
+        "toTable": "Supplier",
+        "toColumn": "Supplier name"
+      }
+    ]
+  }
+}

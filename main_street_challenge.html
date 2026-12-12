@@ -1,0 +1,1957 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Save Main Street · CrunchCo Distribution</title>
+  <style>
+    :root { --ink:#213a2c; --muted:#536355; --green:#23553e; --rust:#913c22; --rule:#bcc5b4; --paper:#fffdf4; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background:#f4f1e5; color:var(--ink); font:1rem/1.48 "Work Sans","Segoe UI",sans-serif; }
+    header { background:#203e2e; color:#fffdf4; }
+    .bar, main { width:min(100% - 2.5rem,62rem); margin-inline:auto; }
+    .bar { min-height:3.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .brand { font:600 1.18rem Georgia,serif; letter-spacing:.01em; }
+    .bar a { color:#fffdf4; text-underline-offset:.22em; font-size:.92rem; }
+    main { padding:clamp(1.8rem,5vw,3.7rem) 0 3rem; }
+    h1,h2,h3,p,dl,dd,ul { margin:0; }
+    h1,h2,h3 { font-family:"Instrument Serif",Georgia,serif; line-height:1.12; font-weight:500; }
+    h1 { font-size:clamp(2.9rem,7vw,5rem); letter-spacing:-.055em; }
+    h2 { font-size:clamp(1.65rem,3vw,2.15rem); letter-spacing:-.035em; }
+    .intro { max-width:44rem; margin:.55rem 0 1.65rem; font-size:clamp(1rem,2vw,1.14rem); }
+    .intro-links { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; margin-top:.55rem; }
+    .intro-links a { color:var(--green); text-underline-offset:.2em; padding-block:.2rem; }
+    #try-rescue { font-weight:650; }
+    .documents { display:grid; grid-template-columns:1.12fr 1fr; border-block:3px double var(--ink); background:var(--paper); }
+    .document { padding:clamp(1rem,3vw,1.7rem); min-width:0; overflow-wrap:anywhere; }
+    .ticket { background:#e8eee2; border-left:1px solid var(--rule); }
+    .paper-label { color:var(--muted); margin:0 0 .45rem; font-size:.78rem; font-weight:700; letter-spacing:.075em; text-transform:uppercase; }
+    .meta { margin-top:.35rem; color:var(--muted); font-size:.9rem; }
+    table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; margin:.9rem 0; }
+    th,td { padding:.45rem .18rem; border-bottom:1px solid var(--rule); text-align:right; }
+    th:first-child { text-align:left; }
+    thead th { font-size:.83rem; color:var(--muted); }
+    tbody th { font-weight:450; }
+    tfoot th,tfoot td { font-weight:650; }
+    .variance { color:var(--rust); font-weight:700; }
+    details { font-size:.94rem; margin:.7rem 0 0; }
+    summary { color:var(--green); font-weight:650; cursor:pointer; padding:.25rem 0; }
+    ul { padding-left:1.15rem; }
+    li { margin:.25rem 0; }
+    .ticket-state { font:500 clamp(1.4rem,3vw,1.85rem)/1.2 Georgia,serif; margin:1.2rem 0 .4rem; color:var(--rust); }
+    .ticket-state[data-ready="true"] { color:var(--green); }
+    .stock { padding-top:.75rem; margin-top:.8rem; border-top:1px solid var(--rule); font-size:.95rem; }
+    .stock strong { font-variant-numeric:tabular-nums; }
+    button, input, select { font:inherit; }
+    button { cursor:pointer; }
+    .primary { background:var(--green); color:white; border:1px solid var(--green); border-radius:3px; min-height:2.75rem; padding:.55rem 1rem; font-weight:650; }
+    .primary:hover { background:#17412d; }
+    button:disabled { cursor:wait; opacity:.7; }
+    :focus-visible, h2:focus { outline:3px solid #9d6723; outline-offset:3px; }
+    #recover { margin-top:1rem; }
+    .station { margin-top:1.6rem; padding:clamp(1.1rem,3vw,1.7rem); border:1px solid var(--rule); background:var(--paper); overflow-wrap:anywhere; }
+    .station h2 { margin-bottom:.4rem; }
+    .subhead { margin:1rem 0 .3rem; font-size:1.15rem; font-weight:650; }
+    .field { display:grid; gap:.28rem; font-size:.88rem; font-weight:650; }
+    select,input:not([type="radio"]) { min-width:0; width:100%; min-height:2.65rem; border:1px solid #8d9b89; border-radius:2px; padding:.4rem .55rem; background:#fff; color:var(--ink); }
+    select { text-overflow:ellipsis; }
+    #supply { max-width:36rem; }
+    .pack { margin:1rem 0; border-block:1px dashed #8b997c; padding:1rem 0; }
+    .pack h3 { font-size:1.35rem; margin-bottom:.15rem; }
+    .fields { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:.7rem; margin-top:.75rem; }
+    fieldset { min-width:0; margin:0; padding:0; border:0; }
+    .questions { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+    legend { font-weight:650; padding:0; margin:0 0 .4rem; }
+    .choice { display:inline-flex; align-items:center; gap:.4rem; margin-right:.3rem; padding:.35rem .62rem; min-height:2.45rem; border:1px solid var(--rule); border-radius:2px; cursor:pointer; }
+    .choice:has(:checked) { background:#e3ede0; border-color:var(--green); }
+    input[type="radio"] { accent-color:var(--green); width:1rem; height:1rem; margin:0; }
+    #verdict { margin-top:1rem; padding-left:1rem; border-left:3px solid var(--green); }
+    #verdict h3 { font-size:1.4rem; margin-bottom:.45rem; }
+    #verdict p + p { margin-top:.4rem; }
+    footer { margin-top:1rem; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center; color:var(--muted); font-size:.9rem; }
+    .link { color:var(--green); background:transparent; border:0; padding:.5rem .05rem; text-decoration:underline; text-underline-offset:.2em; }
+    .error { color:#8a311d; margin:.5rem 0; }
+    .labels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; margin:1rem 0; }
+    .pack-label { position:relative; display:grid; grid-template-columns:auto 1fr; column-gap:.7rem; padding:1rem; border:1px solid #899b87; border-top:4px solid #a26d2e; border-radius:2px; background:#fffef9; cursor:pointer; }
+    .pack-label input { grid-row:span 2; margin-top:.45rem; }
+    .pack-label strong { font:500 clamp(1.35rem,3vw,1.9rem) Georgia,serif; }
+    .pack-label small { color:var(--muted); }
+    .pack-label:has(:checked) { background:#e7efe2; outline:2px solid var(--green); outline-offset:-2px; }
+    #receive:disabled { cursor:default; }
+    #custom { margin-top:1.25rem; }
+    #trace-open,#rescue-trace-open,#retry-labels { margin:.75rem 0; }
+    .ticket-trace { border-block:2px solid var(--green); margin:1rem 0 1.4rem; padding:1rem 0; }
+    .trace-stops,.trace-nav { display:flex; gap:.35rem; flex-wrap:wrap; margin:.65rem 0; }
+    .ticket-trace button { padding:.4rem .65rem; border:1px solid var(--rule); background:#fffef9; color:var(--green); border-radius:2px; }
+    .trace-stops [aria-current="step"] { background:var(--green); color:white; }
+    .ticket-trace article { background:#f0f3e9; padding:1rem; }
+    .ticket-trace h3 { margin:.25rem 0; font-size:1.5rem; }
+    .ticket-trace tbody th small { display:block; color:var(--muted); font-weight:400; }
+    .ticket-trace th,.ticket-trace td { overflow-wrap:anywhere; }
+    #rescue-trace-stops { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+    #rescue-trace-stops small { display:block; }
+    .case-actions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+    #rematch { margin-top:1.2rem; }
+    #rematch legend { font:500 1.45rem/1.25 Georgia,serif; margin-bottom:.65rem; }
+    .rematch-brief { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:1rem 0 1.5rem; }
+    .rematch-brief div { padding:.75rem 1rem; border-left:3px solid #a26d2e; background:#f4f1e5; }
+    .rematch-brief dt { font-weight:650; }
+    #damage-stock caption { text-align:left; font-weight:650; scroll-margin-top:1rem; }
+    #damage-receipt-split { display:block; font-weight:400; }
+    #damage-stock small { display:block; color:var(--muted); font-weight:400; }
+    #damage-count-toggle { margin-bottom:1rem; }
+    #damage-changes table { table-layout:fixed; }
+    #damage-changes :is(td,th) { text-align:left; vertical-align:top; padding-right:.65rem; }
+    #damage-changes small { display:block; color:var(--muted); font-weight:400; }
+    #damage-changes .lot-id { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #damage-changes .short-count { color:var(--rust); font-weight:650; }
+    #supplier-call-open { margin:.35rem 0 .8rem; }
+    #supplier-call-panel { border-block:2px solid var(--green); padding:1rem 0; margin-bottom:1rem; }
+    #supplier-call-form { margin:.85rem 0 .45rem; }
+    #supplier-call-result { padding:.15rem 0 .15rem .85rem; margin-top:.85rem; border-left:3px solid var(--green); }
+    #supplier-call-result[data-ready="false"] { border-color:var(--rust); }
+    #supplier-call-verdict { margin:0; font:600 1.35rem/1.25 Georgia,serif; }
+    #supplier-call-result dl { margin-top:.7rem; }
+    #supplier-call-result dt { color:var(--muted); font-size:.87rem; font-weight:650; }
+    #supplier-call-result dd { margin:0 0 .5rem; overflow-wrap:anywhere; }
+    #supplier-call-terms { border-top:1px solid var(--rule); padding-top:.65rem; margin-top:.7rem; }
+    #supplier-counteroffer { margin-top:.4rem; }
+    body:has(> #golden-receiving-panel:not([hidden])) > :is(header,main,#case-summary,#shift-handoff) { display:none !important; }
+    #golden-receiving-panel { width:min(100% - 2rem,52rem); margin:clamp(1rem,4vw,3rem) auto; overflow-wrap:anywhere; }
+    #golden-receiving-panel h1 { font-size:clamp(2.5rem,7vw,4rem); margin-bottom:1rem; }
+    #golden-receiving-panel .station { border-top:3px double var(--ink); margin-top:1rem; }
+    #golden-receiving-terms { margin-top:.5rem; }
+    #golden-receiving-status { margin:.25rem 0 .75rem; color:var(--green); }
+    #golden-receiving-status[data-status="missed"] { color:var(--rust); }
+    #golden-receiving-panel dl { display:grid; grid-template-columns:minmax(8rem,auto) minmax(0,1fr); gap:.55rem 1.1rem; }
+    #golden-receiving-panel dt { font-weight:650; }
+    #golden-receiving-supplier { padding-top:.7rem; margin-top:1rem; border-top:1px solid var(--rule); }
+    #golden-receiving-new,#golden-exception-open,#golden-deadline-open,#golden-later-open { margin-top:.75rem; }
+    #golden-deadline-panel { margin:.75rem 0; padding:clamp(.8rem,3vw,1.25rem); border-block:3px double var(--green); background:#f3f1e6; }
+    #golden-deadline-ask { color:var(--green); font-size:clamp(1.35rem,3.5vw,1.85rem); line-height:1.2; }
+    #golden-deadline-coverage { margin-top:.6rem; }
+    .projected-tickets { margin:.5rem 0 0; padding-left:1.45rem; }
+    .projected-tickets li { margin-bottom:.55rem; }
+    .projected-tickets small { color:var(--muted); display:block; }
+    #golden-later-panel { margin:.75rem 0; padding:clamp(.8rem,3vw,1.25rem); border-block:2px solid #a26d2e; background:#fbf6eb; }
+    #golden-later-result { padding-top:1rem; margin-top:1rem; border-top:1px solid var(--rule); }
+    #golden-exception-panel { margin-top:1rem; padding:1rem; border-left:3px solid var(--green); background:#f4f4ea; }
+    #golden-exception-panel h3 { margin:0 0 .65rem; font-size:1.5rem; }
+    #golden-exception-status[data-timing="after"] { color:var(--rust); }
+    #golden-exception-form fieldset { margin-top:.75rem; }
+    #golden-exception-form .choice { margin-bottom:.35rem; }
+    @media (max-width:35rem) {
+      #golden-receiving-panel dl { display:block; }
+      #golden-receiving-panel dd { margin-bottom:.6rem; }
+    }
+    .rematch-submit { margin-top:.85rem; }
+    #rematch-result { margin-top:1.4rem; padding-top:1.2rem; border-top:3px double var(--ink); }
+    #rematch-result h3 { font-size:1.65rem; margin-bottom:.55rem; }
+    #rematch-result p + p { margin-top:.55rem; }
+    #rematch-comparison td { text-align:left; }
+    #rematch-comparison th { text-align:left; }
+    #rematch-result details { margin-top:.85rem; padding:.65rem 0; border-top:1px solid var(--rule); }
+    .rematch-back { display:block; margin-top:1.15rem; }
+    .handoff-actions { display:flex; flex-wrap:wrap; gap:0 1rem; align-items:center; }
+    #dispatch-check { margin:1rem 0; padding:1rem 0; border-block:2px solid var(--green); }
+    #dispatch-form { margin:1.1rem 0 .5rem; }
+    .dispatch-feedback { margin-top:.75rem; padding:.1rem 0 .1rem .85rem; border-left:3px solid var(--green); }
+    .dispatch-feedback:has([data-accepted="false"]) { border-color:var(--rust); }
+    #dispatch-verdict { font:600 1.25rem/1.3 Georgia,serif; }
+    #dispatch-check .pack-label small { overflow-wrap:anywhere; }
+    #departure-open { margin-top:.8rem; }
+    #departure-manifest { margin-top:1rem; padding-top:1rem; border-top:3px double var(--ink); }
+    #departure-state { font:600 1.3rem/1.3 Georgia,serif; }
+    #departure-controls small { display:block; color:var(--muted); font-weight:400; }
+    #departure-controls tbody th { max-width:none; }
+    #departure-controls :is(th,td):not(:first-child) { white-space:nowrap; padding-left:.55rem; }
+    #departure-controls button { min-height:2.75rem; padding:.3rem .55rem; }
+    #departure-record { overflow-wrap:anywhere; }
+    #delivery-shipment { text-align:left; overflow-wrap:anywhere; }
+    #delivery-proof { margin-top:1.2rem; padding-top:1rem; border-top:3px double var(--ink); }
+    #delivery-signer-field { margin:1rem 0; max-width:23rem; }
+    #delivery-lines small { display:block; font-size:.84rem; color:var(--muted); }
+    #delivery-lines th { text-align:left; max-width:none; }
+    #delivery-lines td { width:44%; overflow-wrap:anywhere; }
+    #delivery-state { font:600 1.3rem/1.3 Georgia,serif; }
+    #delivery-lines button { padding:.4rem .6rem; white-space:nowrap; }
+    body:has(> #case-summary:not([hidden])) > :is(header,main,#shift-handoff) { display:none; }
+    #case-summary { width:min(100% - 2rem,60rem); margin:clamp(1rem,4vw,3rem) auto; padding:clamp(1.2rem,4vw,2.8rem);
+      color:var(--ink); background:var(--paper); border:1px solid var(--rule); overflow-wrap:anywhere; }
+    .case-mast { display:flex; justify-content:space-between; gap:.6rem 1rem; flex-wrap:wrap; align-items:baseline;
+      padding-bottom:.7rem; border-bottom:2px solid var(--green); color:var(--muted); }
+    .case-mast strong { color:var(--ink); font:600 1.16rem Georgia,serif; }
+    #case-title { font-size:clamp(2.35rem,5.5vw,3.85rem); margin:1.25rem 0 .6rem; }
+    #case-summary code { font-size:.9em; }
+    .case-columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1.2rem,3vw,2.1rem);
+      margin:1.5rem 0; padding:1.25rem 0; border-block:3px double var(--ink); }
+    .case-columns section { min-width:0; }
+    .case-columns section + section { border-left:1px solid var(--rule); padding-left:clamp(1.2rem,3vw,2.1rem); }
+    .case-columns h2 { font-size:clamp(1.45rem,3vw,1.85rem); margin-bottom:.38rem; }
+    #case-customer-verdict,#case-supplier-verdict { color:var(--green); font-weight:650; }
+    #case-supplier-verdict.variance { color:var(--rust); }
+    #case-baskets { list-style:none; margin:.8rem 0 0; padding:0; }
+    #case-baskets li { padding:.6rem 0; border-top:1px solid var(--rule); margin:0; }
+    #case-baskets :is(strong,span,time) { display:block; }
+    #case-baskets :is(span,time),.case-source-id { color:var(--muted); font-size:.88rem; }
+    .case-source-id { padding-top:.7rem; }
+    #case-summary td,#case-summary tbody th { font-size:.94rem; max-width:none; }
+    .case-nav { display:flex; gap:.55rem 1.25rem; align-items:center; flex-wrap:wrap; }
+    @media screen and (max-width:42rem) {
+      .case-columns { grid-template-columns:1fr; }
+      .case-columns section + section { border-left:0; border-top:1px solid var(--rule); padding:1.1rem 0 0; }
+    }
+    #shift-handoff { display:none; }
+    @page handoff { margin:14mm; }
+    @media print {
+      body:has(> #case-summary:not([hidden])) { background:white; }
+      #case-summary:not([hidden]) { page:handoff; width:auto; margin:0; padding:0; border:0; background:white;
+        font:11pt/1.4 "Segoe UI",Arial,sans-serif; }
+      #case-summary :focus { outline:none; }
+      #case-summary .case-nav { display:none; }
+      #case-summary .case-columns { margin:7mm 0 0; gap:6mm; }
+      #case-summary .case-columns section + section { padding-left:6mm; }
+      body:has(> #shift-handoff:not([hidden])) { background:white; }
+      body:has(> #shift-handoff:not([hidden])) > :is(header,main) { display:none; }
+      #shift-handoff:not([hidden]) { display:block; page:handoff; color:#152c22; font:10.5pt/1.35 "Segoe UI",Arial,sans-serif; }
+      #shift-handoff .handoff-mast { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:2mm; border-bottom:1.2pt solid #263d31; }
+      #shift-handoff .handoff-mast strong { font:600 12pt Georgia,serif; }
+      #handoff-source { font-size:9pt; }
+      #shift-handoff h1 { margin:6mm 0 4mm; font:normal 29pt/1 Georgia,serif; letter-spacing:-.04em; }
+      #shift-handoff h2 { margin:6mm 0 1mm; font:normal 17pt/1.15 Georgia,serif; letter-spacing:-.025em; }
+      #shift-handoff .handoff-summary { display:grid; grid-template-columns:1.1fr 1fr; gap:6mm; padding:3mm 0; border-block:3px double #364b3e; }
+      #shift-handoff .handoff-summary p { margin-bottom:1mm; }
+      #shift-handoff .handoff-summary strong { display:block; font:600 17pt/1.25 Georgia,serif; }
+      #shift-handoff .handoff-summary small { display:block; margin-top:1mm; }
+      #shift-handoff table { margin:2mm 0 0; table-layout:fixed; }
+      #shift-handoff th,#shift-handoff td { padding:2mm 1.5mm; border-bottom:.5pt solid #a1a99e; vertical-align:top; overflow-wrap:anywhere; }
+      #shift-handoff thead th { font-size:9pt; font-weight:650; color:#35483a; border-bottom:1pt solid #526456; }
+      #shift-handoff tbody th { max-width:none; font-weight:650; }
+      #shift-handoff th:first-child,#shift-handoff td:first-child { padding-left:0; }
+      #shift-handoff .handoff-receipt th:first-child { width:44%; }
+      #shift-handoff .handoff-trace :is(th,td) { text-align:left; }
+      #shift-handoff .handoff-trace th:first-child { width:33%; }
+      #shift-handoff .handoff-trace strong,#shift-handoff .handoff-trace time { display:block; }
+      #shift-handoff small { display:block; font:normal 9pt/1.3 "Segoe UI",Arial,sans-serif; color:#3d4941; }
+      #shift-handoff .lot-ref { display:block; margin-top:.6mm; font:8.2pt/1.25 Consolas,monospace; color:#343d36; overflow-wrap:anywhere; }
+      #shift-handoff tr { break-inside:avoid; }
+    }
+    @media (max-width:44rem) {
+      .documents,.fields,.questions,.labels,.rematch-brief { grid-template-columns:1fr; }
+      .ticket { border-left:0; border-top:1px solid var(--rule); }
+      .bar,main { width:min(100% - 1.4rem,62rem); }
+      .document,.station { padding:1rem; }
+      tbody th { max-width:8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="bar"><span class="brand">CrunchCo Distribution</span><a href="Corner-Pantry-walkthrough.html">Warehouse desk</a></div></header>
+  <main>
+    <h1>Save Main Street</h1>
+    <button type="button" id="golden-receiving-resume" class="link" aria-controls="golden-receiving-panel" hidden>Reopen Golden Oven receiving</button>
+    <p class="intro" id="case-intro">Sam has one order left to cover. Golden Oven has two packs on the same truck. Which expiry date will keep Main Street’s December 28 order on track?
+      <span class="intro-links"><a href="Save-Main-Street.mp4">Watch the 75-second demo</a><a id="try-rescue" href="#damaged-pack">Try this rescue</a></span>
+    </p>
+    <p id="loading" role="status">Opening the receiving records…</p>
+    <button type="button" class="primary" id="retry" hidden>Retry opening the challenge</button>
+    <div id="case" hidden>
+      <div class="documents">
+        <section class="document" id="supplier-record" aria-labelledby="supplier">
+          <p class="paper-label">Delivery receipt</p><h2 id="supplier"></h2><p id="receipt-date" class="meta"></p>
+          <table aria-label="Agreed and received cookie packs by expiry">
+            <thead><tr><th scope="col">Expiry</th><th scope="col">Agreed</th><th scope="col">Received</th></tr></thead>
+            <tbody id="split"></tbody>
+            <tfoot><tr><th scope="row">Total packs</th><td id="qty-agreed"></td><td id="qty-received"></td></tr></tfoot>
+          </table>
+          <details><summary>Original lot receipts</summary><ul id="cocoa-lots"></ul></details>
+        </section>
+        <section class="document ticket" id="pick-ticket" aria-labelledby="store">
+          <p class="paper-label">Warehouse pick ticket</p><h2 id="store"></h2><p id="ship-date" class="meta"></p>
+          <p id="availability" class="ticket-state"></p><p id="allocation"></p>
+          <p id="dispatch" class="meta"></p>
+          <p class="stock"><strong id="coverage"></strong> warehouse orders ready</p>
+          <button type="button" class="primary" id="recover" aria-controls="dock" aria-expanded="false">Recover the missing pack</button>
+          <details id="picks" hidden><summary>Current pick ticket lines</summary><ul id="pick-lines"></ul></details>
+        </section>
+      </div>
+      <section class="station" id="dock" aria-labelledby="dock-title" hidden>
+        <h2 id="dock-title" tabindex="-1">Which Golden Oven pack will cover the order?</h2>
+        <form id="prediction"><fieldset id="prediction-controls">
+          <legend class="meta" id="label-context"></legend>
+          <div class="labels" id="labels"></div>
+          <button type="submit" id="receive" class="primary" disabled>Test my prediction</button>
+        </fieldset></form>
+        <details id="custom"><summary>Try a custom receipt</summary>
+        <form id="pack-form"><fieldset id="pack-controls">
+          <label class="field subhead" for="supply">Inbound shipment</label>
+          <select id="supply" required></select><p id="projection" class="meta"></p>
+          <div class="pack">
+            <h3>Sample pack label</h3><p id="pack-item"></p>
+            <div class="fields">
+              <label class="field">Lot ID<input id="lot-id" maxlength="64" required autocomplete="off" spellcheck="false"></label>
+              <label class="field">Date received<input id="received-on" type="date" required></label>
+              <label class="field">Printed expiry<input id="expiry" type="date" required></label>
+            </div>
+          </div>
+          <button type="submit" id="custom-receive" class="primary">Receive this pack</button>
+        </fieldset></form></details>
+        <p class="error" id="pack-error" role="alert"></p>
+      </section>
+      <section class="station" id="decision" aria-labelledby="decision-title" hidden>
+        <h2 id="decision-title" tabindex="-1">Check the two records</h2>
+        <p id="backup-receipt"></p>
+        <p id="prediction-outcome"></p>
+        <button type="button" class="link" id="retry-labels" hidden>Try the other pack</button>
+        <button type="button" class="primary" id="trace-open" aria-controls="trace-panel" aria-expanded="false" hidden>Follow the four pick tickets</button>
+        <section id="trace-panel" class="ticket-trace" aria-label="Winning pack trace" hidden>
+          <nav id="trace-stops" class="trace-stops" aria-label="Choose a pick ticket"></nav>
+          <article id="trace-ticket-panel" aria-labelledby="trace-store">
+            <p class="paper-label" id="trace-position"></p><h3 id="trace-store" tabindex="-1"></h3>
+            <p id="trace-handoff"></p><p id="trace-cutoff" class="meta"></p>
+            <table aria-label="Cookie packs picked with each Golden Oven label"><thead><tr><th scope="col">Warehouse lot</th><th scope="col" id="earlier-heading"></th><th scope="col" id="later-heading"></th></tr></thead><tbody id="trace-rows"></tbody></table>
+            <details id="full-ticket"><summary>Full winning pick ticket</summary><p id="trace-items"></p><ul id="trace-picks"></ul></details>
+          </article>
+          <div class="trace-nav"><button type="button" id="trace-prev">Previous ticket</button><button type="button" id="trace-next">Next ticket</button></div>
+        </section>
+        <form id="answers">
+          <div class="questions">
+            <fieldset><legend>Can Main Street ship?</legend>
+              <label class="choice"><input type="radio" name="ship" value="yes" required>Yes</label>
+              <label class="choice"><input type="radio" name="ship" value="no">No</label>
+            </fieldset>
+            <fieldset><legend>Did Cocoa Ridge meet its agreement?</legend>
+              <label class="choice"><input type="radio" name="agreement" value="yes" required>Yes</label>
+              <label class="choice"><input type="radio" name="agreement" value="no">No</label>
+            </fieldset>
+          </div>
+          <button type="submit" id="check" class="primary">Check my answers</button>
+        </form>
+        <div id="verdict" role="status" hidden><h3 id="result"></h3><p id="order-proof"></p><p id="supplier-proof"></p></div>
+      </section>
+      <footer>
+        <span id="mode"></span>
+        <div class="case-actions">
+          <button type="button" class="link" id="restart" hidden>Start again</button>
+          <button type="button" class="primary" id="rematch-open" aria-controls="rematch">Play the Lakeview rematch</button>
+          <button type="button" class="link" id="damage-open" aria-controls="rematch">Play the damaged-pack rematch</button>
+        </div>
+      </footer>
+    </div>
+    <section id="rematch" class="station" aria-labelledby="rematch-title" hidden>
+      <p class="paper-label">Shipping desk · Rematch</p>
+      <h2 id="rematch-title" tabindex="-1">Lakeview moves its pickup</h2>
+      <p id="pickup-intro">Lakeview Supermarket calls Sam to move its pickup one day earlier. Main Street Market still needs its December 28 order. The warehouse requires 22 days of shelf life at pickup.</p>
+      <p id="damage-intro" hidden>Lakeview will pick up on December 20. At the dock, Sam finds one damaged pack in Cocoa Ridge’s January 11 lot and sets it aside before picking.</p>
+      <dl class="rematch-brief">
+        <div><dt>Lakeview’s pickup</dt><dd>December 20, moved from December 21</dd></div>
+        <div><dt>Golden Oven’s label</dt><dd>January 11 expiry · Lot GO-JAN11 · 1 pack</dd></div>
+      </dl>
+      <table id="damage-stock" hidden>
+        <caption id="damaged-pack" tabindex="-1">Cocoa Ridge’s signed receipt<span class="meta" id="damage-receipt-split"></span></caption>
+        <thead><tr><th scope="col">Cookie lot</th><th scope="col">Signed for</th><th scope="col">Set aside</th><th scope="col">Usable</th></tr></thead>
+        <tbody id="damage-counts"></tbody>
+      </table>
+      <button type="button" class="link" id="damage-count-toggle" aria-controls="damage-stock rematch-form rematch-result" hidden>What if a second pack is damaged?</button>
+      <form id="rematch-form">
+        <fieldset id="rematch-controls">
+          <legend id="rematch-question" tabindex="-1">Does adding Golden Oven’s January 11 pack make the difference for Main Street?</legend>
+          <label class="choice"><input type="radio" name="rematch-prediction" value="yes" required>Yes</label>
+          <label class="choice"><input type="radio" name="rematch-prediction" value="no" required>No</label>
+          <div class="rematch-submit"><button class="primary" type="submit" id="rematch-check" disabled>Check my prediction</button></div>
+        </fieldset>
+      </form>
+      <p id="rematch-status" class="meta" role="status"></p>
+      <p id="rematch-error" class="error" role="alert"></p>
+      <section id="rematch-result" aria-labelledby="rematch-outcome" hidden>
+        <h3 id="rematch-outcome" tabindex="-1"></h3>
+        <p id="rematch-explanation"></p>
+        <table id="rematch-comparison" aria-label="Warehouse coverage and Main Street’s order under each plan">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Orders ready</th><th scope="col">Main Street</th></tr></thead>
+          <tbody id="rematch-plans"></tbody>
+        </table>
+        <button type="button" class="primary" id="supplier-call-open" aria-controls="supplier-call-panel" aria-expanded="false" hidden>Call Golden Oven</button>
+        <section id="supplier-call-panel" aria-labelledby="supplier-call-title" hidden>
+          <h3 id="supplier-call-title" tabindex="-1">Golden Oven’s delivery offer</h3>
+          <p>Golden Oven has one more cookie pack expiring January 11, 2027. Each store requires at least 22 days of shelf life at pickup.</p>
+          <form id="supplier-call-form"><fieldset>
+            <legend>Which delivery date will cover Main Street’s order?</legend>
+            <label class="choice"><input type="radio" name="supplier-arrival" value="2026-12-20" required>December 20</label>
+            <label class="choice"><input type="radio" name="supplier-arrival" value="2026-12-21" required>December 21</label>
+            <div class="rematch-submit"><button type="submit" class="primary" id="supplier-call-check" disabled>Check delivery date</button></div>
+          </fieldset></form>
+          <p class="meta" id="supplier-call-status" role="status"></p>
+          <p class="error" id="supplier-call-error" role="alert"></p>
+          <section id="supplier-call-result" aria-labelledby="supplier-call-verdict" hidden>
+            <p class="paper-label">Delivery forecast</p>
+            <h4 id="supplier-call-verdict" tabindex="-1"></h4>
+            <p class="meta" id="supplier-original-offer" hidden></p>
+            <dl>
+              <dt>Replacement at receiving</dt><dd id="supplier-call-life"></dd>
+              <dt>Replacement pick ticket</dt><dd id="supplier-call-pick"></dd>
+              <dt>Main Street’s pick ticket</dt><dd id="supplier-call-main"></dd>
+              <dt>Warehouse orders ready</dt><dd id="supplier-call-coverage"></dd>
+              <dt>Cocoa Ridge’s January 11 / January 12 split</dt><dd id="supplier-call-receipt"></dd>
+            </dl>
+            <div id="supplier-call-terms" hidden>
+              <p id="supplier-counter-terms"></p>
+              <button type="button" class="primary" id="golden-receiving-open" aria-controls="golden-receiving-panel" hidden>Check the counteroffer at receiving</button>
+              <button type="button" class="primary" id="supplier-counteroffer" aria-describedby="supplier-counter-terms">Ask for a January 12 expiry</button>
+            </div>
+          </section>
+        </section>
+        <div id="rematch-ticket-notes">
+          <h3>On the pick tickets</h3>
+          <p id="rematch-lakeview"></p><p id="rematch-pack-recipient"></p><p id="rematch-main"></p>
+        </div>
+        <section id="damage-changes" aria-labelledby="damage-changes-title" hidden>
+          <h3 id="damage-changes-title">Changed pick tickets</h3>
+          <p id="damage-changes-intro"></p>
+          <table aria-labelledby="damage-changes-title" aria-describedby="damage-changes-intro">
+            <thead><tr><th scope="col">Pick ticket</th><th scope="col">One damaged</th><th scope="col">Two damaged</th></tr></thead>
+            <tbody id="damage-tickets"></tbody>
+          </table>
+        </section>
+        <div class="handoff-actions">
+          <button type="button" class="primary" id="rescue-trace-open" aria-controls="rescue-trace-panel" aria-expanded="false" hidden>Trace the rescue</button>
+          <button type="button" class="link" id="print-shift-handoff" hidden>Print shift handoff</button>
+          <button type="button" class="link" id="dispatch-open" aria-controls="dispatch-check" aria-expanded="false" hidden>Check at dispatch</button>
+        </div>
+        <section id="dispatch-check" aria-labelledby="dispatch-title" hidden>
+          <h3 id="dispatch-title" tabindex="-1">Main Street loading dock</h3>
+          <p id="dispatch-ticket" class="meta"></p>
+          <details id="dispatch-reference">
+            <summary>Read Main Street’s shift handoff row</summary>
+            <p id="dispatch-ticket-lot"></p>
+          </details>
+          <form id="dispatch-form">
+            <fieldset id="dispatch-controls">
+              <legend>Which pack goes on Main Street’s order?</legend>
+              <p>Match the lot on the pack to the pick ticket in the shift handoff.</p>
+              <div class="labels" id="dispatch-labels"></div>
+              <button type="submit" class="primary" id="dispatch-submit" disabled>Check label</button>
+            </fieldset>
+          </form>
+          <p id="dispatch-status" class="meta" role="status"></p>
+          <p id="dispatch-error" class="error" role="alert"></p>
+          <div id="dispatch-feedback" class="dispatch-feedback" hidden>
+            <p id="dispatch-verdict" tabindex="-1" aria-describedby="dispatch-detail"></p>
+            <p id="dispatch-detail"></p>
+          </div>
+          <button type="button" class="primary" id="departure-open" aria-controls="departure-manifest" aria-expanded="false" hidden>Confirm truck departure</button>
+          <section id="departure-manifest" aria-labelledby="departure-title" hidden>
+            <h3 id="departure-title" tabindex="-1">Truck manifest</h3>
+            <p id="departure-order" class="meta"></p>
+            <fieldset id="departure-controls" aria-label="Record loaded manifest lines">
+              <table aria-label="Main Street outbound manifest">
+                <thead><tr><th scope="col">Manifest line</th><th scope="col">Qty</th><th scope="col">Loaded</th></tr></thead>
+                <tbody id="departure-lines"></tbody>
+              </table>
+            </fieldset>
+            <p id="departure-state" tabindex="-1" aria-describedby="departure-count"></p>
+            <p id="departure-count"></p>
+            <p id="departure-record" class="meta"></p>
+            <p id="departure-progress" role="status" class="meta"></p>
+            <p id="departure-error" role="alert" class="error"></p>
+            <button type="button" class="link" id="departure-retry" hidden>Reload manifest</button>
+            <button type="button" class="primary" id="delivery-open" aria-controls="delivery-proof" aria-expanded="false" hidden>Verify delivery at Main Street</button>
+            <section id="delivery-proof" aria-labelledby="delivery-title" hidden>
+              <h3 id="delivery-title" tabindex="-1">Main Street receiving</h3>
+              <p class="meta">Shipment <span id="delivery-id"></span></p>
+              <p id="delivery-state" tabindex="-1" aria-describedby="delivery-missing"></p>
+              <p id="delivery-missing"></p>
+              <fieldset id="delivery-controls" aria-label="Sign for the baskets received">
+                <label class="field" id="delivery-signer-field" for="delivery-signer">Receiver name or initials
+                  <input type="text" id="delivery-signer" placeholder="e.g. Sam" maxlength="80" autocomplete="off" required>
+                </label>
+                <table aria-label="Proof of delivery by manifest line">
+                  <thead><tr><th scope="col">Basket</th><th scope="col">Store receipt</th></tr></thead>
+                  <tbody id="delivery-lines"></tbody>
+                </table>
+              </fieldset>
+              <p class="meta" id="delivery-progress" role="status"></p>
+              <p class="error" id="delivery-error" role="alert"></p>
+              <button type="button" class="link" id="delivery-retry" hidden>Reload delivery proof</button>
+              <button type="button" class="primary" id="case-open" aria-controls="case-summary" hidden>Close the case</button>
+              <p id="case-progress" class="meta" role="status"></p>
+              <p id="case-error" class="error" role="alert"></p>
+            </section>
+          </section>
+        </section>
+        <section id="rescue-trace-panel" class="ticket-trace" aria-label="Damaged-pack rescue trace" hidden>
+          <nav id="rescue-trace-stops" class="trace-stops" aria-label="Choose a dated pick ticket"></nav>
+          <article aria-labelledby="rescue-trace-store">
+            <p class="paper-label" id="rescue-trace-position"></p><h3 id="rescue-trace-store" aria-describedby="rescue-trace-position" tabindex="-1"></h3>
+            <p id="rescue-trace-handoff"></p>
+            <table aria-label="Cookie packs picked after the damage, without and with the Golden Oven backup"><thead><tr><th scope="col">Warehouse lot</th><th scope="col">Without GO-JAN11</th><th scope="col">With GO-JAN11</th></tr></thead><tbody id="rescue-trace-rows"></tbody></table>
+            <details id="rescue-trace-full"><summary>Full pick ticket with the backup</summary><p id="rescue-trace-id" class="meta"></p><p id="rescue-trace-items"></p><ul id="rescue-trace-picks"></ul></details>
+          </article>
+          <div class="trace-nav"><button type="button" id="rescue-trace-prev">Previous ticket</button><button type="button" id="rescue-trace-next">Next ticket</button></div>
+        </section>
+        <details id="rematch-receipt"><summary id="rematch-receipt-summary">Cocoa Ridge’s original delivery receipt</summary>
+          <table aria-label="Agreed and received Cocoa Ridge packs in the rematch">
+            <thead><tr><th scope="col">Expiry</th><th scope="col">Agreed</th><th scope="col">Received</th></tr></thead>
+            <tbody id="rematch-split"></tbody>
+          </table>
+          <p id="rematch-agreement"></p>
+        </details>
+        <button type="button" class="link" id="rematch-again">Try the rematch again</button>
+        <button type="button" class="primary" id="damage-next" aria-controls="rematch" hidden>Play the damaged-pack rematch</button>
+      </section>
+      <button type="button" class="link rematch-back" id="rematch-back">Back to the original challenge</button>
+    </section>
+    <noscript>Enable JavaScript to open the challenge and receive a pack.</noscript>
+  </main>
+  <article id="golden-receiving-panel" role="main" aria-labelledby="golden-receiving-title" hidden>
+    <p class="paper-label" id="golden-receiving-source"></p>
+    <h1 id="golden-receiving-title" tabindex="-1">Golden Oven receiving</h1>
+    <section class="station" aria-labelledby="golden-commitment-title">
+      <h2 id="golden-commitment-title">Supplier commitment</h2>
+      <p id="golden-receiving-terms"></p>
+    </section>
+    <section class="station" aria-labelledby="golden-receiving-status">
+      <p class="paper-label">Dock receipt</p>
+      <h2 id="golden-receiving-status" tabindex="-1" role="status"></h2>
+      <form id="golden-receiving-form" hidden>
+        <fieldset id="golden-receiving-controls">
+          <legend>Which carton is on the December 21 truck?</legend>
+          <p>Choose the printed expiry, then scan to sign for one pack.</p>
+          <div class="labels" id="golden-cartons"></div>
+          <button type="submit" id="golden-receiving-scan" class="primary" disabled>Scan carton</button>
+        </fieldset>
+      </form>
+      <div id="golden-receiving-proof" hidden>
+        <dl>
+          <dt>Receipt ID</dt><dd><code id="golden-receiving-id"></code></dd>
+          <dt>Carton received</dt><dd id="golden-receiving-carton"></dd>
+          <dt>Replacement pick</dt><dd id="golden-receiving-pick"></dd>
+          <dt>Main Street’s ticket</dt><dd id="golden-receiving-main"></dd>
+          <dt>Warehouse coverage</dt><dd id="golden-receiving-coverage"></dd>
+        </dl>
+        <div id="golden-receiving-supplier">
+          <p class="paper-label">Cocoa Ridge’s signed receipt</p>
+          <p id="golden-receiving-cocoa"></p>
+        </div>
+      </div>
+      <button type="button" id="golden-deadline-open" class="primary" aria-controls="golden-deadline-panel" aria-expanded="false" hidden>Find the recovery deadline</button>
+      <p id="golden-deadline-status" role="status"></p>
+      <section id="golden-deadline-panel" aria-labelledby="golden-deadline-ask" hidden>
+        <p class="paper-label" id="golden-deadline-source"></p>
+        <h3 id="golden-deadline-ask" tabindex="-1"></h3>
+        <div id="golden-deadline-evidence">
+          <p id="golden-deadline-coverage"></p>
+          <p class="subhead">Work back from Main Street’s order</p>
+          <ol id="golden-deadline-tickets" class="projected-tickets"></ol>
+          <details id="golden-deadline-checks">
+            <summary>Check the limits</summary>
+            <ul id="golden-deadline-limits"></ul>
+          </details>
+        </div>
+      </section>
+      <button type="button" id="golden-later-open" class="link" aria-controls="golden-later-panel" aria-expanded="false" hidden>Check a later offer</button>
+      <section id="golden-later-panel" aria-labelledby="golden-later-title" hidden>
+        <h3 id="golden-later-title">Golden Oven’s December 22 truck</h3>
+        <p>Golden Oven can bring one cookie pack on December 22. Which label should Sam ask for to cover Main Street’s order?</p>
+        <form id="golden-later-form">
+          <fieldset>
+            <legend>Choose the expiry to check</legend>
+            <div id="golden-later-labels" class="labels"></div>
+            <button type="submit" id="golden-later-check" class="primary" disabled>Check projected picks</button>
+          </fieldset>
+        </form>
+        <p id="golden-later-status" role="status"></p>
+        <div id="golden-later-result" hidden>
+          <p class="paper-label" id="golden-later-source"></p>
+          <h4 id="golden-later-verdict" tabindex="-1"></h4>
+          <p id="golden-later-life"></p>
+          <dl>
+            <dt>Evergreen’s earlier pickup</dt><dd id="golden-later-earlier"></dd>
+            <dt>Evergreen on truck day</dt><dd id="golden-later-pickup"></dd>
+            <dt>Main Street’s ticket</dt><dd id="golden-later-main"></dd>
+            <dt>Warehouse coverage</dt><dd id="golden-later-coverage"></dd>
+          </dl>
+          <div id="golden-later-trace" hidden>
+            <p class="subhead">Follow the pack to Main Street</p>
+            <ol id="golden-later-route" class="projected-tickets"></ol>
+          </div>
+        </div>
+      </section>
+      <button type="button" id="golden-exception-open" class="link" aria-controls="golden-exception-panel" hidden>Resolve the receiving exception</button>
+      <section id="golden-exception-panel" aria-labelledby="golden-exception-title" hidden>
+        <h3 id="golden-exception-title">Golden Oven’s replacement receipt</h3>
+        <form id="golden-exception-form" hidden>
+          <p>Golden Oven sends one replacement pack expiring January 12. Evergreen Grocers picks up on December 21 and requires 22 days of shelf life.</p>
+          <fieldset id="golden-exception-controls">
+            <legend>When does the replacement reach the dock?</legend>
+            <label class="choice"><input type="radio" name="correction-arrival" value="2026-12-21" required>December 21, before pickup</label>
+            <label class="choice"><input type="radio" name="correction-arrival" value="2026-12-22" required>December 22, after pickup</label>
+            <div class="rematch-submit"><button type="submit" id="golden-exception-record" class="primary" disabled>Record arrival and check picks</button></div>
+          </fieldset>
+        </form>
+        <p id="golden-exception-status" tabindex="-1" role="status"></p>
+        <div id="golden-exception-proof" hidden>
+          <dl>
+            <dt>Replacement receipt ID</dt><dd><code id="golden-exception-id"></code></dd>
+            <dt>Original missed receipt</dt><dd><code id="golden-exception-original"></code></dd>
+            <dt>Carton received</dt><dd id="golden-exception-carton"></dd>
+            <dt>Evergreen’s pickup</dt><dd id="golden-exception-evergreen"></dd>
+            <dt>Main Street’s ticket</dt><dd id="golden-exception-main"></dd>
+            <dt>Warehouse coverage</dt><dd id="golden-exception-coverage"></dd>
+          </dl>
+        </div>
+      </section>
+      <p id="golden-receiving-error" class="error" role="alert"></p>
+      <button type="button" id="golden-receiving-retry" class="primary" hidden>Reopen receiving record</button>
+      <button type="button" id="golden-receiving-new" class="link" hidden>Try another carton in a new practice receipt</button>
+    </section>
+    <button type="button" class="link" id="golden-receiving-back">Back to the counteroffer</button>
+  </article>
+  <article id="case-summary" role="main" aria-labelledby="case-title" hidden>
+    <div class="case-mast"><strong>CrunchCo Distribution</strong><span id="case-source"></span></div>
+    <h1 id="case-title" tabindex="-1">Main Street case summary</h1>
+    <p id="case-day"></p>
+    <p class="meta">Outbound shipment <code id="case-shipment"></code></p>
+    <div class="case-columns">
+      <section aria-labelledby="case-store">
+        <p class="paper-label">Store delivery</p>
+        <h2 id="case-store"></h2>
+        <p id="case-customer-verdict"></p>
+        <ul id="case-baskets"></ul>
+      </section>
+      <section aria-labelledby="case-supplier">
+        <p class="paper-label">Supplier receipt</p>
+        <h2 id="case-supplier"></h2>
+        <p id="case-supplier-verdict"></p>
+        <table aria-label="Agreed and received cookie packs by expiry">
+          <thead><tr><th scope="col">Pack expiry</th><th scope="col">Agreed</th><th scope="col">Received</th></tr></thead>
+          <tbody id="case-supplier-rows"></tbody>
+        </table>
+        <p id="case-variance"></p>
+        <p class="case-source-id">Inbound shipment <code id="case-inbound"></code></p>
+      </section>
+    </div>
+    <nav class="case-nav" aria-label="Case summary actions">
+      <button type="button" class="primary" id="case-print">Print case summary</button>
+      <button type="button" class="link" id="case-back">Back to shipment</button>
+    </nav>
+  </article>
+  <article id="shift-handoff" aria-labelledby="handoff-title" hidden>
+    <div class="handoff-mast"><strong>CrunchCo Distribution</strong><span id="handoff-source"></span></div>
+    <h1 id="handoff-title">Shift handoff</h1>
+    <div class="handoff-summary">
+      <div><p id="handoff-order"></p><strong id="handoff-state"></strong><small id="handoff-dispatch"></small></div>
+      <div><p>Warehouse orders ready at picking</p><strong id="handoff-coverage"></strong><small id="handoff-before"></small></div>
+    </div>
+    <p id="handoff-delivery" hidden></p>
+    <h2 id="handoff-supplier"></h2>
+    <p id="handoff-agreement"></p>
+    <table class="handoff-receipt" aria-labelledby="handoff-supplier">
+      <thead><tr><th scope="col">Received lot</th><th scope="col">Signed for</th><th scope="col">Damaged</th><th scope="col">Usable</th></tr></thead>
+      <tbody id="handoff-receipts"></tbody>
+    </table>
+    <h2>Pick tickets</h2>
+    <p id="handoff-product"></p>
+    <table class="handoff-trace" aria-label="Pick tickets with Golden Oven’s backup">
+      <thead><tr><th scope="col">Store and ship date</th><th scope="col">Additional pack picked</th><th scope="col">Pack freed for next ticket</th></tr></thead>
+      <tbody id="handoff-tickets"></tbody>
+    </table>
+  </article>
+  <!-- Challenge runtime -->
+  <script>
+    (() => {
+      const el = id => document.getElementById(id);
+      const fmt = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+      const date = value => fmt.format(new Date(value+'T00:00:00Z'));
+      const signatureTime = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',
+        hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'UTC'});
+      let report;
+      let rematchAttempt=0, rematchScenario, lastRematch, priorLakeview, dispatchAttempt=0;
+      let damageCount=1;
+      let supplierCallRequest=0;
+      const receivingKey='main-street:last-golden-counteroffer:'+window.mainStreetChallenge.mode;
+      let receivingAttempt=null, receivingRequest=0, receivingOrigin=null;
+      let receivingSaved=false, receivingRecord=null;
+      try {
+        const stored=JSON.parse(sessionStorage.getItem(receivingKey));
+        if (stored && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(stored.id)) {
+          receivingAttempt=stored.id;
+          receivingSaved=stored.saved===true;
+        }
+      } catch { /* File previews may disable session storage. */ }
+      let departure=null;
+      let caseRequest=0;
+
+      function list(id,items) {
+        el(id).replaceChildren(...items.map(text => {
+          const li=document.createElement('li');
+          li.textContent=text;
+          return li;
+        }));
+      }
+      function splitRow(label,agreed,recorded) {
+        const tr=document.createElement('tr');
+        const th=document.createElement('th');
+        th.scope='row'; th.textContent=label;
+        const target=document.createElement('td'),actual=document.createElement('td');
+        target.textContent=agreed; actual.textContent=recorded;
+        if (agreed!==recorded) actual.className='variance';
+        tr.append(th,target,actual);
+        return tr;
+      }
+      const rematchLive=window.mainStreetChallenge.mode==='iris';
+      const rescueFragment='#damaged-pack';
+      const rematchCheckLabel=rematchLive?'Check my prediction with IRIS':'Check my prediction offline';
+      const rematchMode=rematchLive?'Live InterSystems IRIS rehearsal.':'Offline rehearsal using the bundled warehouse records.';
+      function hideRematchResult() {
+        departure=null;
+        closeSupplierCall();
+        el('supplier-call-open').hidden=true;
+        el('damage-stock').after(el('damage-count-toggle'));
+        el('handoff-delivery').hidden=true;
+        el('delivery-signer').value='';
+        el('rematch-result').hidden=true;
+        el('shift-handoff').hidden=true;
+        el('print-shift-handoff').hidden=true;
+        el('dispatch-open').hidden=true;
+        closeDispatch();
+      }
+      function resetRematch() {
+        rematchAttempt++;
+        lastRematch=null;
+        setRescueTrace(null);
+        el('rematch-form').reset();
+        el('rematch-controls').disabled=false;
+        el('rematch-check').disabled=true;
+        el('rematch-check').textContent=rematchCheckLabel;
+        el('rematch-status').textContent=rematchMode;
+        el('rematch-error').textContent='';
+        hideRematchResult();
+        el('rematch-receipt').open=false;
+      }
+      function showDockCount(damage) {
+        const v=report.verification;
+        el('damage-receipt-split').textContent='Agreed '+v.agreement.printedQty+' / '+v.agreement.laterQty+
+          ' · Signed for '+v.printedQty+' / '+v.laterQty;
+        const rows=v.receipts.map(lot=>{
+          const damaged=lot.lotId===damage.lotId;
+          const row=document.createElement('tr'), label=document.createElement('th'), expiry=document.createElement('small');
+          label.scope='row'; label.textContent=lot.lotId; expiry.textContent=date(lot.expiry); label.append(expiry); row.append(label);
+          const signed=damaged?damage.receivedQty:lot.qty;
+          for (const qty of [signed,damaged?damage.unavailableQty:0,damaged?damage.availableQty:signed]) {
+            const cell=document.createElement('td'); cell.textContent=qty; row.append(cell);
+          }
+          return row;
+        });
+        el('damage-counts').replaceChildren(...rows);
+      }
+      function setDamageCount(count) {
+        damageCount=count;
+        const two=count===2;
+        el('rematch-title').textContent=two?'Two packs are damaged':'One pack is damaged';
+        el('damage-intro').textContent='Lakeview will pick up on December 20. At the dock, Sam sets aside '+
+          (two?'two damaged packs':'one damaged pack')+' from Cocoa Ridge’s January 11 lot before picking.';
+        el('rematch-question').textContent=two?'With two packs set aside, can Golden Oven’s single January 11 backup still save Main Street’s order?':
+          'With one pack set aside, does Golden Oven’s January 11 backup save Main Street’s order?';
+        el('damage-count-toggle').textContent=two?'Return to one damaged pack':'What if a second pack is damaged?';
+        const lot=report.verification.receipts.find(r=>r.lotId==='COCOA-JAN11');
+        showDockCount({lotId:lot.lotId,receivedQty:lot.qty,unavailableQty:count,availableQty:(lot.onHand??lot.qty)-count});
+      }
+      function openRematch(scenario,returnResult=null) {
+        rematchScenario=scenario; priorLakeview=returnResult;
+        const damaged=scenario==='damaged-pack';
+        resetRematch();
+        el('pickup-intro').hidden=damaged; el('damage-intro').hidden=!damaged; el('damage-stock').hidden=!damaged;
+        el('damage-count-toggle').hidden=!damaged;
+        el('rematch-back').textContent=returnResult?'Back to the Lakeview result':'Back to the original challenge';
+        if (damaged) setDamageCount(1);
+        else {
+          el('rematch-title').textContent='Lakeview moves its pickup';
+          el('rematch-question').textContent='Does adding Golden Oven’s January 11 pack make the difference for Main Street?';
+        }
+        el('case-intro').hidden=true; el('case').hidden=true;
+        el('rematch').hidden=false;
+        if (damaged && location.hash===rescueFragment) {
+          const receipt=el('damaged-pack');
+          receipt.focus({preventScroll:true});
+          receipt.scrollIntoView({block:'start'});
+        } else el('rematch-title').focus();
+      }
+      el('rematch-open').onclick=()=>openRematch();
+      el('damage-open').onclick=()=>openRematch('damaged-pack');
+      el('damage-next').onclick=()=>openRematch('damaged-pack',lastRematch);
+      el('damage-count-toggle').onclick=()=>{
+        resetRematch();
+        setDamageCount(damageCount===1?2:1);
+        el('rematch-question').focus();
+      };
+      function returnToOriginal(control) {
+        resetRematch(); el('rematch').hidden=true;
+        el('case-intro').hidden=false; el('case').hidden=false;
+        control.focus();
+      }
+      el('rematch-back').onclick=()=>{
+        if (priorLakeview) {
+          const result=priorLakeview;
+          openRematch();
+          el('rematch-form').elements['rematch-prediction'].value=result.prediction?'yes':'no';
+          el('rematch-check').disabled=false;
+          showRematch(result);
+          el('damage-next').focus();
+          return;
+        }
+        if (location.hash===rescueFragment) location.hash='';
+        else returnToOriginal(el(rematchScenario==='damaged-pack'?'damage-open':'rematch-open'));
+      };
+      el('rematch-again').onclick=()=>{
+        resetRematch(); el('rematch-title').focus();
+      };
+      el('rematch-form').onchange=()=>{
+        hideRematchResult();
+        setRescueTrace(null);
+        el('rematch-check').disabled=false;
+        el('rematch-error').textContent='';
+        el('rematch-status').textContent=rematchMode;
+      };
+      function rematchPlan(label,scenario) {
+        const row=document.createElement('tr'), name=document.createElement('th');
+        name.scope='row'; name.textContent=label; row.append(name);
+        for (const text of [scenario.ready+' of '+scenario.total,scenario.mainStreet.ready?'Ready':'Short '+scenario.mainStreet.shortQty]) {
+          const cell=document.createElement('td'); cell.textContent=text; row.append(cell);
+        }
+        return row;
+      }
+      function clearSupplierCallResult() {
+        supplierCallRequest++;
+        if (receivingOrigin===el('golden-receiving-open')) closeGoldenReceiving(false);
+        el('supplier-call-result').hidden=true;
+        el('supplier-call-terms').hidden=true;
+        el('golden-receiving-open').hidden=true;
+        el('supplier-original-offer').hidden=true;
+        el('supplier-original-offer').textContent='';
+        el('supplier-call-status').textContent='';
+        el('supplier-call-error').textContent='';
+      }
+      function closeSupplierCall() {
+        clearSupplierCallResult();
+        el('supplier-call-form').reset();
+        el('supplier-call-check').disabled=true;
+        el('supplier-call-panel').hidden=true;
+        el('supplier-call-open').setAttribute('aria-expanded','false');
+      }
+      el('supplier-call-open').onclick=()=>{
+        if (!el('supplier-call-panel').hidden) { closeSupplierCall(); return; }
+        el('supplier-call-open').setAttribute('aria-expanded','true');
+        el('supplier-call-panel').hidden=false;
+        el('supplier-call-title').focus();
+      };
+      el('supplier-call-form').onchange=()=>{
+        clearSupplierCallResult();
+        el('supplier-call-check').disabled=false;
+      };
+      function showSupplierCall({replacement, baseline, outcome, supplier, shelfLifeDays, minimumDays}) {
+        const main=outcome.mainStreet, recipient=outcome.packRecipient;
+        el('supplier-call-verdict').textContent=main.ready?'Main Street is ready to ship.':
+          'Main Street is still '+main.shortQty+' pack'+(main.shortQty===1?'':'s')+' short.';
+        el('supplier-call-life').textContent=date(replacement.receivedOn)+' delivery · '+date(replacement.expiry)+
+          ' expiry. '+shelfLifeDays+' days left on arrival. Pickups require at least '+minimumDays+'.';
+        el('supplier-call-pick').textContent=recipient?
+          recipient.customer+' picks '+replacement.lotId+' on '+date(recipient.shipDate)+' (ticket '+recipient.id.slice(0,8)+').':
+          'No ticket picks '+replacement.lotId+'. The replacement goes unused.';
+        el('supplier-call-main').textContent=date(main.shipDate)+' · Ticket '+main.id.slice(0,8)+' · '+
+          (main.picks.length?cookiePicks(main):'No cookie pack assigned.');
+        el('supplier-call-coverage').textContent=baseline.ready+' of '+baseline.total+' before the delivery · '+
+          outcome.ready+' of '+outcome.total+' with the replacement.';
+        el('supplier-call-receipt').textContent='Agreed '+supplier.agreedPrinted+' / '+supplier.agreedLater+
+          ' · Signed for '+supplier.receivedPrinted+' / '+supplier.receivedLater+'.';
+        const lateTruck=replacement.receivedOn==='2026-12-21';
+        const countered=lateTruck && replacement.expiry==='2027-01-12';
+        const original=el('supplier-original-offer');
+        if (lateTruck && !countered) {
+          original.textContent='Original '+date(replacement.expiry)+' offer · '+shelfLifeDays+' days left · '+
+            (recipient?'Picked by '+recipient.customer:'Unused')+' · '+outcome.ready+' of '+outcome.total+' orders ready.';
+        }
+        original.hidden=!countered;
+        el('supplier-call-terms').hidden=!lateTruck;
+        el('golden-receiving-open').hidden=!(countered && main.ready);
+        el('golden-receiving-open').disabled=false;
+        if (lateTruck) {
+          el('supplier-counter-terms').textContent=date(replacement.receivedOn)+' truck · '+replacement.qty+' replacement pack';
+          const button=el('supplier-counteroffer');
+          button.textContent=countered?'Recheck the January 11 offer':'Ask for a January 12 expiry';
+          button.dataset.expiry=countered?'2027-01-11':'2027-01-12';
+          button.className=countered && main.ready?'link':'primary';
+          button.disabled=false;
+        }
+        el('supplier-call-result').dataset.ready=String(main.ready);
+        el('supplier-call-result').hidden=false;
+        el('supplier-call-verdict').focus();
+      }
+      async function checkSupplierOffer(arrivalDate,expiry,button) {
+        if (!arrivalDate || el('supplier-call-panel').hidden || button.disabled) return;
+        const request=++supplierCallRequest;
+        button.disabled=true;
+        el('golden-receiving-open').disabled=true;
+        el('supplier-call-error').textContent='';
+        el('supplier-call-status').textContent=rematchLive?'Checking the offer in IRIS…':'Checking the offer offline…';
+        try {
+          const outcome=await window.mainStreetChallenge.supplierCall(arrivalDate,expiry);
+          if (request!==supplierCallRequest) return;
+          el('supplier-call-status').textContent='';
+          showSupplierCall(outcome);
+        } catch(error) {
+          if (request!==supplierCallRequest) return;
+          el('supplier-call-status').textContent='';
+          el('supplier-call-error').textContent='The offer could not be checked. '+error.message+' Try again.';
+          button.disabled=false;
+          el('golden-receiving-open').disabled=false;
+        }
+      }
+      el('supplier-call-form').onsubmit=event=>{
+        event.preventDefault();
+        checkSupplierOffer(new FormData(event.currentTarget).get('supplier-arrival'),undefined,el('supplier-call-check'));
+      };
+      el('supplier-counteroffer').onclick=event=>{
+        if (el('supplier-call-terms').hidden) return;
+        const button=event.currentTarget;
+        checkSupplierOffer('2026-12-21',button.dataset.expiry,button);
+      };
+      function cookiePicks(ticket) {
+        return ticket.picks.map(p=>p.qty+' × '+p.lotId+' (expires '+date(p.expiry)+')').join(', ') || 'no cookie packs';
+      }
+      function rememberGoldenAttempt() {
+        try {
+          sessionStorage.setItem(receivingKey,JSON.stringify({id:receivingAttempt,saved:receivingSaved}));
+        } catch { /* Keep the current attempt available in this page. */ }
+        el('golden-receiving-resume').hidden=false;
+      }
+      function closeGoldenReceiving(restoreFocus) {
+        ++receivingRequest;
+        el('golden-receiving-panel').hidden=true;
+        if (restoreFocus) receivingOrigin?.focus();
+        receivingOrigin=null;
+      }
+      function mainTicketSummary(main) {
+        return (main.ready?'Ready to ship':'Short '+main.shortQty+' cookie pack')+
+          ' · '+date(main.shipDate)+' · Ticket '+main.id.slice(0,8)+(main.picks.length?' · '+cookiePicks(main):'')+'.';
+      }
+      function projectedPickStep({order,takes,releases}) {
+        const item=document.createElement('li'), title=document.createElement('strong'), pick=document.createElement('small');
+        title.textContent=order.customer+' · '+date(order.shipDate);
+        pick.textContent='Ticket '+order.id.slice(0,8)+' picks '+takes.qty+' pack expiring '+date(takes.expiry)+
+          (releases?', freeing the '+date(releases.expiry)+' lot.':'.');
+        item.append(title,pick);
+        return item;
+      }
+      function resetGoldenDeadline() {
+        const button=el('golden-deadline-open');
+        button.hidden=true;
+        button.disabled=false;
+        button.textContent='Find the recovery deadline';
+        button.setAttribute('aria-expanded','false');
+        el('golden-deadline-panel').hidden=true;
+        el('golden-deadline-status').textContent='';
+        el('golden-deadline-checks').open=false;
+        el('golden-exception-open').className='link';
+      }
+      function showGoldenDeadline(record) {
+        const plan=record.deadline;
+        const ask=el('golden-deadline-ask');
+        el('golden-deadline-source').textContent=rematchLive?'Supplier call · IRIS projection':'Supplier call · Offline projection';
+        el('golden-deadline-evidence').hidden=!plan;
+        if (plan) {
+          const {withoutPack:before,onTime:after}=plan.tests;
+          const pickup=plan.backwardTrace.at(-1).order;
+          ask.textContent='Ask '+record.commitment.supplier+' for '+plan.qty+' cookie pack'+(plan.qty===1?'':'s')+
+            ' expiring '+date(plan.minimumExpiry)+' or later, at the dock before the '+pickup.customer+' pickup on '+date(plan.latestArrival)+'.';
+          el('golden-deadline-coverage').textContent='At pickup, the pack needs '+plan.minimumDays+' days of shelf life. '+
+            'With these terms, projected coverage rises from '+before.ready+' to '+after.ready+' of '+after.total+' orders.';
+          el('golden-deadline-tickets').replaceChildren(...plan.backwardTrace.map(projectedPickStep));
+          const {earlierExpiry,laterArrival}=plan.tests;
+          const options=[[before,'No replacement'],[earlierExpiry,'Same pickup, expiry '+date(earlierExpiry.expiry)],
+            [laterArrival,'Same '+date(laterArrival.expiry)+' expiry, arrival '+date(laterArrival.arrivalDate)]];
+          el('golden-deadline-limits').replaceChildren(...options.map(([trial,label])=>{
+            const line=document.createElement('li');
+            line.textContent=label+' — '+trial.ready+' of '+trial.total+' orders ready. '+
+              (trial.mainStreetReady?'Main Street can ship.':'Main Street is short.');
+            return line;
+          }));
+        } else {
+          ask.textContent='No qualifying replacement was found for this receipt.';
+        }
+        el('golden-deadline-panel').hidden=false;
+        el('golden-deadline-open').setAttribute('aria-expanded','true');
+        el('golden-deadline-open').textContent='Hide the recovery deadline';
+        el('golden-exception-open').className='primary';
+        ask.focus();
+      }
+      async function findGoldenDeadline() {
+        if (receivingRecord?.status!=='missed' || receivingRecord.resolution) return;
+        const button=el('golden-deadline-open');
+        if (button.disabled) return;
+        if (!el('golden-deadline-panel').hidden) {
+          resetGoldenDeadline();
+          button.hidden=false;
+          button.focus();
+          return;
+        }
+        const receiptId=receivingRecord.receipt.id, attemptId=receivingAttempt, request=++receivingRequest;
+        resetGoldenLater();
+        el('golden-later-open').hidden=false;
+        button.disabled=true;
+        el('golden-deadline-status').textContent='Checking the dated pick tickets…';
+        el('golden-receiving-error').textContent='';
+        el('golden-receiving-retry').hidden=true;
+        try {
+          const record=await window.mainStreetChallenge.counterofferReceiving({action:'deadline',attemptId,receiptId});
+          if (request!==receivingRequest) return;
+          if (record.attemptId!==attemptId || record.receipt?.id!==receiptId || record.status!=='missed' ||
+              record.resolution || !Object.hasOwn(record,'deadline'))
+            throw new Error('Reopen the missed receipt to check its recovery deadline.');
+          showGoldenDeadline(record);
+          el('golden-deadline-status').textContent='';
+        } catch (error) {
+          if (request!==receivingRequest) return;
+          resetGoldenDeadline();
+          button.hidden=false;
+          el('golden-receiving-error').textContent=error.message;
+          el('golden-receiving-retry').hidden=false;
+          button.focus();
+        } finally {
+          if (request===receivingRequest) button.disabled=false;
+        }
+      }
+      function resetGoldenLater() {
+        const button=el('golden-later-open');
+        button.hidden=true;
+        button.textContent='Check a later offer';
+        button.setAttribute('aria-expanded','false');
+        el('golden-later-panel').hidden=true;
+        el('golden-later-form').reset();
+        el('golden-later-check').disabled=true;
+        el('golden-later-result').hidden=true;
+        el('golden-later-status').textContent='';
+      }
+      function toggleGoldenLater() {
+        if (receivingRecord?.status!=='missed' || receivingRecord.resolution) return;
+        ++receivingRequest;
+        const open=el('golden-later-panel').hidden;
+        resetGoldenLater();
+        const button=el('golden-later-open');
+        button.hidden=false;
+        if (!open) {
+          button.focus();
+          return;
+        }
+        resetGoldenDeadline();
+        el('golden-deadline-open').hidden=false;
+        el('golden-receiving-error').textContent='';
+        el('golden-receiving-retry').hidden=true;
+        el('golden-later-panel').hidden=false;
+        button.setAttribute('aria-expanded','true');
+        button.textContent='Hide the later offer';
+        el('golden-later-check').textContent=rematchLive?'Check label in IRIS':'Check projected picks';
+        el('golden-later-labels').querySelector('input').focus();
+      }
+      function showLaterOffer(offer) {
+        const {outcome,evergreenTickets,trace}=offer, recipient=outcome.packRecipient;
+        const ticketText=ticket=>ticket.customer+' · '+date(ticket.shipDate)+' · Ticket '+ticket.id.slice(0,8)+' · '+cookiePicks(ticket)+'.';
+        el('golden-later-source').textContent=rematchLive?'Supplier offer · IRIS projection':'Supplier offer · Offline projection';
+        const verdict=el('golden-later-verdict');
+        verdict.textContent=recipient?recipient.customer+' would pick the '+date(offer.expiry)+' pack.':'No ticket would pick the '+date(offer.expiry)+' pack.';
+        el('golden-later-life').textContent='On '+date(offer.arrivalDate)+', the pack has '+offer.shelfLifeDays+
+          ' days of shelf life left. Pick tickets require '+offer.minimumDays+'.';
+        el('golden-later-earlier').textContent=ticketText(evergreenTickets[0]);
+        el('golden-later-pickup').textContent=ticketText(evergreenTickets[1]);
+        el('golden-later-main').textContent=mainTicketSummary(outcome.mainStreet);
+        el('golden-later-coverage').textContent=outcome.ready+' of '+outcome.total+' orders would be ready.';
+        el('golden-later-route').replaceChildren(...trace.map(projectedPickStep));
+        el('golden-later-trace').hidden=!trace.length;
+        el('golden-later-result').hidden=false;
+        verdict.focus();
+      }
+      async function checkGoldenLater(event) {
+        event.preventDefault();
+        const button=el('golden-later-check');
+        if (button.disabled || receivingRecord?.status!=='missed' || receivingRecord.resolution) return;
+        const expiry=new FormData(event.currentTarget).get('later-offer-expiry');
+        const attemptId=receivingAttempt, receiptId=receivingRecord.receipt.id, request=++receivingRequest;
+        button.disabled=true;
+        el('golden-later-result').hidden=true;
+        el('golden-later-status').textContent='Checking the December 22 pick tickets…';
+        el('golden-receiving-retry').hidden=true;
+        el('golden-receiving-error').textContent='';
+        try {
+          const record=await window.mainStreetChallenge.counterofferReceiving({action:'later-offer',attemptId,receiptId,expiry});
+          if (request!==receivingRequest) return;
+          if (record.attemptId!==attemptId || record.receipt?.id!==receiptId || record.status!=='missed' ||
+              record.resolution || record.laterOffer?.expiry!==expiry || record.laterOffer.arrivalDate!=='2026-12-22')
+            throw new Error('Reopen the missed receipt to check this offer.');
+          showLaterOffer(record.laterOffer);
+        } catch (error) {
+          if (request!==receivingRequest) return;
+          el('golden-receiving-error').textContent=error.message;
+          el('golden-receiving-retry').hidden=false;
+        } finally {
+          if (request===receivingRequest) {
+            el('golden-later-status').textContent='';
+            button.disabled=false;
+          }
+        }
+      }
+      function showGoldenCorrection(resolution) {
+        const {receipt,evergreen,outcome,inTime}=resolution;
+        const status=el('golden-exception-status');
+        status.dataset.timing=inTime?'before':'after';
+        status.textContent=inTime?'The replacement arrived before Evergreen’s pickup.':'The replacement arrived after Evergreen’s pickup.';
+        if (!outcome.packRecipient) status.textContent+=' No pick ticket uses this carton.';
+        el('golden-exception-form').hidden=true;
+        el('golden-exception-id').textContent=receipt.id;
+        el('golden-exception-original').textContent=receipt.originalReceiptId;
+        el('golden-exception-carton').textContent=receipt.qty+' pack · '+receipt.lotId+' · Received '+date(receipt.receivedOn)+
+          ' · Expires '+date(receipt.expiry)+'.';
+        el('golden-exception-evergreen').textContent=evergreen.customer+' · '+date(evergreen.shipDate)+' · Ticket '+
+          evergreen.id.slice(0,8)+' · '+cookiePicks(evergreen)+'.';
+        el('golden-exception-main').textContent=mainTicketSummary(outcome.mainStreet);
+        el('golden-exception-coverage').textContent=outcome.ready+' of '+outcome.total+' warehouse orders ready.';
+        el('golden-exception-proof').hidden=false;
+        el('golden-exception-panel').hidden=false;
+        status.focus();
+      }
+      function showGoldenReceipt(record) {
+        const {commitment,status,receipt,allocation}=record;
+        receivingRecord=record;
+        el('golden-exception-open').hidden=status!=='missed' || Boolean(record.resolution);
+        el('golden-deadline-open').hidden=el('golden-exception-open').hidden;
+        el('golden-later-open').hidden=el('golden-exception-open').hidden;
+        el('golden-receiving-terms').textContent=commitment.supplier+' committed to '+commitment.qty+
+          ' replacement pack on the '+date(commitment.arrivalDate)+' truck, expiring '+date(commitment.minimumExpiry)+' or later.';
+        const verdict=el('golden-receiving-status');
+        verdict.dataset.status=status;
+        if (status==='awaiting') {
+          verdict.textContent='Awaiting carton';
+          el('golden-receiving-form').reset();
+          el('golden-receiving-controls').disabled=false;
+          el('golden-receiving-scan').disabled=true;
+          el('golden-receiving-form').hidden=false;
+        } else {
+          const {outcome,supplier,shelfLifeDays,minimumDays}=allocation;
+          const main=outcome.mainStreet, pick=outcome.packRecipient;
+          verdict.textContent=status==='matched'?'Golden Oven met its commitment':'Golden Oven missed its commitment';
+          el('golden-receiving-id').textContent=receipt.id;
+          el('golden-receiving-carton').textContent=receipt.qty+' pack · '+receipt.lotId+' · Received '+date(receipt.receivedOn)+
+            ' · Expires '+date(receipt.expiry)+'.';
+          el('golden-receiving-pick').textContent=status==='matched' && pick?
+            'Released to '+pick.customer+' for '+date(pick.shipDate)+' · Ticket '+pick.id.slice(0,8)+'.':
+            'No pick ticket uses this pack. It has '+shelfLifeDays+' days left on arrival. Pickups require '+minimumDays+'.';
+          el('golden-receiving-main').textContent=mainTicketSummary(main);
+          el('golden-receiving-coverage').textContent=outcome.ready+' of '+outcome.total+' warehouse orders ready.';
+          el('golden-receiving-cocoa').textContent='January 11 / January 12 packs · Agreed '+supplier.agreedPrinted+' / '+
+            supplier.agreedLater+' · Signed for '+supplier.receivedPrinted+' / '+supplier.receivedLater+'.';
+          el('golden-receiving-proof').hidden=false;
+          el('golden-receiving-new').hidden=false;
+        }
+        if (record.resolution) showGoldenCorrection(record.resolution);
+        else verdict.focus();
+      }
+      async function requestGoldenReceipt(action,detail) {
+        const attemptId=receivingAttempt, request=++receivingRequest;
+        const input={attemptId,action};
+        const verdict=el('golden-receiving-status');
+        resetGoldenDeadline();
+        resetGoldenLater();
+        if (action==='resolve') {
+          input.receiptId=receivingRecord.receipt.id;
+          input.arrivalDate=detail;
+          el('golden-exception-controls').disabled=true;
+          el('golden-exception-status').textContent='Recording the replacement and checking the pick tickets…';
+        } else {
+          if (action==='scan') input.lotId=detail;
+          receivingRecord=null;
+          el('golden-receiving-form').hidden=true;
+          el('golden-receiving-proof').hidden=true;
+          el('golden-receiving-new').hidden=true;
+          el('golden-exception-open').hidden=true;
+          el('golden-exception-panel').hidden=true;
+          el('golden-exception-proof').hidden=true;
+          delete verdict.dataset.status;
+          verdict.textContent=action==='scan'?'Recording the carton…':action==='read'?'Opening the saved receipt…':'Saving the commitment…';
+        }
+        el('golden-receiving-retry').hidden=true;
+        el('golden-receiving-error').textContent='';
+        try {
+          const record=await window.mainStreetChallenge.counterofferReceiving(input);
+          if (request!==receivingRequest) return;
+          if (record.attemptId!==attemptId) throw new Error('The returned record belongs to a different receipt.');
+          if (action==='resolve' && record.resolution?.receipt.originalReceiptId!==input.receiptId)
+            throw new Error('The replacement could not be verified against this missed receipt.');
+          receivingSaved=true;
+          rememberGoldenAttempt();
+          showGoldenReceipt(record);
+        } catch (error) {
+          if (request!==receivingRequest) return;
+          if (action==='resolve') el('golden-exception-status').textContent='Reopen the receipt to check whether the replacement was recorded.';
+          else verdict.textContent='Receiving check interrupted';
+          el('golden-receiving-error').textContent=error.message;
+          el('golden-receiving-retry').hidden=false;
+          el('golden-receiving-retry').focus();
+        }
+      }
+      function openGoldenReceiving(origin,newAttempt=false) {
+        if (origin) receivingOrigin=origin;
+        if (!receivingAttempt || newAttempt) {
+          receivingAttempt=crypto.randomUUID();
+          receivingSaved=false;
+          rememberGoldenAttempt();
+        }
+        el('golden-receiving-source').textContent=rematchLive?'CrunchCo receiving · Live IRIS rehearsal':'CrunchCo receiving · Offline rehearsal';
+        el('golden-receiving-terms').textContent='';
+        el('golden-receiving-back').textContent=receivingOrigin===el('golden-receiving-open')?'Back to the counteroffer':'Back to the challenge';
+        el('golden-receiving-panel').hidden=false;
+        el('golden-receiving-title').focus();
+        requestGoldenReceipt(receivingSaved?'read':'save');
+      }
+      el('golden-cartons').replaceChildren(...['11','12'].map(day=>
+        packLabel('golden-carton','GO-REPLACEMENT-JAN'+day,'2027-01-'+day,'Lot GO-REPLACEMENT-JAN'+day)));
+      el('golden-receiving-open').onclick=event=>openGoldenReceiving(event.currentTarget);
+      el('golden-receiving-resume').hidden=!receivingAttempt;
+      el('golden-receiving-resume').onclick=event=>openGoldenReceiving(event.currentTarget);
+      el('golden-receiving-new').onclick=()=>openGoldenReceiving(null,true);
+      el('golden-receiving-retry').onclick=()=>requestGoldenReceipt(receivingSaved?'read':'save');
+      el('golden-receiving-back').onclick=()=>closeGoldenReceiving(true);
+      el('golden-receiving-form').onchange=()=>{ el('golden-receiving-scan').disabled=false; };
+      el('golden-receiving-form').onsubmit=event=>{
+        event.preventDefault();
+        if (event.currentTarget.hidden || el('golden-receiving-scan').disabled) return;
+        const lotId=new FormData(event.currentTarget).get('golden-carton');
+        if (lotId) requestGoldenReceipt('scan',lotId);
+      };
+      el('golden-deadline-open').onclick=findGoldenDeadline;
+      el('golden-later-labels').replaceChildren(...['12','13'].map(day=>{
+        const expiry='2027-01-'+day;
+        return packLabel('later-offer-expiry',expiry,expiry,'Offered expiry · 1 cookie pack');
+      }));
+      el('golden-later-open').onclick=toggleGoldenLater;
+      el('golden-later-form').onchange=()=>{
+        ++receivingRequest;
+        el('golden-later-check').disabled=false;
+        el('golden-later-result').hidden=true;
+        el('golden-later-status').textContent='';
+      };
+      el('golden-later-form').onsubmit=checkGoldenLater;
+      el('golden-exception-open').onclick=()=>{
+        if (receivingRecord?.status!=='missed' || receivingRecord.resolution) return;
+        ++receivingRequest;
+        resetGoldenDeadline();
+        resetGoldenLater();
+        el('golden-receiving-retry').hidden=true;
+        el('golden-receiving-error').textContent='';
+        const form=el('golden-exception-form');
+        form.reset();
+        form.hidden=false;
+        el('golden-exception-controls').disabled=false;
+        el('golden-exception-record').disabled=true;
+        el('golden-exception-record').textContent=rematchLive?'Record arrival and check in IRIS':'Record arrival and check picks';
+        delete el('golden-exception-status').dataset.timing;
+        el('golden-exception-status').textContent='';
+        el('golden-exception-open').hidden=true;
+        el('golden-exception-panel').hidden=false;
+        form.querySelector('input').focus();
+      };
+      el('golden-exception-form').onchange=()=>{ el('golden-exception-record').disabled=false; };
+      el('golden-exception-form').onsubmit=event=>{
+        event.preventDefault();
+        if (receivingRecord?.status!=='missed' || receivingRecord.resolution || el('golden-exception-controls').disabled) return;
+        const arrival=new FormData(event.currentTarget).get('correction-arrival');
+        if (arrival) requestGoldenReceipt('resolve',arrival);
+      };
+      function rematchPicks(before,after) {
+        const without=cookiePicks(before), withPack=cookiePicks(after);
+        return without===withPack?'With or without the backup, the ticket assigns '+withPack+'.':
+          'Without the backup, the ticket assigns '+without+'. With the backup, it assigns '+withPack+'.';
+      }
+      function showDamageComparison(comparison) {
+        el('damage-changes').hidden=!comparison;
+        el('rematch-ticket-notes').hidden=Boolean(comparison);
+        if (!comparison) return;
+        const tickets=comparison.changedTickets;
+        el('damage-changes-intro').textContent='Both plans use the same Golden Oven backup. '+
+          tickets.length+' pick ticket'+(tickets.length===1?' changes':'s change')+' when Sam sets aside the second pack.';
+        const rows=tickets.map(({order,oneDamaged,twoDamaged})=>{
+          const row=document.createElement('tr'), ticket=document.createElement('th');
+          ticket.scope='row'; ticket.textContent=order.customer;
+          const ship=document.createElement('small'), id=document.createElement('small');
+          ship.textContent=date(order.shipDate); id.textContent='Ticket '+order.id.slice(0,8); id.title=order.id;
+          ticket.append(ship,id); row.append(ticket);
+          for (const plan of [oneDamaged,twoDamaged]) {
+            const cell=row.insertCell();
+            for (const pick of plan.picks) {
+              const line=document.createElement('div'), lot=document.createElement('small');
+              line.textContent=pick.qty+' × '+date(pick.expiry);
+              lot.className='lot-id'; lot.textContent=pick.lotId; lot.title=pick.lotId;
+              line.append(lot); cell.append(line);
+            }
+            if (plan.shortQty) {
+              const short=document.createElement('span');
+              short.className='short-count'; short.textContent='Short '+plan.shortQty;
+              cell.append(short);
+            } else if (!plan.picks.length) cell.textContent='0 packs picked';
+          }
+          return row;
+        });
+        el('damage-tickets').replaceChildren(...rows);
+      }
+      function prepareHandoff(result) {
+        const {damage,rescueTrace,withPack,withoutPack,supplier}=result;
+        const available=Boolean(damage?.unavailableQty===1 && rescueTrace?.status==='linked' && rescueTrace.steps.length);
+        el('print-shift-handoff').hidden=!available;
+        el('shift-handoff').hidden=!available;
+        el('dispatch-open').hidden=!available || rescueTrace.steps.length<2;
+        if (!available) return;
+        const v=report.verification, order=withPack.mainStreet;
+        el('handoff-source').textContent=rematchLive?'Live IRIS rehearsal':'Offline rehearsal';
+        el('handoff-order').textContent=order.customer+' · Ship by '+date(order.shipDate);
+        el('handoff-state').textContent=order.ready?'Ready to ship':'Short '+order.shortQty+' pack(s)';
+        el('handoff-dispatch').textContent=el('dispatch').textContent;
+        el('handoff-coverage').textContent=withPack.ready+' of '+withPack.total;
+        el('handoff-before').textContent=withoutPack.ready+' of '+withoutPack.total+' ready before the backup.';
+        el('handoff-supplier').textContent=v.agreement.supplier+' · signed receipt';
+        el('handoff-agreement').textContent='Agreed split: '+supplier.agreedPrinted+' packs expiring '+date(v.agreement.expiry)+
+          ' and '+supplier.agreedLater+' expiring '+date(v.agreement.laterExpiry)+' or later.';
+        el('handoff-receipts').replaceChildren(...Array.from(el('damage-counts').rows,(row,i)=>{
+          const copy=row.cloneNode(true), lot=v.receipts[i];
+          copy.cells[0].querySelector('small').textContent='Received '+date(lot.receivedOn)+' · Expires '+date(lot.expiry);
+          return copy;
+        }));
+        el('handoff-product').textContent=rescueTrace.name+' · Golden Oven backup '+result.pack.lotId;
+        function lotRef(cell,id) {
+          const ref=document.createElement('span');
+          ref.className='lot-ref'; ref.textContent=id; cell.append(ref);
+        }
+        el('handoff-tickets').replaceChildren(...rescueTrace.steps.map(step=>{
+          const row=document.createElement('tr'), store=document.createElement('th');
+          store.scope='row'; store.textContent=step.order.customer;
+          const shipDate=document.createElement('time');
+          shipDate.dateTime=step.order.shipDate; shipDate.textContent=date(step.order.shipDate);
+          store.append(shipDate); lotRef(store,step.order.id); row.append(store);
+          for (const lot of [step.takes,step.releases]) {
+            const cell=row.insertCell();
+            if (lot) {
+              cell.textContent='Expires '+date(lot.expiry);
+              lotRef(cell,lot.lotId);
+            } else {
+              cell.textContent='Shortage filled';
+              const shortage=document.createElement('small');
+              shortage.textContent='Packs short: '+step.before.shortages+' to '+step.after.shortages;
+              cell.append(shortage);
+            }
+          }
+          return row;
+        }));
+      }
+      el('print-shift-handoff').onclick=()=>{if (!el('shift-handoff').hidden) window.print();};
+      const shippingStates={ready:'Ready to ship',partial:'Partially shipped',shipped:'Shipped'};
+      function updateShippingEvidence(state,detail) {
+        el('handoff-state').textContent=state;
+        el('handoff-dispatch').textContent=detail;
+        if (el('dispatch-shipping')) el('dispatch-shipping').textContent=state+'. '+detail;
+      }
+      function showManifest(manifest) {
+        const {order,shipmentId,lines,status,orderedQty,shippedQty}=manifest;
+        const count=shippedQty+' of '+orderedQty+' units shipped.';
+        const record=shipmentId?'Outbound record '+shipmentId+'.':'No outbound shipment recorded.';
+        el('departure-order').textContent=order.customer+' · '+date(order.shipDate)+' · '+(rematchLive?'IRIS rehearsal':'Offline rehearsal');
+        el('departure-lines').replaceChildren(...lines.map(line=>{
+          const row=document.createElement('tr'), name=document.createElement('th'), number=document.createElement('small');
+          row.dataset.lineNumber=line.lineNumber;
+          name.scope='row'; name.textContent=line.name;
+          number.textContent='Line '+line.lineNumber+' · '+line.product;
+          name.append(number); row.append(name);
+          row.insertCell().textContent=line.qty;
+          const action=row.insertCell();
+          if (line.shippedQty===line.qty) {
+            action.textContent='Recorded';
+          } else {
+            const button=document.createElement('button');
+            button.type='button'; button.className='primary'; button.textContent='Record line';
+            button.setAttribute('aria-label','Record line '+line.lineNumber+' · '+line.name);
+            button.onclick=()=>requestManifest(line.lineNumber);
+            action.append(button);
+          }
+          return row;
+        }));
+        el('departure-state').textContent=shippingStates[status];
+        el('departure-count').textContent=count;
+        el('departure-record').textContent=record;
+        departure.shipmentId=shipmentId;
+        el('delivery-open').hidden=status!=='shipped';
+        if (status==='shipped') {
+          const link=document.createElement('button');
+          link.type='button'; link.id='delivery-shipment'; link.className='link'; link.textContent=shipmentId;
+          link.setAttribute('aria-label','Open delivery proof for shipment '+shipmentId);
+          link.setAttribute('aria-controls','delivery-proof'); link.onclick=openDelivery;
+          el('departure-record').replaceChildren('Outbound record ',link,'.');
+        } else {
+          closeDelivery();
+        }
+        updateShippingEvidence(shippingStates[status],shipmentId?count+' '+record:record);
+      }
+      function closeDelivery() {
+        dismissCase();
+        el('case-open').hidden=true;
+        el('delivery-proof').hidden=true;
+        el('delivery-open').setAttribute('aria-expanded','false');
+      }
+      function openDelivery() {
+        el('delivery-proof').hidden=false; el('delivery-open').setAttribute('aria-expanded','true');
+        el('delivery-title').focus();
+        requestDelivery();
+      }
+      function showDelivery(proof) {
+        const {status,signedQty,totalQty,lines}=proof;
+        const state={awaiting:'Awaiting delivery',partial:'Partially delivered',delivered:'Delivered'}[status];
+        const missing=lines.filter(line=>proof.missingLines.includes(line.lineNumber));
+        const count=signedQty+' of '+totalQty+' baskets signed for.';
+        const evidence=missing.length?'Still missing — '+missing.map(line=>'line '+line.lineNumber+' · '+line.name).join(', ')+'.':count;
+        el('delivery-state').textContent=state;
+        el('delivery-missing').textContent=missing.length?count+' '+evidence:count;
+        el('handoff-delivery').hidden=false;
+        el('handoff-delivery').textContent='Main Street receiving · '+state+'. '+evidence;
+        el('delivery-signer-field').hidden=!missing.length;
+        el('case-open').hidden=status!=='delivered';
+        el('delivery-lines').replaceChildren(...lines.map(line=>{
+          const row=document.createElement('tr'), basket=document.createElement('th'), detail=document.createElement('small');
+          row.dataset.lineNumber=line.lineNumber; basket.scope='row'; basket.textContent=line.name;
+          detail.textContent='Line '+line.lineNumber+' · Qty '+line.qty;
+          basket.append(detail); row.append(basket);
+          const receipt=row.insertCell();
+          if (line.signedBy) {
+            receipt.textContent='Signed by '+line.signedBy;
+            const stamp=document.createElement('small'), time=new Date(line.signedAt);
+            stamp.textContent='Rehearsal · '+signatureTime.format(time)+' UTC';
+            receipt.append(stamp);
+          } else {
+            const sign=document.createElement('button');
+            sign.type='button'; sign.className='primary'; sign.textContent='Sign for basket';
+            sign.setAttribute('aria-label','Sign for line '+line.lineNumber+' · '+line.name);
+            sign.onclick=()=>requestDelivery(line.lineNumber);
+            receipt.append(sign);
+          }
+          return row;
+        }));
+      }
+      function dismissCase() {
+        caseRequest++;
+        el('case-summary').hidden=true;
+        el('case-open').disabled=false;
+        el('case-progress').textContent='';
+        el('case-error').textContent='';
+      }
+      function showCase({delivery,supplier}) {
+        el('case-source').textContent=rematchLive?'Live IRIS rehearsal':'Offline rehearsal';
+        el('case-day').textContent='Order ship date · '+date(delivery.order.shipDate);
+        el('case-shipment').textContent=delivery.shipmentId;
+        el('case-store').textContent=delivery.order.customer;
+        el('case-customer-verdict').textContent='Delivered in full · '+delivery.signedQty+' of '+delivery.totalQty+' baskets signed for';
+        el('case-baskets').replaceChildren(...delivery.lines.map(line=>{
+          const item=document.createElement('li'), basket=document.createElement('strong'), signer=document.createElement('span');
+          item.dataset.lineNumber=line.lineNumber;
+          basket.textContent=line.name;
+          signer.textContent='Line '+line.lineNumber+' · Qty '+line.qty+' · Signed by '+line.signedBy;
+          const stamp=document.createElement('time');
+          stamp.dateTime=line.signedAt;
+          stamp.textContent='Rehearsal · '+signatureTime.format(new Date(line.signedAt))+' UTC';
+          item.append(basket,signer,stamp); return item;
+        }));
+        el('case-supplier').textContent=supplier.supplier;
+        const met=supplier.status==='met';
+        el('case-supplier-verdict').textContent=met?'Agreement met':'Agreed split missed';
+        el('case-supplier-verdict').classList.toggle('variance',!met);
+        el('case-supplier-rows').replaceChildren(splitRow(date(supplier.expiry),supplier.agreedPrinted,supplier.receivedPrinted),
+          splitRow(date(supplier.laterExpiry)+' or later',supplier.agreedLater,supplier.receivedLater));
+        el('case-variance').textContent=supplier.laterShort?supplier.laterShort+' later-dated '+(supplier.laterShort===1?'pack':'packs')+' short.':'';
+        el('case-inbound').textContent=supplier.shipmentId;
+        el('case-summary').hidden=false; el('case-title').focus();
+      }
+      el('case-open').onclick=async ()=>{
+        const run=departure, request=++caseRequest;
+        el('case-open').disabled=true;
+        el('case-error').textContent='';
+        el('case-progress').textContent='Opening the signed case summary…';
+        try {
+          const summary=await window.mainStreetChallenge.caseSummary({attemptId:run.id,shipmentId:run.shipmentId});
+          if (departure===run && request===caseRequest) showCase(summary);
+        } catch (error) {
+          if (departure===run && request===caseRequest) el('case-error').textContent='Could not open the case. '+error.message;
+        } finally {
+          if (request===caseRequest) { el('case-open').disabled=false; el('case-progress').textContent=''; }
+        }
+      };
+      el('case-back').onclick=()=>{ dismissCase(); el('case-open').focus(); };
+      el('case-print').onclick=()=>{ if (!el('case-summary').hidden) window.print(); };
+      async function requestDelivery(lineNumber) {
+        const run=departure;
+        if (!run?.shipmentId || run.deliveryBusy) return;
+        const input={attemptId:run.id,shipmentId:run.shipmentId};
+        if (lineNumber!==undefined) {
+          const signer=el('delivery-signer');
+          signer.setCustomValidity(signer.value.trim()?'':'Enter a receiver name or initials.');
+          if (!signer.reportValidity()) { signer.focus(); return; }
+          input.lineNumber=lineNumber; input.signedBy=signer.value.trim();
+        }
+        run.deliveryBusy=true;
+        dismissCase();
+        el('case-open').hidden=true;
+        el('delivery-id').textContent=run.shipmentId;
+        el('delivery-controls').disabled=true;
+        el('delivery-progress').textContent=lineNumber===undefined?'Reading the store receipt…':'Saving the signature…';
+        el('delivery-error').textContent=''; el('delivery-retry').hidden=true;
+        try {
+          const proof=await window.mainStreetChallenge.delivery(input);
+          if (departure!==run) return;
+          showDelivery(proof);
+          el('delivery-controls').disabled=false;
+          if (!el('delivery-proof').hidden && lineNumber!==undefined) el('delivery-state').focus();
+        } catch(error) {
+          if (departure!==run) return;
+          el('delivery-state').textContent='Delivery status unconfirmed';
+          el('delivery-missing').textContent=''; el('delivery-lines').replaceChildren();
+          el('delivery-error').textContent=error.message; el('delivery-retry').hidden=false;
+          el('handoff-delivery').hidden=false;
+          el('handoff-delivery').textContent='Store receipt unconfirmed. Reload delivery proof to check the signatures.';
+        } finally {
+          run.deliveryBusy=false;
+          if (departure===run) el('delivery-progress').textContent='';
+        }
+      }
+      el('delivery-signer').oninput=()=>el('delivery-signer').setCustomValidity('');
+      el('delivery-open').onclick=()=>el('delivery-proof').hidden?openDelivery():closeDelivery();
+      el('delivery-retry').onclick=()=>requestDelivery();
+      async function requestManifest(lineNumber) {
+        const run=departure;
+        if (!run || run.busy) return;
+        run.busy=true;
+        el('departure-controls').disabled=true;
+        el('departure-progress').textContent=lineNumber===undefined?'Reading the manifest…':'Recording line '+lineNumber+'…';
+        el('departure-error').textContent=''; el('departure-retry').hidden=true;
+        const input={attemptId:run.id,lotId:run.lotId};
+        if (lineNumber!==undefined) input.lineNumber=lineNumber;
+        try {
+          const manifest=await window.mainStreetChallenge.departure(input);
+          if (departure!==run) return;
+          showManifest(manifest);
+          el('departure-controls').disabled=false;
+          if (!el('departure-manifest').hidden && lineNumber!==undefined) el('departure-state').focus();
+        } catch(error) {
+          if (departure!==run) return;
+          el('departure-error').textContent='Could not verify the outbound record. '+error.message;
+          el('departure-retry').hidden=false;
+          el('departure-state').textContent='Departure status unconfirmed';
+          el('departure-count').textContent=''; el('departure-record').textContent='';
+          el('delivery-open').hidden=true; closeDelivery();
+          updateShippingEvidence('Departure status unconfirmed','Reload the manifest to verify the outbound record.');
+        } finally {
+          run.busy=false;
+          if (departure===run) el('departure-progress').textContent='';
+        }
+      }
+      el('departure-retry').onclick=()=>requestManifest();
+      el('departure-open').onclick=()=>{
+        const opening=el('departure-manifest').hidden;
+        el('departure-open').setAttribute('aria-expanded',String(opening));
+        el('departure-manifest').hidden=!opening;
+        if (!opening) { closeDelivery(); return; }
+        el('departure-title').focus();
+        requestManifest();
+      };
+      function clearDispatchFeedback() {
+        closeDelivery();
+        el('departure-open').hidden=true;
+        el('departure-open').setAttribute('aria-expanded','false');
+        el('departure-manifest').hidden=true;
+        el('dispatch-feedback').hidden=true;
+        el('dispatch-verdict').textContent='';
+        delete el('dispatch-verdict').dataset.accepted;
+        el('dispatch-detail').textContent='';
+        el('dispatch-status').textContent='';
+        el('dispatch-error').textContent='';
+      }
+      function closeDispatch() {
+        dispatchAttempt++;
+        el('dispatch-check').hidden=true;
+        el('dispatch-open').setAttribute('aria-expanded','false');
+        el('dispatch-reference').open=false;
+        el('dispatch-labels').replaceChildren();
+        el('dispatch-controls').disabled=false;
+        el('dispatch-submit').disabled=true;
+        clearDispatchFeedback();
+      }
+      el('dispatch-open').onclick=()=>{
+        if (!el('dispatch-check').hidden) { closeDispatch(); return; }
+        const trace=lastRematch.rescueTrace, first=trace.steps[0], last=trace.steps.at(-1);
+        el('dispatch-ticket').textContent=last.order.customer+' · Ship by '+date(last.order.shipDate)+' · Ticket '+last.order.id;
+        el('dispatch-ticket-lot').textContent=trace.name+' · Additional pack picked from lot '+last.takes.lotId+
+          ' · Expires '+date(last.takes.expiry)+'.';
+        el('dispatch-labels').replaceChildren(...[first,last].map((step,index)=>
+          packLabel('dispatch-label',step.takes.lotId,step.takes.expiry,
+            (index===0?'Golden Oven Bakery':'Warehouse stock')+' · Lot '+step.takes.lotId)));
+        el('dispatch-submit').textContent=rematchLive?'Check label with IRIS':'Check label offline';
+        el('dispatch-check').hidden=false;
+        el('dispatch-open').setAttribute('aria-expanded','true');
+        el('dispatch-title').focus();
+      };
+      el('dispatch-form').onchange=()=>{
+        clearDispatchFeedback();
+        el('dispatch-submit').disabled=false;
+      };
+      el('dispatch-form').onsubmit=async event=>{
+        event.preventDefault();
+        if (el('dispatch-controls').disabled || el('dispatch-check').hidden) return;
+        const lotId=new FormData(event.currentTarget).get('dispatch-label');
+        if (!lotId) return;
+        const attempt=++dispatchAttempt;
+        clearDispatchFeedback();
+        el('dispatch-controls').disabled=true;
+        el('dispatch-status').textContent=rematchLive?'Checking the pick ticket in IRIS…':'Checking the offline pick ticket…';
+        try {
+          const {accepted,lot,assignedOrder,targetOrder}=await window.mainStreetChallenge.dispatch(lotId);
+          if (attempt!==dispatchAttempt) return;
+          const verdict=el('dispatch-verdict');
+          verdict.dataset.accepted=String(accepted);
+          verdict.textContent=(accepted?'Accepted for ':'Flagged for ')+assignedOrder.customer;
+          const ticket='Lot '+lot.lotId+' expires '+date(lot.expiry)+'. '+assignedOrder.customer+
+            ' picks it on '+date(assignedOrder.shipDate)+' (ticket '+assignedOrder.id+'). ';
+          el('dispatch-detail').textContent=ticket;
+          if (accepted) {
+            const shipping=document.createElement('span');
+            shipping.id='dispatch-shipping'; shipping.textContent=el('handoff-state').textContent+'. '+el('handoff-dispatch').textContent;
+            el('dispatch-detail').append(shipping);
+            if (!departure) {
+              departure={id:crypto.randomUUID(),lotId:lot.lotId,busy:false};
+              el('departure-lines').replaceChildren();
+              el('delivery-lines').replaceChildren(); el('delivery-open').hidden=true;
+              el('delivery-error').textContent=''; el('delivery-retry').hidden=true;
+              el('delivery-state').textContent=''; el('delivery-missing').textContent='';
+              for (const id of ['departure-order','departure-state','departure-count','departure-record']) el(id).textContent='';
+            }
+            el('departure-open').hidden=false;
+          } else {
+            el('dispatch-detail').append('Set this pack aside for '+assignedOrder.customer+' and try the other label for '+targetOrder.customer+'.');
+          }
+          el('dispatch-feedback').hidden=false;
+          verdict.focus();
+        } catch(error) {
+          if (attempt===dispatchAttempt) el('dispatch-error').textContent='The label check failed. '+error.message+' Try this label again.';
+        } finally {
+          if (attempt===dispatchAttempt) {
+            el('dispatch-controls').disabled=false;
+            el('dispatch-status').textContent='';
+          }
+        }
+      };
+      function showRematch(result) {
+        const {withPack,pack,supplier,damage,damageComparison}=result;
+        const withoutPack=damage?result.withoutPack:result.dateOnly;
+        const agreement=report.verification.agreement;
+        const feedback=result.correct?'Your prediction matches. ':'You predicted '+(result.prediction?'yes':'no')+'. ';
+        let verdict='Main Street is still '+withPack.mainStreet.shortQty+' pack'+(withPack.mainStreet.shortQty===1?'':'s')+' short with the backup.';
+        if (result.packSavedOrder) verdict='Golden Oven’s backup saves Main Street’s order.';
+        else if (withoutPack.mainStreet.ready) verdict=damage?'Main Street is ready without the backup.':'The date change alone covers Main Street.';
+        el('rematch-outcome').textContent=feedback+verdict;
+        if (damage) {
+          showDockCount(damage);
+          el('rematch-explanation').textContent='Sam signed for '+damage.receivedQty+' packs from '+damage.lotId+
+            '. With '+damage.unavailableQty+' set aside, '+damage.availableQty+' were available to pick.';
+          if (damageComparison) {
+            el('rematch-plans').replaceChildren(rematchPlan('One damaged · With '+pack.lotId,damageComparison.oneDamagedWithPack),
+              rematchPlan('Two damaged · With '+pack.lotId,withPack),rematchPlan('Two damaged · No backup',withoutPack));
+          } else {
+            el('rematch-plans').replaceChildren(rematchPlan('All packs usable · No backup',result.intact),
+              rematchPlan('One pack damaged · No backup',withoutPack),rematchPlan('One pack damaged · With '+pack.lotId,withPack));
+          }
+        } else {
+          el('rematch-explanation').textContent='At Lakeview’s original pickup the January 11 pack has '+result.originalDays+' days left. '+
+            'At the revised pickup it has '+result.rematchDays+' days and '+(result.rematchDays>=result.minimumDays?'meets':'falls below')+' the '+result.minimumDays+'-day minimum.';
+          el('rematch-plans').replaceChildren(rematchPlan(date(result.original.lakeview.shipDate)+' · With '+pack.lotId,result.original),
+            rematchPlan(date(withoutPack.lakeview.shipDate)+' · Date change alone',withoutPack),
+            rematchPlan(date(withPack.lakeview.shipDate)+' · With '+pack.lotId,withPack));
+        }
+        el('rematch-lakeview').textContent='Moved pickup · '+withPack.lakeview.customer+' · Ticket '+withPack.lakeview.id.slice(0,8)+'. '+
+          rematchPicks(withoutPack.lakeview,withPack.lakeview);
+        const recipient=withPack.packRecipient;
+        el('rematch-pack-recipient').textContent=recipient?
+          pack.lotId+' goes to '+recipient.customer+' on '+date(recipient.shipDate)+' ('+(recipient.id===withPack.lakeview.id?'the moved ticket ':'a separate ticket ')+recipient.id.slice(0,8)+').':
+          pack.lotId+' is available and no ticket picks it.';
+        el('rematch-main').textContent=withPack.mainStreet.customer+' · '+date(withPack.mainStreet.shipDate)+'. '+
+          rematchPicks(withoutPack.mainStreet,withPack.mainStreet);
+        showDamageComparison(damageComparison);
+        el('supplier-call-open').hidden=!damageComparison;
+        if (damage) el(damageComparison?'damage-changes':'rematch-comparison').after(el('damage-count-toggle'));
+        el('rematch-receipt-summary').textContent='Cocoa Ridge’s receipt · '+supplier.receivedPrinted+' / '+supplier.receivedLater+' received';
+        el('rematch-split').replaceChildren(
+          splitRow(date(agreement.expiry),supplier.agreedPrinted,supplier.receivedPrinted),
+          splitRow(date(agreement.laterExpiry)+' or later',supplier.agreedLater,supplier.receivedLater));
+        el('rematch-agreement').textContent='Cocoa Ridge agreed to '+supplier.agreedPrinted+' / '+supplier.agreedLater+
+          ' packs. Golden Oven’s pack belongs to its own receipt.';
+        lastRematch=result;
+        setRescueTrace(damage?.unavailableQty===1 ? result.rescueTrace : null);
+        prepareHandoff(result);
+        el('damage-next').hidden=Boolean(damage);
+        el('rematch-receipt').open=false; el('rematch-result').hidden=false;
+        el('rematch-status').textContent=rematchLive?'Checked against live InterSystems IRIS.':'Checked against the bundled warehouse records.';
+        el('rematch-outcome').focus();
+      }
+      el('rematch-form').onsubmit=async event=>{
+        event.preventDefault();
+        if (el('rematch-controls').disabled || el('rematch').hidden) return;
+        const choice=new FormData(event.currentTarget).get('rematch-prediction');
+        if (!choice) return;
+        const attempt=++rematchAttempt;
+        el('rematch-controls').disabled=true; el('rematch-error').textContent='';
+        hideRematchResult();
+        el('rematch-status').textContent=rematchLive?'IRIS is checking the three plans…':'Checking the three plans offline…';
+        try {
+          const result=await window.mainStreetChallenge.rematch(choice==='yes',rematchScenario,
+            rematchScenario==='damaged-pack' && damageCount===2 ? damageCount : undefined);
+          if (attempt!==rematchAttempt) return;
+          showRematch(result);
+        } catch(error) {
+          if (attempt!==rematchAttempt) return;
+          el('rematch-status').textContent='';
+          el('rematch-error').textContent='The rematch could not be checked. '+error.message+' Try your prediction again.';
+        } finally {
+          if (attempt===rematchAttempt) el('rematch-controls').disabled=false;
+        }
+      };
+      function showRecords() {
+        const v=report.verification,a=v.agreement,order=v.actualOrder;
+        el('supplier').textContent=a.supplier;
+        el('receipt-date').textContent=a.name+' · Due '+date(a.receivedOn);
+        el('split').replaceChildren(splitRow(date(a.expiry),a.printedQty,v.printedQty),splitRow(date(a.laterExpiry)+' or later',a.laterQty,v.laterQty));
+        el('qty-agreed').textContent=a.qty; el('qty-received').textContent=v.receivedQty;
+        list('cocoa-lots',v.receipts.map(r=>r.lotId+' · '+r.qty+' packs · Received '+date(r.receivedOn)+' · Expires '+date(r.expiry)));
+        el('store').textContent=a.order.customer;
+        el('ship-date').textContent='Ship by '+date(a.order.shipDate);
+        const missing=order.shortages.find(s=>s.part===a.part);
+        el('availability').textContent=order.ready?'Ready to ship':missing?.qty===1?'One cookie pack short':'Order is short';
+        el('availability').dataset.ready=order.ready;
+        const cookiePicks=order.picks.filter(p=>p.part===a.part);
+        el('allocation').textContent=order.ready?
+          cookiePicks.map(p=>p.qty+' × '+p.name+' from lot '+p.lotId+'.').join(' '):
+          order.shortages.map(s=>s.qty+' × '+s.name+' needed.').join(' ');
+        el('dispatch').textContent=v.dispatch.status==='none'?'No outbound shipment recorded.':
+          v.dispatch.shippedQty+' of '+v.dispatch.orderedQty+' units shipped.';
+        el('coverage').textContent=v.actualReady+' of '+v.total;
+        list('pick-lines',order.picks.map(p=>p.qty+' × '+p.name+' · '+p.lotId+' · Expires '+date(p.expiry)));
+        el('picks').hidden=!report.confirmed;
+        el('recover').hidden=Boolean(report.confirmed) || !report.recovery.options.length;
+        el('recover').setAttribute('aria-expanded','false');
+      }
+      async function openCase() {
+        el('loading').hidden=false; el('loading').textContent='Opening the receiving records…';
+        el('case').hidden=true; el('retry').hidden=true;
+        try {
+          report=await window.mainStreetChallenge.load();
+          showRecords();
+          el('dock').hidden=true; el('decision').hidden=true; el('verdict').hidden=true;
+          setOriginalTrace(null);
+          el('restart').hidden=true; el('answers').reset(); el('picks').open=false;
+          el('supplier-record').querySelector('details').open=false;
+          el('pack-error').textContent='';
+          el('mode').textContent=(window.mainStreetChallenge.mode==='iris'?'Live IRIS rehearsal':'Offline rehearsal')+' · Practice receipts stay in this challenge.';
+          el('loading').hidden=true;
+          if (location.hash===rescueFragment) openRematch('damaged-pack');
+          else el('case').hidden=false;
+        } catch(error) {
+          el('loading').textContent='The receiving records could not be opened. '+error.message;
+          el('retry').hidden=false;
+        }
+      }
+      const selected = () => report.recovery.options[Number(el('supply').value)];
+      function labelPack() {
+        const o=selected();
+        el('pack-item').textContent=o.supplier+' · 1 pack of '+o.name;
+        el('projection').textContent='One eligible pack would cover '+report.recovery.order.customer+' and bring warehouse coverage to '+o.projectedReady+' of '+report.recovery.total+'.';
+        const initials=o.supplier.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+        el('lot-id').value=initials+'-MAIN-ST';
+        el('received-on').value=o.availableOn; el('expiry').value=o.expiry;
+        el('pack-error').textContent='';
+      }
+      function packLabel(group,value,expiryDate,caption) {
+        const label=document.createElement('label'), input=document.createElement('input');
+        const expiry=document.createElement('strong'), lot=document.createElement('small');
+        label.className='pack-label'; input.type='radio'; input.name=group; input.value=value; input.required=true;
+        expiry.textContent=date(expiryDate); lot.textContent=caption;
+        label.append(input,expiry,lot); return label;
+      }
+      function openDock() {
+        const options=report.recovery.options;
+        el('supply').replaceChildren(...options.map((o,i)=>new Option(o.supplier+' · '+o.remaining+' packs remaining · Available '+date(o.availableOn)+' · '+o.lineId.slice(-8),String(i))));
+        labelPack();
+        const first=report.packChoices[0];
+        const supplier=options.find(o=>o.lineId===first.lineId);
+        el('label-context').textContent=supplier.supplier+' · 1 pack of '+supplier.name+' · Received '+date(first.receivedOn)+'. Choose one label.';
+        el('labels').replaceChildren(...report.packChoices.map((pack,index)=>
+          packLabel('pack',index,pack.expiry,'Printed expiry · Lot '+pack.lotId)));
+        el('receive').disabled=true; el('custom').open=false;
+        el('dock').hidden=false; el('recover').setAttribute('aria-expanded','true'); el('restart').hidden=false;
+        el('dock-title').focus();
+      }
+      el('recover').onclick=openDock;
+      el('retry-labels').onclick=async()=>{
+        await openCase();
+        if (!el('case').hidden) openDock();
+      };
+      el('supply').onchange=labelPack;
+      el('prediction').onchange=()=>{el('receive').disabled=false;};
+      async function receivePack(receipt, prediction) {
+        if (el('prediction-controls').disabled) return;
+        el('prediction-controls').disabled=true;
+        el('pack-controls').disabled=true; el('recover').disabled=true; el('restart').disabled=true;
+        el('rematch-open').disabled=true; el('damage-open').disabled=true;
+        const submit=el(prediction?'receive':'custom-receive');
+        const submitLabel=submit.textContent;
+        submit.textContent='Checking receipt…'; el('pack-error').textContent='';
+        try {
+          report=await window.mainStreetChallenge.receive(receipt);
+          showRecords(); el('dock').hidden=true;
+          const r=report.confirmed,ctx=r.recovery;
+          el('backup-receipt').textContent='Backup receipt · '+ctx.supplier+' · '+r.lotId+' · '+r.qty+' pack received '+date(r.receivedOn)+', expires '+date(r.expiry)+'. Coverage went from '+ctx.readyBefore+' to '+ctx.readyAfter+' of '+report.verification.total+'.';
+          const ready=report.verification.actualOrder.ready;
+          el('prediction-outcome').textContent=prediction?(ready?
+            'The pack you chose covers Main Street’s order. Follow the tickets to see which store picks the Golden Oven pack.':
+            'This label leaves Main Street one pack short. Try the other label from the original delivery.'):'';
+          el('retry-labels').hidden=!(prediction && !ready);
+          setOriginalTrace(report.packTrace);
+          el('decision').hidden=false; el('decision-title').focus();
+        } catch(error) { el('pack-error').textContent=error.message || 'Could not record this pack. Try again.'; }
+        finally {
+          el('prediction-controls').disabled=false; el('pack-controls').disabled=false; el('recover').disabled=false; el('restart').disabled=false;
+          el('rematch-open').disabled=false; el('damage-open').disabled=false;
+          submit.textContent=submitLabel;
+        }
+      }
+      el('prediction').onsubmit=event=>{
+        event.preventDefault();
+        const picked=el('labels').querySelector('input:checked');
+        if (picked) receivePack(report.packChoices[Number(picked.value)],true);
+      };
+      el('pack-form').onsubmit=event=>{
+        event.preventDefault();
+        const o=selected();
+        receivePack({shipmentId:o.shipmentId,lineId:o.lineId,qty:1,lotId:el('lot-id').value.trim(),
+          receivedOn:el('received-on').value,expiry:el('expiry').value},false);
+      };
+      function setUpTicketTrace(prefix,rescue) {
+        const node=id=>el(prefix+'-'+id);
+        const panel=node('panel'), open=node('open'), stops=node('stops');
+        let steps=[], current=0;
+
+        function showTicket(index) {
+          const step=steps[index], next=steps[index+1];
+          current=index;
+          for (const [i,button] of Array.from(stops.children).entries()) {
+            if (i===index) button.setAttribute('aria-current','step');
+            else button.removeAttribute('aria-current');
+          }
+          const position='Pick ticket '+(index+1)+' of '+steps.length+' · '+date(step.order.shipDate);
+          node('position').textContent=rescue?position+' · Order '+step.order.id.slice(0,8):position;
+          node('store').textContent=step.order.customer;
+          const took=step.takes, given=step.releases;
+          let handoff=rescue?'Picks one additional pack expiring '+date(took.expiry)+'. ':
+            'Picks one pack from '+took.lotId+' (expires '+date(took.expiry)+'). ';
+          if (given && next) {
+            handoff+='That frees one pack '+(rescue?'expiring '+date(given.expiry):'from '+given.lotId);
+            handoff+=' for '+next.order.customer+(rescue?' on '+date(next.order.shipDate):'')+'.';
+          } else {
+            handoff+=rescue?'The cookie shortage falls from '+step.before.shortages+' to '+step.after.shortages+'.':
+              'This fills the missing pack on '+step.order.customer+'’s order.';
+          }
+          node('handoff').textContent=handoff;
+          if (rescue) {
+            node('id').textContent='Order '+step.order.id;
+          } else {
+            const [early,late]=report.packChoices;
+            const daysLeft=expiry=>(Date.parse(expiry)-Date.parse(step.order.shipDate))/86400000;
+            node('cutoff').textContent=index===0?'On this ship date the two labels have '+daysLeft(early.expiry)+' and '+
+              daysLeft(late.expiry)+' days of shelf life left. The warehouse requires at least 22 days.':'';
+            el('earlier-heading').textContent='With '+date(early.expiry);
+            el('later-heading').textContent='With '+date(late.expiry);
+          }
+          const lots=new Map([...step.before.picks,...step.after.picks].map(p=>[p.lotId,p]));
+          const rows=node('rows'); rows.replaceChildren();
+          function row(title,sub,before,after) {
+            const tr=document.createElement('tr'), label=document.createElement('th');
+            label.scope='row'; label.textContent=title;
+            if (sub) {const detail=document.createElement('small'); detail.textContent=sub; label.append(detail);}
+            tr.append(label);
+            for (const qty of [before,after]) {const cell=document.createElement('td'); cell.textContent=qty; tr.append(cell);}
+            rows.append(tr);
+          }
+          for (const [id,lot] of lots) {
+            const qty=s=>s.picks.find(p=>p.lotId===id)?.qty || 0;
+            row(id,'Expires '+date(lot.expiry),qty(step.before),qty(step.after));
+          }
+          if (step.before.shortages || step.after.shortages) row('Packs short','',step.before.shortages,step.after.shortages);
+          panel.querySelector('details').open=false;
+          node('items').textContent='Ordered · '+step.ticket.lines.map(l=>l.qty+' × '+l.name).join(', ');
+          list(prefix+'-picks',step.ticket.picks.map(p=>p.qty+' × '+p.name+' · '+p.lotId+' · Expires '+date(p.expiry)));
+          node('prev').disabled=index===0; node('next').disabled=!next;
+          node('store').focus();
+        }
+
+        open.onclick=()=>{
+          if (!steps.length) return;
+          const opening=panel.hidden;
+          panel.hidden=!opening; open.setAttribute('aria-expanded',String(opening));
+          if (!opening) return;
+          stops.replaceChildren(...steps.map((step,i)=>{
+            const button=document.createElement('button'); button.type='button'; button.textContent=step.order.customer;
+            if (rescue) {
+              const when=document.createElement('small'); when.textContent=date(step.order.shipDate); button.append(when);
+            }
+            button.onclick=()=>showTicket(i); return button;
+          }));
+          showTicket(0);
+        };
+        node('prev').onclick=()=>showTicket(current-1);
+        node('next').onclick=()=>showTicket(current+1);
+        return trace=>{
+          steps=trace?.status==='linked'?trace.steps:[];
+          panel.hidden=true; open.hidden=!steps.length; open.setAttribute('aria-expanded','false');
+        };
+      }
+      const setOriginalTrace=setUpTicketTrace('trace',false);
+      const setRescueTrace=setUpTicketTrace('rescue-trace',true);
+      el('answers').onchange=()=>{el('verdict').hidden=true;};
+      el('answers').onsubmit=event=>{
+        event.preventDefault();
+        const v=report.verification, ready=v.actualOrder.ready, met=v.status==='met';
+        const values=new FormData(event.currentTarget);
+        const shipRight=(values.get('ship')==='yes')===ready, agreementRight=(values.get('agreement')==='yes')===met;
+        el('result').textContent=shipRight && agreementRight ?
+          (ready?'Main Street is covered. Both answers match.':'Both answers match. Main Street still needs a usable pack.') :
+          'Check '+(!shipRight && !agreementRight?'both answers':!shipRight?'the shipping answer':'the supplier answer')+' against the records.';
+        const picks=v.actualOrder.picks.filter(p=>p.part===v.agreement.part);
+        el('order-proof').textContent=ready?'Yes. The pick ticket covers every order line. It assigns '+picks.map(p=>p.qty+' pack from '+p.lotId).join(', ')+'. '+el('dispatch').textContent:
+          'No. '+el('allocation').textContent+' Start again to try another pack.';
+        el('supplier-proof').textContent=(met?'Yes. ':'No. ')+v.agreement.supplier+' supplied '+v.laterQty+' of the '+v.agreement.laterQty+' agreed later-dated packs. The original receipts show '+v.printedQty+' and '+v.laterQty+' packs.';
+        el('verdict').hidden=false; el('verdict').scrollIntoView({block:'nearest'});
+      };
+      el('restart').onclick=async()=>{
+        await openCase();
+        (el('case').hidden?el('retry'):el('recover')).focus();
+      };
+      el('retry').onclick=openCase;
+      window.addEventListener('hashchange',event=>{
+        if (!el('golden-receiving-panel').hidden) closeGoldenReceiving(false);
+        if (!el('loading').hidden) return;
+        if (location.hash===rescueFragment) openRematch('damaged-pack');
+        else if (new URL(event.oldURL).hash===rescueFragment) returnToOriginal(el('try-rescue'));
+      });
+      openCase();
+    })();
+  </script>
+</body>
+</html>

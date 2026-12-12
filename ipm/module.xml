@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="crunchco-hilltop.ZPM">
+    <Module>
+      <Name>crunchco-hilltop</Name>
+      <Version>1.0.0</Version>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="Holiday.HumidityIssue.CLS"/>
+      <Resource Name="Holiday.HumidityReading.CLS"/>
+      <Resource Name="Holiday.InspectionDecision.CLS"/>
+      <Resource Name="Holiday.InspectionReportEvent.CLS"/>
+      <Resource Name="CrunchCo.Hilltop.CLS"/>
+      <FileCopy Name="python/crunchco_hilltop_v1/" Target="${mgrdir}python/crunchco_hilltop_v1/"/>
+    </Module>
+  </Document>
+</Export>

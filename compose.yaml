@@ -1,0 +1,17 @@
+services:
+  warehouse:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    command: ["--after", "python3 -B /opt/crunchco/compose/start.py"]
+    ports:
+      - "127.0.0.1:${HILLTOP_PORT:-8765}:8765"
+    volumes:
+      - ./compose:/opt/crunchco/compose:ro
+      - ./packages:/opt/crunchco/packages:ro
+      - ./demo/Hilltop-judge.html:/opt/crunchco/demo/Hilltop-judge.html:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz',timeout=6).read()"]
+      start_period: 5m
+      interval: 5s
+      timeout: 10s
+      retries: 6
+    stop_grace_period: 1m

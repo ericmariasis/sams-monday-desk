@@ -1,0 +1,12 @@
+# Inputs downloaded from the organizer, local warehouse extracts and prepared browser replays.
+.contest-cache/
+data/productInventory.csv
+data/incoming/*.csv
+data/basket/*.csv
+data/recovery/*.csv
+demo/*.local.html
+demo/*.local.js
+__pycache__/
+*.pyc
+*.log
+output/

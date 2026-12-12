@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Can Hilltop ship? · CrunchCo pick ticket</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;color:#1d302a;background:#f4f2e9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}h1,h2,h3,p,dl,dd{margin:0}b,strong{font-weight:700}a{color:#224c3c;text-underline-offset:.2em}button,input{font:inherit}button,a,summary,label{touch-action:manipulation}button,summary{cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #87540c;outline-offset:3px}.skip{position:absolute;left:10px;top:-4rem;background:white;padding:.5rem;z-index:2}.skip:focus{top:10px}.visuallyhidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.mast{background:#193d31;color:#fbf8e8;border-bottom:3px solid #bf9c54}.mast>div,main{width:min(1080px,calc(100% - 64px));margin:auto}.mast>div{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font:700 1.2rem/1.1 Georgia,serif}.mast a{color:#f6f4e9;display:inline-flex;align-items:center;min-height:44px;font-size:.92rem}.mast a:focus-visible{outline-color:#e7bc6c}.context,.title,.layout,footer nav,.statusline{display:flex;align-items:center}.context{justify-content:space-between;gap:16px;flex-wrap:wrap;padding:17px 0 14px;border-bottom:1px solid #c5c8b9;font-size:.82rem;color:#46594e}.title{align-items:flex-end;justify-content:space-between;gap:17px;padding:30px 0 23px}.kicker,.ship span,.over,.labelhead,.rule,.date,.statusline,.ledger-label{font:700 .75rem/1.35 system-ui,sans-serif;letter-spacing:.095em;text-transform:uppercase}.kicker,.over,.date,.ledger-label{color:#526154}h1,h2,h3{font-family:Georgia,"Times New Roman",serif}h1{font-size:clamp(2.5rem,5.4vw,4.5rem);line-height:1.07;letter-spacing:-.05em;margin-top:.17em}.ship{border-left:1px solid #9ca797;padding:4px 0 2px 18px;text-align:right;white-space:nowrap}.ship span{display:block;color:#566458}.ship b{font:700 1rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.025em}.layout{align-items:start;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(240px,1fr);gap:22px}.slip,.notebook{min-width:0;background:#fffdf5;border:1px solid #c6c9bb}.slip{position:relative}.edge{height:5px;background:#a27736}.slip.done .edge{background:#2a624d}.face{padding:25px 29px 19px}.statusline{color:#804027;gap:.6em}.statusline::before{content:"";border:2px solid #a45e39;height:8px;width:8px;transform:rotate(45deg)}.done .statusline{color:#25553d}.done .statusline::before{content:"✓";display:grid;place-items:center;transform:none;border:0;font-size:1rem;width:auto;height:auto}.face h2{font-size:clamp(2rem,3.3vw,3rem);line-height:1.13;letter-spacing:-.04em;margin:.25em 0 .22em}.face #lead{max-width:55ch;color:#3c4e43}.work{padding:0 29px 25px}.instruction{padding:15px 0;border-block:1px solid #c9cdbf;margin-bottom:16px}.instruction p{margin-top:5px}.formlabel,legend{font-weight:700}.actionrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:7px}.actionrow input{width:6.5rem;min-height:46px;border:1px solid #7e8b7a;border-radius:2px;padding:8px;background:white}button.primary{border:1px solid #254f3c;padding:11px 15px;border-radius:2px;background:#254f3c;color:white;font-weight:680;min-height:46px}.primary:hover{background:#173e2e}fieldset{margin:0 0 16px;padding:0;border:0}.opts{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px}.opts label{padding:10px 0;display:inline-flex;align-items:center;gap:5px}.opts input{accent-color:#28533d}.err{color:#8b311d;font-weight:650;margin-top:8px}.err:empty{display:none}
+.notebook{border-top:3px solid #7a8870;padding:22px 23px;background:#eeeee2}.notebook h2{font-size:1.75rem;margin:4px 0}.locator{font-size:.95rem}.locator span{color:#67785e;margin:0 5px}.date{margin:20px 0 2px}.entry{padding:14px 0;border-top:1px solid #c3c8b6}.entry strong,.entry p{display:block;margin-top:4px}.entry strong{font-size:.96rem}.entry p{font-size:.9rem;color:#46554b}.stamp{color:#394d42;font:650 .82rem/1.3 system-ui,sans-serif}.notebook details{border-top:1px solid #bec5b4}summary{padding:11px 0;color:#234c3a;font-weight:680;min-height:44px}dl>div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}dd{font-variant-numeric:tabular-nums;font-weight:650}
+.labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.label{border:1px solid #aeb6a4;background:#fffef9;padding:12px 13px;min-width:0}.labelhead{color:#596b5c}.label strong{font:700 1.85rem/1.05 Georgia,serif;display:block;margin:4px 0 6px}.label p{font-size:.94rem}.label .primary{margin-top:12px;width:100%}.rule{border-bottom:1px solid #bcc4b2;padding-bottom:9px;margin:0 0 9px;color:#485e50}.pickfacts{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:15px 0;border-block:1px solid #c9cdbf;margin-bottom:15px}.pickfacts dt{font-size:.83rem;color:#4e5e50}.pickfacts dd{font:700 1.25rem/1.3 Georgia,serif}.ledger-label{margin-bottom:8px}.option{display:grid;grid-template-columns:48px minmax(0,1fr) max-content;align-items:center;gap:8px;border-top:1px solid #d5d8ca;padding:9px 0}.option b{font:700 1.15rem Georgia,serif}.option span{font-size:.87rem}.option .end{font-size:.82rem;font-weight:670}.verdict{color:#3b4a40;font-size:.9rem;margin:12px 0}.work details{border-top:1px solid #c9cdbf}.work details p{margin-bottom:5px;font-size:.94rem}.work code{overflow-wrap:anywhere}footer{font-size:.84rem;color:#526153;border-top:1px solid #c7cbbf;margin:28px 0 22px;padding-top:13px}footer p{margin-bottom:3px}footer nav{flex-wrap:wrap;gap:4px 20px}footer nav a,footer nav button{display:inline-flex;align-items:center;min-height:44px}footer nav button{border:0;background:none;color:#224c3c;text-decoration:underline;text-underline-offset:.2em;padding:0}
+@media(max-width:760px){.mast>div,main{width:calc(100% - 36px)}.context{padding:10px 0;gap:5px}.context>span:first-child{display:none}.title{padding:16px 0;align-items:start;flex-wrap:wrap;gap:9px}.ship{text-align:left;padding:0;border:0;display:flex;gap:8px;align-items:center}.ship b{font-size:.88rem}.layout{grid-template-columns:1fr;gap:14px}.face{padding:17px 17px 13px}.work{padding:0 17px 17px}.notebook{padding:16px 17px}.brand{font-size:1rem;gap:7px}.brand svg{width:23px}.mast>div{min-height:50px}.mast a{font-size:.85rem}footer{margin-top:18px}.option{grid-template-columns:40px minmax(0,1fr);gap:2px 8px}.option .end{grid-column:2}.label{padding:9px}.statusline{font-size:.74rem}.date{margin-top:14px}}
+@media(max-width:375px){.mast>div,main{width:calc(100% - 24px)}.actionrow input{width:5rem}.labels{gap:6px}.label p{font-size:.87rem}.label .primary{padding:8px}.pickfacts{gap:6px}}
+.pickfacts>div{display:block}
+[hidden]{display:none!important}.face #ticket-line{max-width:55ch;color:#3c4e43}.mode{color:#edeedb;font-size:.87rem}.secondary{background:#fffdf6;color:#224c3c;border:1px solid #829281;border-radius:2px;padding:9px 13px;min-height:44px;font-weight:650}.pick[aria-pressed=true]{background:#254f3c;color:white}.actionrow input[aria-invalid=true]{border:2px solid #8b311d}.options{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.entry p,.work code{overflow-wrap:anywhere}.notebook ol{padding:0;list-style:none}.notebook details p{margin:0 0 8px}.landing{border:1px solid #c6c9bb;border-top:4px solid #b18b40;background:#fffdf5;padding:22px}.landing h2{font-size:1.8rem}.landing p{margin:8px 0}.work .label button{width:100%}.face .statusline{min-height:19px}.work .calc{font-variant-numeric:tabular-nums}.note-copy{margin-block:.4em .8em}.mast .private-mode{font-size:.79rem}.mast svg{flex-shrink:0}.record-time{display:block;margin-top:5px;color:#4b5b4e;font-size:.8rem}#notice{margin-top:12px}#notice:empty{margin:0}button:disabled{cursor:wait;opacity:.65}.work p.rule{margin-top:8px}.label h4{font:700 1.8rem Georgia,serif;margin:.1em 0}.slip .shelf-rule{margin:0 0 12px}.notebook #empty{margin:10px 0}.work .pickfacts>div{display:block}.work #feedback:not(:empty){padding-top:8px}.work .compact{margin-top:10px}@media(max-width:375px){.mast .private-mode{font-size:.69rem}.mast>div{gap:6px}.brand{gap:5px}} 
+.release-impact{margin-top:8px;padding-top:10px;border-top:2px solid #7a8870}
+.release-impact>p{font-size:.95rem;font-weight:650}
+.release-impact button{margin-top:10px}
+.release-panel{margin-top:22px;padding:clamp(15px,3vw,30px);border:1px solid #c6c9bb;border-top:4px solid #2a624d;background:#fffdf5}
+.release-panel header{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;margin-bottom:16px}
+.release-panel h2{font-size:clamp(1.7rem,3.3vw,2.5rem);line-height:1.15;letter-spacing:-.025em;scroll-margin-block-start:16px}
+.release-panel header a{display:inline-flex;align-items:center;min-height:44px}
+.release-ticket{border-top:1px solid #bfc8b9}
+.release-ticket summary{padding:12px 4px;overflow-wrap:anywhere}
+.release-ticket .ticket-name{display:inline-grid;width:calc(100% - 1.6em);grid-template-columns:1fr auto;align-items:baseline;gap:2px 16px;vertical-align:top}
+.release-ticket time{color:#506253;font-size:.88rem;font-weight:550}
+.release-ticket[open]>summary{border-bottom:1px solid #d4d9cc}
+.release-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px}
+.release-comparison section{min-width:0;padding:12px 16px;background:#f6eee3;border-inline-start:3px solid #9a6841}
+.release-comparison section+section{background:#edf3e9;border-color:#3e7356}
+.release-ticket h3{margin:0 0 5px;font:700 .94rem/1.35 system-ui,sans-serif}
+.release-ticket p,.release-ticket ul{margin:0;font-size:.94rem;overflow-wrap:anywhere}
+.release-ticket ul{padding-inline-start:20px}
+.release-ticket .ticket-meta{padding:0 4px 14px}
+.release-ticket .ticket-meta p,.release-ticket .lot-id,.release-ticket .dispatch-note{margin-top:6px;color:#4b5b4e;font-size:.83rem}
+.dispatch-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.ticket-statuses{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.ticket-statuses .dispatch-status{padding-inline-start:10px;border-inline-start:1px solid #a4afa3;color:#405047;font:600 .82rem/1.4 system-ui,sans-serif}
+.release-ticket .ticket-statuses{margin-bottom:5px}
+.release-ticket .ticket-statuses h3{margin:0}
+.label .pack-result{margin-top:12px;border-top:1px solid #bcc4b2;padding-top:9px}
+.pack-result:empty{display:none}
+.pack-result p+p{margin-top:4px}
+.pack-result .calc{font-weight:650}
+.pack-result .shelf-bound{color:#48594e;font-size:.87rem}
+.pack-mark{margin-bottom:6px;font-weight:700}
+.label[data-assigned]{border:2px solid #29563e;padding:11px 12px}
+.entry.saved-count{margin:10px 0;padding:10px 12px;border:1px solid #a0ada0;border-inline-start:4px solid #355a44;background:#fffdf5}
+.entry .saved-heading{margin:0;color:#263e31;font-weight:700}
+.saved-verdict{padding:10px 12px;border-left:4px solid #355a44;background:#edf3e9;scroll-margin:12px}
+.saved-verdict strong{display:block;color:#193d31;margin-bottom:2px}
+.entry .saved-decision-link{display:flex;width:fit-content;min-height:44px;align-items:center;max-width:100%;font-size:.92rem;font-weight:650;text-decoration-thickness:1.5px}
+.entry .saved-decision-link:hover{color:#0e321f;text-decoration-thickness:2px}
+@media(max-width:760px){.label[data-assigned]{padding:8px}}
+@media(max-width:640px){.release-comparison,.release-ticket .ticket-name{grid-template-columns:1fr}.release-comparison{gap:6px}.release-panel{margin-top:14px}}
+</style></head><body data-warehouse="pilot" data-ticket-version="2">
+<a class="skip" href="#main">Skip to ticket</a>
+<header class="mast"><div><span class="brand"><svg aria-hidden="true" width="27" height="25" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m2 10 13-8 13 8v15H2zM8 25V12h14v13M8 16h14M8 20h14"/></svg>CrunchCo Distribution</span><span class="mode private-mode" id="mode">Live IRIS</span></div></header>
+<main id="main"><div class="context"><span>Warehouse operations</span><span id="context">Receiving and dispatch</span>
+<a class="dispatch-link" id="store-finder" href="/store-tickets" hidden>Find a store ticket</a></div>
+<div class="title"><div><p class="kicker">Outbound &nbsp;/&nbsp; Pick ticket</p><h1 id="store" tabindex="-1">Hilltop General Store</h1></div><div class="ship" id="ship" hidden><span>Ship date</span><b><time id="ship-date"></time></b></div></div>
+<section id="landing" class="landing"><p class="kicker">Shift handoff</p><h2 id="landing-title">Take the incoming shift</h2><p id="phase" data-testid="phase" role="status">Checking for your inspection…</p>
+<p id="notice" class="err" role="alert"></p><button class="primary" id="start" data-testid="start" hidden>Start my inspection</button></section>
+<section id="workspace" data-testid="workspace" hidden><div class="layout">
+<article class="slip" id="slip" aria-labelledby="report-heading"><div class="edge"></div><section class="face">
+<div class="ticket-statuses" role="status"><p id="ticket-status" data-testid="ticket-status" class="statusline"></p><p id="dispatch-status" class="dispatch-status" hidden>Shipment unconfirmed</p></div>
+<h2 id="report-heading" tabindex="-1"></h2><p id="ticket-line"></p></section>
+<div class="work"><div id="decision"><section class="instruction" id="note"><p class="over" id="observed"></p><p><b id="context-total"></b> <span id="finding"></span></p></section>
+<div id="predict" hidden><p id="predict-q"><b>Will Hilltop still be short after the count?</b></p><div class="options" role="group" aria-labelledby="predict-q">
+<button type="button" class="secondary pick" aria-pressed="false" id="yes">Yes, still short</button><button type="button" class="secondary pick" aria-pressed="false" id="no" data-testid="predict-no">No, it can ship</button></div></div>
+<form id="entry"><label class="formlabel" for="held">How many packs stay on hold?</label><div class="actionrow">
+<input id="held" data-testid="held-input" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="context-total feedback">
+<button class="primary" id="save" data-testid="save" type="submit">Record crew report</button></div></form></div>
+<section id="pack-check" aria-labelledby="pack-heading" hidden>
+<h3 class="rule" id="pack-heading" tabindex="-1">Compare the expiry labels</h3><p class="shelf-rule" id="pack-rule"></p>
+<div id="label-pair" class="labels"></div><p class="verdict" id="pack-verdict" tabindex="-1"></p>
+<dl class="pickfacts" id="pick-facts" hidden><div><dt>Pick location</dt><dd id="pick-location"></dd></div><div><dt>Use the lot expiring</dt><dd id="pick-expiry"></dd></div></dl></section>
+<p id="outcome" class="verdict"></p><p id="feedback" class="err" role="alert"></p>
+<details id="details" class="compact"><summary id="dated-ticket" data-testid="reopen-ticket">See dated pick ticket</summary><p>Order <code id="order"></code></p><p>Inspected lot <code id="lot"></code></p><p id="allocation"></p><p>Ready authorizes picking.</p><div id="hilltop-dispatch"></div></details>
+</div></article>
+<aside class="notebook" aria-labelledby="notebook-heading"><p class="kicker">Crew notebook</p><h2 id="notebook-heading" tabindex="-1">Wet carton</h2><p class="locator" id="locator"></p><p class="date" id="inspection-day"></p>
+<p id="empty">No crew reports saved yet.</p><ol id="history" data-testid="history" aria-label="Crew reports on file"></ol>
+<details><summary>See stock and warehouse totals</summary><dl><div><dt>Physical packs</dt><dd id="physical"></dd></div><div><dt>On hold</dt><dd id="onhold"></dd></div><div><dt>Can be picked</dt><dd id="available"></dd></div></dl><p id="board"></p></details>
+<div id="release-impact" class="release-impact" hidden><p id="release-readiness"></p>
+<button type="button" class="secondary" id="release-summary" aria-controls="release-orders" aria-expanded="false"></button></div></aside></div>
+<section id="release-orders" class="release-panel" aria-labelledby="release-heading" hidden>
+<header><div><h2 id="release-heading" tabindex="-1">Orders ready after the crew count</h2><a href="#notebook-heading">Read the original crew findings</a></div>
+<button type="button" class="secondary" id="release-return">Back to warehouse total</button></header>
+<div id="release-tickets"></div></section>
+<footer><p id="session-note"></p><button type="button" class="secondary" id="reset" data-testid="reset" hidden>Reset my inspection</button><div id="confirm" hidden>
+<p>Discard the ticket changes and reports for this attempt? The other judge keeps their inspection.</p><div class="options"><button type="button" id="cancel" class="secondary">Keep my inspection</button><button type="button" id="confirm-reset" data-testid="confirm-reset" class="secondary">Reset only my attempt</button></div></div></footer>
+</section><noscript>This exercise needs JavaScript to open the live IRIS inspection.</noscript></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),say=(id,t)=>{el(id).textContent=t},n=x=>x.toLocaleString('en-US'),shown=(id,v)=>{el(id).hidden=!v};
+const mode=document.body.dataset.warehouse,pilot=mode==='pilot',hosted=mode==='hosted';
+shown('store-finder',mode==='compose'||hosted);
+const copy={
+ pilot:['Private practice · Live IRIS','Reopen this ticket in the same browser profile. Its tabs share this attempt. A separate profile can take the other available shift.','Check that the private pilot is running, then reopen your ticket.'],
+ compose:['Local practice · Live IRIS','This local warehouse shares one practice shift across tabs and browsers. Reload to reopen its saved reports.','Check that the Compose warehouse is running, then reload this page.'],
+ hosted:['Private invitation · Live IRIS','This is your private shift. Reopen this ticket in the browser profile where you accepted the invitation. Other judges have separate warehouses.','Reload this ticket in the browser profile where you accepted the invitation. If it still will not open, contact your host.']
+}[mode];
+say('mode',copy[0]);say('session-note',copy[1]);
+if(!pilot){say('phase',hosted?'Opening your private Hilltop ticket…':'Opening the shared local ticket…');}
+const dateText=(iso,year=false)=>new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',...(year?{year:'numeric'}:{}),timeZone:'UTC'}).format(new Date(iso));
+const shiftDate=iso=>new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/New_York'}).format(new Date(iso));
+const shiftTime=iso=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(iso))+' Eastern';
+const savedTime=iso=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(iso))+' Eastern';
+const days=x=>n(Math.abs(x))+' '+(Math.abs(x)===1?'day':'days');
+const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;parent.append(node);return node};
+let state=null,timer=null,prediction=null,submittedPrediction=null,busy=false,priorStep='',film=pilot&&location.hash==='#film-handoff';
+function labels(s){
+ const group=el('label-pair'),choice=s.packChoice,min=s.minimumShelfDays;
+ for(const label of s.packLabels){
+  let card=el('pack-label-'+label.bin);
+  if(!card){
+   card=add(group,'section','','label');
+   card.id='pack-label-'+label.bin;
+   card.dataset.bin=label.bin;
+   add(card,'span','Bin','labelhead');
+   const title=add(card,'h4',label.bin);
+   title.id='pack-bin-'+label.bin;
+   card.setAttribute('aria-labelledby',title.id);
+   add(card,'p','Peppermint bark · 8 oz');
+   const expiry=add(card,'p','Expires ');
+   add(expiry,'time','');
+   const button=add(card,'button','Choose '+label.bin,'primary');
+   button.type='button';
+   button.dataset.testid='choose-'+label.bin;
+   button.onclick=()=>run('pack',{bin:label.bin});
+   add(card,'div','','pack-result');
+  }
+  const expiry=card.querySelector('time');
+  expiry.dateTime=label.expiry;
+  expiry.textContent=dateText(label.expiry,true);
+  card.querySelector('button').hidden=Boolean(choice);
+  card.toggleAttribute('data-assigned',choice?.assignedBin===label.bin);
+  const result=card.querySelector('.pack-result');
+  result.replaceChildren();
+  if(!choice)continue;
+  const check=choice.calculations.find(row=>row.bin===label.bin);
+  const marks=[];
+  if(label.bin===choice.chosen)marks.push('Your choice');
+  if(label.bin===choice.assignedBin)marks.push('IRIS pick');
+  if(marks.length)add(result,'p',marks.join(' · '),'pack-mark');
+  const margin=check.marginDays===0?'exactly the minimum':days(check.marginDays)+(check.marginDays<0?' short':' above the minimum');
+  const remaining=check.daysRemaining<0?'Expired '+days(check.daysRemaining)+' before shipping':days(check.daysRemaining)+' left';
+  add(result,'p',remaining+' · '+margin,'calc');
+  const lastShip=new Date(label.expiry+'T00:00:00Z');
+  lastShip.setUTCDate(lastShip.getUTCDate()-min);
+  const bound=add(result,'p','Last ship date under the '+n(min)+'-day rule: ','shelf-bound');
+  add(bound,'time',dateText(lastShip,true)).dateTime=lastShip.toISOString().slice(0,10);
+ }
+ const verdict=el('pack-verdict'),saved=choice?.savedInIRIS===true;
+ verdict.classList.toggle('saved-verdict',saved);
+ verdict.replaceChildren();
+ if(saved)add(verdict,'strong','Pack choice saved in IRIS');
+ verdict.append(choice?'Your choice was '+choice.chosen+'. IRIS assigned '+choice.assignedBin+' to Hilltop.':'After you choose, the ticket will show the assigned pack and both shelf-life checks.');
+}
+function addDispatchLink(parent,orderId,fromHilltop=false){
+ const link=add(parent,'a','Check the dispatch record','dispatch-link');
+ link.href='/dispatch/'+encodeURIComponent(orderId)+(fromHilltop?'?from=hilltop':'');
+ link.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  history.replaceState(history.state,'',fromHilltop?'#dated-ticket':'#order-'+orderId);
+ });
+}
+function restoreDatedTicket(){
+ if(mode!=='compose'||!state)return;
+ const target=el(location.hash.slice(1));
+ if(target===el('dated-ticket')){
+  el('details').open=true;
+  target.focus();
+ }else if(target?.classList.contains('release-ticket')){
+  shown('release-orders',true);
+  el('release-summary').setAttribute('aria-expanded','true');
+  target.open=true;
+  target.querySelector('summary').focus();
+ }
+}
+window.addEventListener('hashchange',restoreDatedTicket);
+window.addEventListener('pageshow',event=>{if(event.persisted)restoreDatedTicket()});
+function showReleaseImpact(s){
+ const impact=s.packChoice&&s.releaseImpact;
+ shown('release-impact',Boolean(impact));
+ const list=el('release-tickets');
+ list.replaceChildren();
+ if(!impact){shown('release-orders',false);el('release-summary').setAttribute('aria-expanded','false');return}
+ const count=impact.tickets.length;
+ say('release-readiness','Before the count, '+n(impact.beforeReady)+' of '+n(impact.total)+' orders were ready. After the count, '+n(impact.afterReady)+' of '+n(impact.total)+' were ready.');
+ say('release-summary',count===1?'Which order became ready?':'Which '+n(count)+' orders became ready?');
+ for(const ticket of impact.tickets){
+  const detail=add(list,'details','','release-ticket');
+  detail.dataset.orderId=ticket.orderId;
+  detail.id='order-'+ticket.orderId;
+  const summary=add(detail,'summary',''),name=add(summary,'span','','ticket-name');
+  add(name,'strong',ticket.customer);
+  add(name,'time','Ship '+dateText(ticket.shipDate,true)).dateTime=ticket.shipDate;
+  const comparison=add(detail,'div','','release-comparison');
+  const before=add(comparison,'section',''),after=add(comparison,'section','');
+  add(before,'h3','Before the count');
+  const shortages=add(before,'ul','');
+  for(const shortage of ticket.beforeShortages)add(shortages,'li','Short '+n(shortage.qty)+' × '+shortage.name);
+  const statuses=add(after,'div','','ticket-statuses');
+  add(statuses,'h3','After the count · Ready to ship');
+  add(statuses,'p','Shipment unconfirmed','dispatch-status');
+  const pick=ticket.releasedPick;
+  if(pick){
+   add(after,'p','Pick '+n(pick.qty)+' × '+pick.name+' from '+pick.bin+', expiring '+dateText(pick.expiry,true)+'.');
+   const lot=add(after,'p','Lot ','lot-id');
+   add(lot,'code',pick.lotId);
+  }else{add(after,'p','This order can ship without a pick from the released lot.')}
+  if(mode==='compose')addDispatchLink(after,ticket.orderId);
+  else add(after,'p','Check the dispatch record to confirm departure.','dispatch-note');
+  const meta=add(detail,'div','','ticket-meta');
+  add(meta,'h3','Order lines');
+  const lines=add(meta,'ul','');
+  for(const line of ticket.lines)add(lines,'li',n(line.qty)+' × '+line.name);
+  const order=add(meta,'p','Order ID ');
+  add(order,'code',ticket.orderId);
+ }
+}
+function toggleReleaseOrders(open){
+ shown('release-orders',open);
+ el('release-summary').setAttribute('aria-expanded',String(open));
+ const target=el(open?'release-heading':'release-summary');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:open?'start':'center'});
+}
+el('release-summary').onclick=()=>toggleReleaseOrders(el('release-orders').hidden);
+el('release-return').onclick=()=>toggleReleaseOrders(false);
+async function request(action,body){
+ const opt={cache:'no-store'};if(body!==undefined){opt.method='POST';opt.headers={'Content-Type':'application/json'};if(state&&['report','reset','pack'].includes(action))opt.headers['If-Match']=state.issueUid;opt.body=JSON.stringify(body)}
+ const r=await fetch('/api/'+action,opt);if(!r.ok){const d=await r.json().catch(()=>({}));const err=new Error(d.error||'Your request was not saved. Reload the ticket before trying again.');err.status=r.status;throw err}return r.json();
+}
+function draw(data){
+ clearTimeout(timer);const loaded=data.phase==='ready';shown('landing',!loaded);shown('workspace',loaded);shown('ship',loaded);
+ if(!loaded){
+  state=null;priorStep='';prediction=null;submittedPrediction=null;el('details').open=false;shown('confirm',false);shown('reset',false);
+  if(!pilot){shown('start',false);say('phase',copy[2]);return}
+  const desc={idle:'Your own warehouse opens with B01 cleared, B02 on hold and no crew reports on file.',starting:'IRIS is preparing your warehouse. Leave this tab open. Setup can take a few minutes.',failed:'IRIS could not prepare this attempt. You can retry without changing the other judge’s work.',full:'Both private shifts are in use. Try again after a practice session expires.'};
+  say('phase',desc[data.phase]||copy[2]);say('landing-title',data.phase==='starting'?'Preparing your inspection':'Take the incoming shift');
+  shown('start',data.phase!=='starting');say('start',['failed','full'].includes(data.phase)?'Try again':'Start my inspection');if(data.phase==='starting')timer=setTimeout(()=>run('state'),1400);return
+ }
+ const s=data.state;if(state&&state.issueUid!==s.issueUid){submittedPrediction=null;el('details').open=false}state=s;
+ const step=s.activeReport===null?'precaution':s.activeReport==='precaution'?'counted':'done',choice=s.packChoice,choosing=step==='done'&&!choice,pick=choice&&s.barkPick,record=s.reports.find(r=>r.reportId===step),lot=s.reports.find(r=>r.lotId===s.lotId);
+ if(step!==priorStep){el('held').value='';el('held').removeAttribute('aria-invalid');prediction=null;for(const id of ['yes','no'])el(id).setAttribute('aria-pressed','false')}priorStep=step;
+ const loc=lot?'Aisle '+lot.aisle+' · '+lot.bin:'',short=s.shortBarkUnits;
+ say('locator',loc);say('inspection-day',lot?'Practice shift · '+shiftDate(lot.inspectedAt):'');say('ship-date',dateText(s.shipDate,true));el('ship-date').dateTime=s.shipDate;
+ el('slip').classList.toggle('done',Boolean(pick&&s.ready));shown('reset',pilot&&el('confirm').hidden);
+ shown('decision',step!=='done');shown('predict',step==='counted');shown('pack-check',step==='done');shown('pick-facts',Boolean(pick));
+ say('ticket-status',choosing?'Choose a pack':s.ready?'Ready to ship':short===1?'One bark pack short':n(short)+' bark packs short');
+ shown('dispatch-status',Boolean(pick&&s.ready));
+ say('report-heading',step==='precaution'?'Record the wet-carton hold.':step==='counted'?'Check the crew’s count.':choosing?'Which pack goes to Hilltop?':'Pick '+n(pick.qty)+' '+(pick.qty===1?'pack':'packs')+' from '+choice.assignedBin+'.');
+ if(record){
+  say('ticket-line',step==='precaution'?'Hilltop’s order is short '+n(short)+' peppermint bark '+(short===1?'pack':'packs')+'. Check the crew’s finding before releasing stock.':'The crew has examined the lot. Use the finding below to decide how many packs must stay on hold.');
+  say('observed','Practice shift · '+shiftDate(record.inspectedAt)+' · '+shiftTime(record.inspectedAt));say('context-total',n(s.physicalUnits)+' packs in '+record.bin+'.');say('finding',record.finding);el('held').max=s.physicalUnits;say('save',step==='precaution'?'Record precautionary hold':'Record counted hold')
+ }else if(choosing){say('ticket-line','Hilltop needs one 8 oz peppermint bark pack. Choose the label that meets the shelf-life rule for this order.')}
+ else if(pick){
+  const assigned=choice.calculations.find(x=>x.bin===choice.assignedBin),spot=s.reports.find(r=>r.lotId===pick.lotId);
+  say('ticket-line','Pick '+(pick.qty===1?'one':n(pick.qty))+' peppermint bark '+(pick.qty===1?'pack':'packs')+' from '+choice.assignedBin+', expiring '+dateText(pick.expiry)+'. It has '+days(assigned.daysRemaining)+' left on the scheduled ship date. Hilltop requires '+n(s.minimumShelfDays)+'.');
+  say('pick-location',spot?'Aisle '+spot.aisle+' · '+choice.assignedBin:'Bin '+choice.assignedBin);say('pick-expiry',dateText(pick.expiry,true))
+ }
+ if(step==='done'){say('pack-heading','Compare the two labels');say('pack-rule','Count from '+dateText(s.shipDate,true)+'. The minimum is '+n(s.minimumShelfDays)+' days.');labels(s)}else{el('label-pair').replaceChildren();say('pack-verdict','')}
+ say('outcome',pick&&submittedPrediction?'Your shortage prediction was “'+(submittedPrediction==='no'?'It can ship':'Still short')+'.” '+(s.ready?'Hilltop can ship.':'Hilltop is still short.'):'');
+ say('physical',n(s.physicalUnits));say('onhold',n(s.heldUnits));say('available',n(s.availableUnits));say('board',choosing?'':n(s.readyOrders)+' of '+n(s.totalOrders)+' warehouse orders can ship. This count includes earlier backlog and orders committed through December 28.');
+ showReleaseImpact(s);
+ say('order',s.orderId);say('lot',s.lotId);say('allocation',choosing?'The assigned pack appears after your choice.':pick?'Assigned by IRIS · '+n(pick.qty)+' pack · expiry '+pick.expiry:'Short on this ticket · '+n(short)+' pack.');
+ const primaryDispatch=el('hilltop-dispatch');
+ primaryDispatch.replaceChildren();
+ if(mode==='compose')addDispatchLink(primaryDispatch,s.orderId,true);
+ else primaryDispatch.textContent='No shipment is recorded here.';
+ shown('empty',!s.history.length);el('history').replaceChildren();
+ for(const rec of s.history){
+  const report=s.reports.find(r=>r.reportId===rec.reportId),li=add(el('history'),'li','','entry');
+  if(rec.reportId==='counted'&&rec.recordedAt){
+   li.classList.add('saved-count');
+   add(li,'p','Count saved in IRIS','saved-heading');
+   if((hosted||mode==='compose')&&report?.bin==='B02'&&report.lotId===s.lotId){
+    const link=add(li,'a','View saved B02 decision','saved-decision-link');
+    link.href='/dispatch/'+encodeURIComponent(s.orderId)+'/dashboard/a3?from=hilltop';
+   }
+  }
+  if(report)add(li,'time','Crew observed · '+shiftTime(report.inspectedAt),'stamp').dateTime=report.inspectedAt;
+  add(li,'strong',(rec.reportId==='precaution'?'Precautionary hold':'Count and release')+' · '+n(rec.heldUnits)+' held');
+  if(report)add(li,'p',report.finding);
+  add(li,'time','Actual IRIS save time · '+savedTime(rec.recordedAt),'record-time').dateTime=rec.recordedAt;
+ }
+ if(film){film=false;el('details').open=true;el('report-heading').focus({preventScroll:true});el('ticket-status').scrollIntoView({block:'center'})}
+}
+async function run(action,body){
+ if(busy)return;busy=true;clearTimeout(timer);say('feedback','');say('notice','');const button=action==='start'?el('start'):action==='report'?el('save'):action==='reset'?el('confirm-reset'):null;if(button)button.disabled=true;
+ try{
+  const data=await request(action,body);
+  if(action==='report'&&body.reportId==='counted')submittedPrediction=prediction;
+  if(action==='reset'){submittedPrediction=null;shown('confirm',false)}
+  draw(data);
+  if(action==='state')restoreDatedTicket();
+  if(action==='report')el('report-heading').focus();
+  if(action==='pack'){
+   const verdict=el('pack-verdict');
+   verdict.focus({preventScroll:true});
+   verdict.scrollIntoView({block:'nearest'});
+  }
+ }
+ catch(e){
+  const unauth=hosted&&[401,403].includes(e.status),msg=unauth?'Your private session is unavailable. Reopen the original ticket in the same browser profile, or ask your host for a fresh invitation.':(!e.status?copy[2]:e.message);
+  if(!state||unauth){state=null;shown('workspace',false);shown('ship',false);shown('landing',true);shown('start',pilot);say('landing-title',unauth?'Private invitation needed':'Ticket unavailable');say('notice',msg);say('phase',unauth?'':e.status?copy[2]:'')}
+  else{say('feedback',msg);if(action==='report'&&(e.status===400||(e.status===409&&/quantity does not match|number of packs/i.test(msg)))){el('held').setAttribute('aria-invalid','true');el('held').focus()}}
+ }finally{busy=false;if(button)button.disabled=false}
+}
+el('start').onclick=()=>{if(pilot)run('start',{})};
+for(const id of ['yes','no'])el(id).onclick=()=>{prediction=id;for(const k of ['yes','no'])el(k).setAttribute('aria-pressed',String(k===id));say('feedback','')};
+el('held').oninput=()=>{el('held').removeAttribute('aria-invalid');say('feedback','')};
+el('entry').onsubmit=e=>{e.preventDefault();if(!state||busy)return;const counted=state.activeReport==='precaution';if(counted&&!prediction){say('feedback','Choose a shortage prediction before saving the crew count.');el('yes').focus();return}run('report',{reportId:counted?'counted':'precaution',heldUnits:el('held').valueAsNumber})};
+el('reset').onclick=()=>{if(!pilot)return;shown('reset',false);shown('confirm',true);el('cancel').focus()};el('cancel').onclick=()=>{shown('confirm',false);shown('reset',pilot);if(pilot)el('reset').focus()};el('confirm-reset').onclick=()=>{if(pilot)run('reset',{})};
+if(location.protocol==='file:'){say('mode','Local file · No warehouse connection');say('phase','This ticket needs a running IRIS warehouse. Use your private invitation or open the warehouse address printed by setup.')}else if(film){run('start',{})}else{run('state')}
+</script></body></html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aisle A3 inspection · CrunchCo Distribution</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #faf8f0; color: #193d31; font: 1rem/1.5 "Segoe UI", sans-serif; }
+    header { background: #193d31; color: #fffdf6; border-bottom: 3px solid #ae8342; }
+    header p, main { max-width: 66rem; margin: auto; padding: .8rem clamp(1rem, 4vw, 3rem); }
+    header p { font: bold 1.2rem Georgia, serif; }
+    main { padding-top: 1.7rem; padding-bottom: 3rem; }
+    h1, h2 { font: 500 1.7rem/1.15 Georgia, serif; margin: 0 0 .65rem; }
+    h1 { font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -.04em; }
+    h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+    p { margin: .4rem 0; }
+    .mode, .detail, time { color: #46594e; }
+    .mode { margin: 0 0 .2rem; font-size: .85rem; font-weight: 650; }
+    .panel { margin: 1.2rem 0; padding: 1.1rem 1.3rem; background: #fffdf6; border: 1px solid #c4cbbb; border-top: 3px solid #395f4f; }
+    .columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    .columns .panel { margin: 0; }
+    .detail, time { font-size: .9rem; }
+    .saved-count { margin:.6rem 0; padding:.45rem .75rem; border:1px solid #a0ada0; border-inline-start:4px solid #355a44; background:#fffdf5; }
+    code { overflow-wrap: anywhere; font-size: .85rem; }
+    a { color: #135d51; text-underline-offset: .18em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #996320; outline-offset: 3px; }
+    #ticket-status { border-top-color: #996320; }
+    #ticket-status.ready { border-top-color: #395f4f; }
+    #ticket-lines { margin-bottom: 1rem; }
+    summary { cursor: pointer; }
+    ol, ul { margin: .8rem 0 0; padding: 0; list-style: none; }
+    li { border-top: 1px solid #ced3c7; padding: .8rem 0 .2rem; }
+    li + li { margin-top: .7rem; }
+    [data-effective-stock] { font-weight:650; }
+    .hold-sources { margin:.4rem 0; padding-left:1.2rem; list-style:disc; }
+    .hold-sources li { margin:0; padding:.1rem 0; border:0; overflow-wrap:anywhere; }
+    footer { color: #46594e; margin-top: 1rem; overflow-wrap: anywhere; }
+    @media (max-width: 42rem) { .columns { grid-template-columns: 1fr; } .panel { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <header><p>CrunchCo Distribution</p></header>
+  <main id="inspection">
+    <p class="mode">Read-only shift handoff</p>
+    <h1>Aisle A3 inspection</h1>
+    <p id="status" role="status">Loading the inspection from IRIS…</p>
+    <noscript>Enable JavaScript to read the live inspection records.</noscript>
+    <section class="panel" id="weather" hidden>
+      <h2>Outdoor humidity</h2>
+      <p id="trigger"></p>
+      <p id="latest" class="detail"></p>
+    </section>
+    <div class="columns">
+      <section class="panel" id="crew" hidden>
+        <h2 id="crew-title"></h2>
+        <p id="crew-lot" class="detail"></p>
+        <ol id="reports"></ol>
+      </section>
+      <section class="panel" id="sheet" hidden>
+        <h2>Saved lot decisions</h2>
+        <p class="detail" id="history"></p>
+        <ul id="lots"></ul>
+      </section>
+    </div>
+    <footer id="issue"></footer>
+  </main>
+  <main id="ticket" hidden>
+    <p><a href="/inspection/a3#sheet">Back to A3 inspection</a></p>
+    <p class="mode">Read-only pick ticket</p>
+    <h1 id="ticket-title">Hilltop General Store</h1>
+    <p id="ticket-message" role="status">Loading the current ticket from IRIS…</p>
+    <div id="ticket-record" hidden>
+      <p class="detail">Order <code id="order-id"></code></p>
+      <section class="panel" id="ticket-status">
+        <p class="mode">Current ticket</p>
+        <h2 id="readiness"></h2>
+        <div id="shortages"></div>
+        <div id="bark-picks"></div>
+      </section>
+      <h2>Order lines</h2>
+      <p id="ticket-lines"></p>
+      <details>
+        <summary>Other component picks</summary>
+        <ul id="other-picks"></ul>
+      </details>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const id = value => document.getElementById(value);
+    const eastern = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+    });
+    const date = stamp => eastern.format(new Date(stamp));
+    const hilltopOrder = '3760cbee-dbec-426d-b4cf-cfc5b3079987';
+    const hilltopShipDate = '2026-12-19';
+    const calendarDay = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'
+    });
+    const formatDay = day => calendarDay.format(new Date(day + 'T00:00:00Z'));
+    const count = units => units.toLocaleString('en-US');
+    function append(parent, tag, content) {
+      const node = document.createElement(tag);
+      node.textContent = content;
+      parent.append(node);
+      return node;
+    }
+    async function read(path) {
+      const response = await fetch(path, {cache: 'no-store', headers: {Accept: 'application/json'}});
+      if (!response.ok) throw Error('Inspection unavailable');
+      return response.json();
+    }
+    async function load() {
+      const base = '/csp/holiday/warehouse/';
+      const weather = await read(base + 'humidity');
+      if (!weather.enabled || !weather.observedAt) {
+        id('status').textContent = 'No station reading is available for this warehouse.';
+        return;
+      }
+      if (weather.episodeStartedAt && weather.highEpisode) {
+        id('trigger').textContent = weather.stationId + ' reached ' + weather.episodeOpeningHumidityPct +
+          '% outdoors on ' + date(weather.episodeStartedAt) + ', opening the inspection at a threshold of ' +
+          weather.highThresholdPct + '%.';
+      }
+      id('latest').textContent = 'Latest outdoor reading at ' + weather.stationId + ' · ' +
+        weather.relativeHumidityPct + '% · ' + date(weather.observedAt);
+      id('weather').hidden = false;
+      if (!weather.issueUid) {
+        id('status').textContent = 'No inspection issue is linked to this weather record.';
+        return;
+      }
+      const route = base + 'inspections/' + encodeURIComponent(weather.issueUid);
+      const [sheet, crew] = await Promise.all([read(route + '/lots'), read(route + '/crew-report')]);
+      if (sheet.issueUid !== weather.issueUid || crew.issueUid !== weather.issueUid)
+        throw Error('Inspection changed');
+      const lots = sheet.lots.filter(lot => lot.aisle === 'A3');
+      const affected = lots.find(lot => lot.lotId === crew.lotId);
+      if (!affected) throw Error('Inspection lot unavailable');
+      id('crew-title').textContent = 'Indoor crew reports · Bin ' + affected.bin;
+      id('crew-lot').textContent = affected.productName + ' · Lot ' + affected.lotId;
+      // Reveal the count only after Sam saved it for this inspection. A Hold decision or
+      // matching stock is not enough: a fresh shift can already hold the whole lot.
+      const saved = crew.history.filter(event => (event.lotId ?? affected.lotId) === affected.lotId);
+      const savedCount = saved.findLast(event => event.reportId === 'counted');
+      const savedHold = saved.findLast(event => event.reportId === 'precaution');
+      const packs = units => count(units) + (units === 1 ? ' pack' : ' packs');
+      for (const report of crew.reports) {
+        if (report.lotId !== affected.lotId) throw Error('Inspection lot changed');
+        if (report.reportId === 'counted' && !savedCount) continue;
+        const item = append(id('reports'), 'li', '');
+        append(item, 'h3', report.reportId === 'precaution' ? 'First inspection' : 'Crew count');
+        append(item, 'time', date(report.inspectedAt)).dateTime = report.inspectedAt;
+        append(item, 'p', report.finding);
+        append(item, 'p', report.source).className = 'detail';
+      }
+      if (!savedCount) {
+        const pending = append(id('reports'), 'li', '');
+        append(pending, 'h3', 'Crew count');
+        append(pending, 'p', 'Pending. The handoff shows the count after Sam saves it.');
+      }
+      const decisionText = savedCount ? packs(affected.effectiveHeldUnits) + ' on hold · ' +
+          count(affected.availableUnits) + ' available to pick.' :
+        savedHold ? 'Saved hold: ' + packs(savedHold.heldUnits) + '. The crew count is pending.' :
+        'Sam has yet to record a crew report.';
+      id('history').textContent = 'Bin ' + affected.bin + ' · ' + decisionText;
+      id('history').dataset.savedReport = savedCount ? 'counted' : savedHold ? 'precaution' : '';
+      for (const lot of lots) {
+        const item = append(id('lots'), 'li', '');
+        item.dataset.inspectionLot = lot.lotId;
+        const labels = {pending: 'Awaiting decision', can_ship: 'Can ship', hold: 'Hold'};
+        let state = labels[lot.decision] || 'Unknown decision';
+        if (lot.decision === 'hold')
+          state += Number.isFinite(lot.heldUnits) ? ' · ' + count(lot.heldUnits) + (lot.heldUnits === 1 ? ' pack held' : ' packs held') : ' · whole lot';
+        append(item, 'h3', 'Bin ' + lot.bin);
+        append(item, 'code', lot.lotId);
+        append(item, 'p', 'This inspection · ' + state);
+        append(item, 'p', count(lot.availableUnits) + ' available to pick · ' + count(lot.effectiveHeldUnits) +
+          ' held · ' + count(lot.physicalUnits) + ' on hand').dataset.effectiveStock = '';
+        if (lot.holdSources.length) {
+          const sources = append(item, 'ul', '');
+          sources.className = 'hold-sources';
+          sources.setAttribute('aria-label', 'Holds affecting ' + lot.bin);
+          for (const source of lot.holdSources) {
+            const record = append(sources, 'li', count(source.heldUnits) + ' held' + (source.wholeLot ? ' (whole lot)' : '') +
+              ' · ' + (source.issueUid === sheet.issueUid ? 'This inspection ' : 'Other inspection '));
+            record.dataset.holdSource = source.issueUid;
+            append(record, 'code', source.issueUid);
+            if (source.reviewRequired) append(record, 'span', ' · Earlier count needs review against current stock.');
+          }
+        }
+        if (lot.reviewRequired) append(item, 'p', 'Keep the lot on hold for a supervisor to reconcile the earlier count.');
+        if (lot.bin === 'B02' && lot.lotId === crew.lotId) {
+          const event = crew.history.at(-1);
+          if (lot.activeReport === 'counted' && crew.activeReport === 'counted' && event?.reportId === 'counted' &&
+              event.lotId === lot.lotId && Number.isInteger(event.eventId) && event.eventId > 0 &&
+              event.recordedAt && event.heldUnits === lot.heldUnits) {
+            const record = append(item, 'div', '');
+            record.className = 'saved-count';
+            append(record, 'strong', 'Count saved in IRIS');
+            append(record, 'p', 'Saved ' + date(event.recordedAt) + ' · ' + packs(lot.effectiveHeldUnits) + ' on hold · ' +
+              count(lot.availableUnits) + ' available to pick.');
+          }
+          const link = append(append(item, 'p', ''), 'a', 'View Hilltop’s December 19 pick ticket');
+          link.href = '?' + new URLSearchParams({issue: sheet.issueUid, ticket: hilltopOrder});
+        }
+      }
+      id('issue').textContent = 'SCO inspection issue · ' + weather.issueUid;
+      id('status').textContent = 'Measure humidity indoors and use the crew’s packaging check and count to decide what can ship.';
+      id('sheet').hidden = false;
+      id('crew').hidden = false;
+    }
+    async function loadTicket(params) {
+      const issue = params.get('issue');
+      if (params.get('ticket') !== hilltopOrder || !/^[0-9a-f-]{36}$/i.test(issue || ''))
+        throw Error('Unknown ticket');
+      const route = '/csp/holiday/warehouse/inspections/' + encodeURIComponent(issue);
+      const impact = await read(route + '/ticket-impact');
+      const order = impact.inspectionTickets.find(row => row.orderId === hilltopOrder && row.shipDate === hilltopShipDate);
+      if (!order || impact.issueUid !== issue) throw Error('Ticket unavailable');
+      const current = order.after;
+      id('ticket-title').textContent = order.customer;
+      id('ticket-message').textContent = 'Ship date · ' + formatDay(order.shipDate);
+      id('order-id').textContent = order.orderId;
+      id('readiness').textContent = current.ready ? 'Ready to ship' : 'Order short';
+      id('ticket-status').classList.toggle('ready', current.ready);
+      for (const row of current.shortages)
+        append(id('shortages'), 'p', 'Short ' + row.qty + ' × ' + row.name);
+      for (const pick of current.picks) {
+        if (pick.part === 'PART002') {
+          const label = impact.packLabels.find(row => row.lotId === pick.lotId);
+          append(id('bark-picks'), 'p', 'Pick ' + pick.qty + ' × ' + pick.name +
+            (label ? ' · Bin ' + label.bin : '') + ' · expires ' + formatDay(pick.expiry));
+          append(id('bark-picks'), 'code', pick.lotId);
+          const days = (Date.parse(pick.expiry) - Date.parse(order.shipDate)) / 86400000;
+          append(id('bark-picks'), 'p', days + ' days of shelf life on the ship date · ' +
+            impact.minimumShelfDays + ' days required');
+        } else {
+          const row = append(id('other-picks'), 'li', pick.qty + ' × ' + pick.name +
+            ' · expires ' + formatDay(pick.expiry));
+          append(row, 'p', 'Lot ' + pick.lotId).className = 'detail';
+        }
+      }
+      id('ticket-lines').textContent = order.lines.map(row => row.qty + ' × ' + row.name).join(' · ');
+      id('ticket-record').hidden = false;
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.has('ticket')) {
+      document.title = 'Hilltop pick ticket · CrunchCo Distribution';
+      id('inspection').hidden = true;
+      id('ticket').hidden = false;
+      loadTicket(params).catch(() => {
+        id('ticket-message').textContent = 'This ticket could not be loaded. Reopen it from the saved A3 decision.';
+      });
+    } else {
+      load().catch(() => {
+        id('status').textContent = 'The inspection records could not be loaded. Reload the page to try again.';
+      });
+    }
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) location.reload();
+    });
+  </script>
+</body>
+</html>

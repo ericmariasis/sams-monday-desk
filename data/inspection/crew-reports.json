@@ -1,0 +1,28 @@
+[
+  {
+    "reportId": "precaution",
+    "lotId": "bc683e3b-468c-4cfb-856b-35bcf96d5adb",
+    "aisle": "A3",
+    "bin": "B02",
+    "inspectedAt": "2026-12-14T06:45:00-05:00",
+    "finding": "The crew found a wet patch on an outer carton in B02. No individual packs have been examined. Keep the whole lot on hold until the crew counts and checks it.",
+    "examinedUnits": 0,
+    "affectedUnits": null,
+    "remainderCleared": false,
+    "heldUnits": 1530,
+    "source": "Synthetic indoor crew report for the CrunchCo practice shift"
+  },
+  {
+    "reportId": "counted",
+    "lotId": "bc683e3b-468c-4cfb-856b-35bcf96d5adb",
+    "aisle": "A3",
+    "bin": "B02",
+    "inspectedAt": "2026-12-14T07:30:00-05:00",
+    "finding": "The crew examined all 1,530 packs. One pack had a broken seal and was set aside. The other 1,529 were dry with intact seals. The crew explicitly cleared those 1,529 for picking and kept the damaged pack on hold.",
+    "examinedUnits": 1530,
+    "affectedUnits": 1,
+    "remainderCleared": true,
+    "heldUnits": 1,
+    "source": "Synthetic indoor crew report for the CrunchCo practice shift"
+  }
+]

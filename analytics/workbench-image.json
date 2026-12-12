@@ -1,0 +1,11 @@
+{
+  "sourceRevision": "552b3cc1b62d53aa243974c37907c635479b2d9f",
+  "platform": "linux/amd64",
+  "tag": "holiday-workbench-prebuilt:552b3cc1b62d-amd64",
+  "archiveFilename": "workbench-552b3cc1b62d-linux-amd64.tar.gz",
+  "archiveBytes": 441825778,
+  "archiveSha256": "912070e7a057180ba6bdb156c977fc983d20ce9ac575e3b929f1e27034a7d8d9",
+  "configDigest": "sha256:529b5081e62ffc3ad7395bd8aba2e6679104dc6cf3684344f7450b24a65d96d3",
+  "manifestDigest": "sha256:003989a537d2f0f867366d5102c5a5df2601f8652913ff02ba2eb3821e7adffb",
+  "indexReferenceDigest": "sha256:003989a537d2f0f867366d5102c5a5df2601f8652913ff02ba2eb3821e7adffb"
+}

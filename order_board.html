@@ -1,0 +1,512 @@
+<section id="recovery-board" aria-labelledby="recovery-title">
+  <style>
+    #recovery-board { --rb-ink:#223c32; --rb-green:#205740; --rb-muted:#4e6156; --rb-rule:#bbc8b8; --rb-short:#844721; --rb-paper:#fffef7; color:var(--rb-ink); margin-bottom:2.5rem; font:1rem/1.45 "Work Sans","Segoe UI",sans-serif; }
+    #recovery-board * { box-sizing:border-box; }
+    #recovery-board :is(h1,h2,h3,p,ul,dl,dd,fieldset) { margin:0; }
+    #recovery-board :is(h1,h2,h3) { font:500 1.5rem/1.15 Georgia,serif; }
+    #recovery-title { font-size:clamp(1.8rem,4vw,2.8rem); letter-spacing:-.025em; }
+    #recovery-board h2 { font-size:1.6rem; }
+    #recovery-board button { color:inherit; font:inherit; background:transparent; cursor:pointer; }
+    #recovery-board button:focus-visible, #recovery-board summary:focus-visible, #recovery-board [tabindex="-1"]:focus-visible { outline:3px solid #99651e; outline-offset:2px; }
+    #recovery-board button:disabled { opacity:.6; cursor:default; }
+    #recovery-board .rb-head { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:.7rem 1.5rem; padding-bottom:.85rem; border-bottom:3px double var(--rb-ink); }
+    #recovery-board .rb-head p { margin-top:.2rem; color:var(--rb-muted); }
+    #recovery-board .rb-total { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.4rem; max-width:100%; }
+    #recovery-board .rb-total strong { white-space:nowrap; }
+    #recovery-board .rb-total strong { font:500 clamp(2rem,4.5vw,3rem)/1 Georgia,serif; font-variant-numeric:lining-nums tabular-nums; }
+    #recovery-board .rb-tools { display:flex; align-items:end; flex-wrap:wrap; gap:.8rem 1.5rem; padding:1rem 0; }
+    #recovery-board fieldset { border:0; padding:0; min-width:0; }
+    #recovery-board legend { padding:0; margin-bottom:.25rem; color:var(--rb-muted); font-size:.82rem; font-weight:650; }
+    #recovery-board .rb-buttons { display:flex; flex-wrap:wrap; gap:.25rem; }
+    #recovery-board .rb-buttons button, #recovery-board .rb-action { padding:.38rem .65rem; min-height:2.4rem; border:1px solid var(--rb-rule); border-radius:3px; background:var(--rb-paper); font-size:.9rem; }
+    #recovery-board [aria-pressed="true"]:is(.rb-action,.rb-buttons button) { background:var(--rb-ink); color:white; border-color:var(--rb-ink); }
+    #recovery-board .rb-link { padding:.2rem 0; min-height:2.2rem; border:0; color:var(--rb-green); text-align:left; text-decoration:underline; text-underline-offset:.2em; font-size:.9rem; }
+    #recovery-board .rb-note, #recovery-board .rb-load { font-size:.88rem; color:var(--rb-muted); }
+    #recovery-board .rb-load:not(:empty) { margin:.4rem 0; }
+    #recovery-board .rb-changes { padding:.55rem .8rem; border-left:3px solid var(--rb-green); background:#edf1e7; margin-bottom:.8rem; }
+    #recovery-board .rb-changes p { font-weight:650; font-size:.9rem; }
+    #recovery-board .rb-changes .rb-link { margin-right:.7rem; min-height:1.85rem; }
+    #recovery-board .rb-changes details { margin:.2rem 0 0; padding:0; border:0; font-size:.9rem; }
+    #recovery-board .rb-split { display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.12fr); border-block:1px solid var(--rb-ink); background:var(--rb-paper); }
+    #recovery-board .rb-register { min-width:0; border-right:1px solid var(--rb-rule); }
+    #recovery-board .rb-register-head, #recovery-board .rb-detail { padding:1.1rem clamp(.75rem,2.5vw,1.35rem); }
+    #recovery-board .rb-register-head { border-bottom:1px solid var(--rb-rule); }
+    #recovery-board .rb-register-head .rb-buttons { margin-top:.65rem; }
+    #recovery-board #recovery-ledger { list-style:none; max-height:32rem; overflow-y:auto; padding:0; scrollbar-gutter:stable; }
+    #recovery-board #recovery-ledger button { display:grid; width:100%; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.2rem .5rem; border:0; border-bottom:1px solid #dbe0d3; text-align:left; padding:.58rem .8rem .58rem 1.1rem; }
+    #recovery-board #recovery-ledger button:hover, #recovery-board #recovery-ledger button[aria-current="true"] { background:#e8eee3; }
+    #recovery-board #recovery-ledger button[aria-current="true"] { box-shadow:inset 4px 0 var(--rb-green); }
+    #recovery-board .rb-store { display:block; font-weight:650; overflow-wrap:anywhere; }
+    #recovery-board .rb-meta { display:block; font-size:.78rem; color:var(--rb-muted); overflow-wrap:anywhere; }
+    #recovery-board .rb-state { color:var(--rb-green); font-size:.85rem; }
+    #recovery-board .rb-state[data-ready="false"] { color:var(--rb-short); font-weight:650; }
+    #recovery-board .rb-detail { min-width:0; }
+    #recovery-board .rb-detail h2 { font-size:clamp(1.65rem,3.4vw,2.3rem); margin:.1rem 0 .2rem; overflow-wrap:anywhere; }
+    #recovery-board .rb-detail h3 { font-size:1.15rem; margin:.8rem 0 .25rem; }
+    #recovery-board .rb-dates { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; padding:.65rem 0; margin:.5rem 0; border-block:1px solid var(--rb-rule); }
+    #recovery-board .rb-dates dt { font-size:.75rem; color:var(--rb-muted); }
+    #recovery-board .rb-dates dd { color:var(--rb-ink); font-size:.94rem; font-weight:600; }
+    #recovery-board .rb-lines { list-style:none; padding:0; }
+    #recovery-board .rb-lines li { display:flex; gap:.7rem; justify-content:space-between; border-bottom:1px dotted #ced5c9; padding:.17rem 0; }
+    #recovery-board .rb-lines li strong { white-space:nowrap; }
+    #recovery-board .rb-detail-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.9rem 0 .35rem; }
+    #recovery-board details { border-top:1px solid var(--rb-rule); margin-top:.85rem; padding-top:.5rem; }
+    #recovery-board summary { font-weight:650; color:var(--rb-green); cursor:pointer; }
+    #recovery-board .rb-request { margin:.4rem 0; overflow-wrap:anywhere; user-select:text; }
+    #recovery-board .rb-board-foot { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem 1rem; flex-wrap:wrap; padding-top:.45rem; }
+    #recovery-board .rb-back { display:none; }
+    #recovery-board .rb-sheet { font-size:.89rem; }
+    #recovery-board .rb-sheet table { width:100%; border-collapse:collapse; table-layout:fixed; }
+    #recovery-board .rb-sheet :is(td,th) { text-align:left; padding:.35rem .2rem; font-size:.8rem; overflow-wrap:anywhere; }
+    #recovery-board .rb-sheet :is(td,th):last-child { text-align:right; width:14%; }
+    #recovery-board .rb-sheet td small { display:block; color:var(--rb-muted); }
+    #recovery-board .rb-sheet .rb-sim { color:var(--rb-short); font-weight:650; }
+    #recovery-printout { display:none; }
+    @media (max-width:680px) {
+      #recovery-board .rb-split { grid-template-columns:minmax(0,1fr); }
+      #recovery-board .rb-register { border-right:0; border-bottom:2px solid var(--rb-ink); }
+      #recovery-board #recovery-ledger { max-height:14rem; }
+      #recovery-board .rb-back { display:inline-block; }
+      #recovery-board .rb-head { align-items:start; }
+    }
+    @media print {
+      body.printing-recovery > :not(#recovery-printout) { display:none !important; }
+      body.printing-recovery { background:white; color:black; }
+      body.printing-recovery #recovery-printout { display:block; padding:0; font:11pt/1.4 Georgia,serif; }
+      #recovery-printout h1 { font:700 20pt/1.2 Georgia,serif; }
+      #recovery-printout p { margin:.4rem 0; overflow-wrap:anywhere; }
+      #recovery-printout table { width:100%; border-collapse:collapse; margin-top:.7rem; }
+      #recovery-printout :is(th,td) { padding:.35rem; text-align:left; border-bottom:1px solid #888; overflow-wrap:anywhere; }
+      #recovery-printout td small { display:block; }
+      #recovery-printout tr { break-inside:avoid; }
+    }
+  </style>
+  <div class="rb-head">
+    <div><h2 id="recovery-title">Shipping plan</h2><p>Planned shipments from the December 11 warehouse snapshot</p></div>
+    <div class="rb-total"><strong><span id="recovery-ready">–</span> / <span id="recovery-total">–</span></strong> <span id="recovery-total-label">orders ready</span></div>
+  </div>
+  <div class="rb-tools">
+    <fieldset><legend>Ship by</legend><div class="rb-buttons">
+      <button type="button" data-recovery-window="week" aria-pressed="true">Dec 14–20</button>
+      <button type="button" data-recovery-window="extended" aria-pressed="false">Through Dec 28</button>
+    </div></fieldset>
+    <fieldset><legend>Eligible candy-cane packs received Dec 15 · scenario</legend><div class="rb-buttons">
+      <button type="button" data-recovery-packs="0" aria-pressed="true">0 packs</button>
+      <button type="button" data-recovery-packs="30" aria-pressed="false">30 packs</button>
+      <button type="button" data-recovery-packs="45" aria-pressed="false">45 packs</button>
+      <button type="button" data-recovery-packs="46" aria-pressed="false">46 packs</button>
+    </div></fieldset>
+    <button class="rb-link" type="button" id="recovery-reset" hidden>Reset scenario</button>
+    <button class="rb-link" type="button" id="recovery-hearthside">Review Hearthside’s Dec 27–28 order →</button>
+  </div>
+  <p class="rb-load" id="recovery-status" role="status">Reading the shipping plan…</p>
+  <button type="button" class="rb-action" id="recovery-retry" hidden>Retry shipping plan</button>
+  <div class="rb-changes" id="recovery-tradeoffs" hidden aria-live="polite"></div>
+  <div class="rb-split" id="recovery-results" hidden>
+    <section class="rb-register" aria-labelledby="recovery-orders-title">
+      <div class="rb-register-head"><h2 id="recovery-orders-title" tabindex="-1">Store orders</h2>
+        <div class="rb-buttons" role="group" aria-label="Filter store orders">
+          <button type="button" data-recovery-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-recovery-filter="short" aria-pressed="false">Short</button>
+          <button type="button" data-recovery-filter="ready" aria-pressed="false">Ready</button>
+        </div>
+      </div>
+      <ul id="recovery-ledger" aria-label="Store orders, shortages first"></ul>
+    </section>
+    <section class="rb-detail" id="recovery-detail" aria-labelledby="recovery-store">
+      <p class="rb-state" id="recovery-order-status"></p>
+      <h2 id="recovery-store" tabindex="-1">Select a store order</h2>
+      <p class="rb-meta" id="recovery-order-id"></p>
+      <div id="recovery-order-body" hidden>
+        <dl class="rb-dates">
+          <div><dt>Requested</dt><dd id="recovery-requested"></dd></div>
+          <div><dt>Committed</dt><dd id="recovery-committed"></dd></div>
+          <div><dt>Planned ship date</dt><dd id="recovery-shipdate"></dd></div>
+        </dl>
+        <h3>Ordered</h3><ul class="rb-lines" id="recovery-lines"></ul>
+        <div id="recovery-shortage-block"><h3>Still needed</h3><ul class="rb-lines" id="recovery-shortages"></ul></div>
+        <div class="rb-detail-actions">
+          <button type="button" class="rb-action" id="recovery-protect" aria-pressed="false">Try first priority</button>
+          <button type="button" class="rb-action" id="recovery-earlier" aria-pressed="false" hidden>Use requested date</button>
+          <button type="button" class="rb-action" id="recovery-promise" hidden>Review store promise</button>
+        </div>
+        <p class="rb-note" id="recovery-policy"></p>
+        <details id="recovery-handoff" hidden><summary>Receiving request</summary>
+          <p class="rb-request" id="recovery-request" tabindex="-1"></p>
+          <button type="button" class="rb-action" id="recovery-copy">Copy receiving request</button>
+          <span class="rb-note" id="recovery-copy-status" role="status"></span>
+          <p><a href="#receiving-queue">Check incoming shipments</a></p>
+        </details>
+        <details id="recovery-ticket" hidden><summary id="recovery-ticket-label">Pick ticket</summary>
+          <div id="recovery-sheet" class="rb-sheet"></div>
+          <button type="button" class="rb-action" id="recovery-print">Print pick ticket</button>
+        </details>
+        <button class="rb-link rb-back" type="button" id="recovery-back">Back to store orders</button>
+      </div>
+    </section>
+  </div>
+  <div class="rb-board-foot"><p class="rb-note">This group of open orders gets first use of Friday’s stock and confirmed receipts. Partially shipped orders are excluded. Each lot needs 22 days of shelf life on the ship date.</p>
+  </div>
+  <noscript>Enable JavaScript to open the shipping plan.</noscript>
+  <script>
+    (() => {
+      function start() {
+        const board = document.getElementById('recovery-board');
+        const byId = id => board.querySelector('#recovery-' + id);
+        const number = new Intl.NumberFormat('en-US');
+        const calendar = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+        const asDate = value => new Date(value.slice(0,10) + 'T00:00:00Z');
+        const dateLabel = value => value ? calendar.format(asDate(value)) : 'Unspecified';
+        const briefDate = value => value ? dateLabel(value).split(',')[0] : 'Undated';
+        const shortId = value => value.length > 14 ? value.slice(-8) : value;
+        const sourceNode = document.getElementById('recovery-source');
+        let source;
+        let report;
+        let selected = '';
+        let filter = 'all';
+        let generation = 0;
+        let wanted = {window:'week',packs:0,protect:'',earlier:''};
+        let lastRequest = {};
+
+        function make(tag, text, className) {
+          const item = document.createElement(tag);
+          item.textContent = text;
+          if (className) item.className = className;
+          return item;
+        }
+        function matches(order) {
+          return filter === 'all' || (filter === 'ready' ? order.ready : !order.ready);
+        }
+        function coverage(order) {
+          if (!order.ready) return 'Short';
+          if (order.picks.some(pick => pick.simulated)) return 'Covered if received';
+          return report.packs || report.protect || report.earlier ? 'Covered in plan' : 'Ready';
+        }
+        function markButtons(dataset, value) {
+          for (const button of board.querySelectorAll('[data-recovery-' + dataset + ']')) {
+            button.setAttribute('aria-pressed',String(button.getAttribute('data-recovery-' + dataset) === String(value)));
+          }
+        }
+        function scenarioText(plan) {
+          const parts = [];
+          if (plan.packs) parts.push(number.format(plan.packs) + ' extra eligible packs on Dec 15');
+          for (const [id,label] of [[plan.protect,'first priority'],[plan.earlier,'requested ship date']]) {
+            const change = plan.orders.find(order => order.id === id);
+            if (change) parts.push(change.customer + ' (' + shortId(change.id) + ') ' + label);
+          }
+          return parts.join(' · ');
+        }
+        function quantities(list, rows) {
+          list.replaceChildren(...rows.map(row => {
+            const li = document.createElement('li');
+            li.append(make('span',row.name),make('strong',number.format(row.qty)));
+            return li;
+          }));
+        }
+        function select(id, navigate) {
+          const order = report.orders.find(item => item.id === id);
+          if (!order) return;
+          if (!matches(order)) filter = 'all';
+          selected = order.id;
+          renderOrders();
+          if (navigate && window.matchMedia('(max-width:680px)').matches) {
+            byId('store').focus();
+          }
+        }
+        function renderOrders() {
+          const rows = report.orders.filter(matches).sort((a,b) =>
+            Number(a.ready) - Number(b.ready) || a.shipDate.localeCompare(b.shipDate) || a.id.localeCompare(b.id));
+          if (!rows.some(order => order.id === selected)) selected = rows.length ? rows[0].id : '';
+          markButtons('filter',filter);
+          const counts = {all:report.total,short:report.total-report.ready,ready:report.ready};
+          for (const control of board.querySelectorAll('[data-recovery-filter]')) {
+            const key = control.dataset.recoveryFilter;
+            const label = key === 'ready' && (report.packs || report.protect || report.earlier) ? 'Covered' : key[0].toUpperCase() + key.slice(1);
+            control.textContent = label + ' ' + number.format(counts[key]);
+          }
+          const ledger = byId('ledger');
+          const scrollTop = ledger.scrollTop;
+          const focused = ledger.contains(document.activeElement);
+          ledger.replaceChildren(...rows.map(order => {
+            const li = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.order = order.id;
+            if (order.id === selected) button.setAttribute('aria-current','true');
+            const info = document.createElement('span');
+            info.append(make('span',order.customer,'rb-store'),make('small',briefDate(order.shipDate) + ' · ' + shortId(order.id),'rb-meta'));
+            const state = make('span',coverage(order),'rb-state');
+            state.dataset.ready = String(order.ready);
+            button.append(info,state);
+            button.onclick = () => select(order.id,true);
+            li.append(button);
+            return li;
+          }));
+          if (!rows.length) ledger.append(make('li','No orders match this filter.','rb-register-head'));
+          ledger.scrollTop = scrollTop;
+          const current = ledger.querySelector('[aria-current="true"]');
+          if (focused && current) current.focus({preventScroll:true});
+          if (current) {
+            const selectedRect = current.getBoundingClientRect(), ledgerRect = ledger.getBoundingClientRect();
+            if (selectedRect.bottom > ledgerRect.bottom) ledger.scrollTop += selectedRect.bottom - ledgerRect.bottom;
+            else if (selectedRect.top < ledgerRect.top) ledger.scrollTop -= ledgerRect.top - selectedRect.top;
+          }
+          renderDetail(rows.find(order => order.id === selected));
+        }
+        function pickSheet(order) {
+          const sheet = byId('sheet');
+          const scenario = scenarioText(report);
+          const simulated = order.picks.some(pick => pick.simulated);
+          const title = scenario || simulated ? 'Scenario worksheet' : 'Pick ticket';
+          byId('ticket-label').textContent = title + ' · ' + order.picks.length + (order.picks.length === 1 ? ' lot' : ' lots');
+          byId('print').textContent = 'Print ' + title.toLowerCase();
+          sheet.replaceChildren(make('h3',title + ' · ' + order.customer),
+            make('p','Order ' + order.id + ' · Ship ' + dateLabel(order.shipDate),'rb-meta'));
+          if (scenario || simulated) {
+            sheet.append(make('p','Planning only. ' + scenario + (simulated ? '. Includes a hypothetical receipt.' : '.'),'rb-sim'));
+          } else {
+            const confirmed = order.picks.some(pick => pick.shipmentId);
+            const description = confirmed ? (sourceNode ? 'Includes receipts entered in this offline rehearsal.' :
+              'Includes confirmed receiving lots.') : 'Allocated from December 11 on-hand lots.';
+            sheet.append(make('p',description + ' Verify current stock before picking.','rb-note'));
+          }
+          const table = document.createElement('table');
+          table.setAttribute('aria-label','Allocated lots');
+          const header = table.createTHead().insertRow();
+          for (const label of ['Component / lot','Expires','Units']) {
+            const th = make('th',label);
+            th.scope = 'col';
+            header.append(th);
+          }
+          const body = table.createTBody();
+          for (const pick of order.picks) {
+            const part = make('td',pick.name);
+            part.append(make('small',pick.simulated ? 'Simulated receipt' : pick.lotId,pick.simulated ? 'rb-sim' : ''));
+            if (pick.shipmentId) {
+              part.append(make('small','Received ' + dateLabel(pick.receivedOn) + ' · shipment ' + pick.shipmentId));
+            }
+            body.insertRow().append(part,make('td',pick.expiry ? dateLabel(pick.expiry) : 'Unconfirmed'),make('td',number.format(pick.qty)));
+          }
+          sheet.append(table);
+        }
+        function renderDetail(order) {
+          const content = byId('order-body');
+          content.hidden = !order;
+          byId('ticket').open = false;
+          byId('handoff').open = false;
+          byId('copy-status').textContent = '';
+          byId('store').textContent = order ? order.customer : 'Select a store order';
+          byId('order-id').textContent = order ? 'Order ' + order.id : '';
+          const state = byId('order-status');
+          state.textContent = order ? (order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          if (!order) return;
+          state.dataset.ready = String(order.ready);
+          byId('promise').hidden = !order.promised && (!order.ready || Boolean(report.packs || report.protect || report.earlier));
+          byId('promise').textContent = order.promised ? 'Review saved promise' : 'Review store promise';
+          byId('requested').textContent = dateLabel(order.requested);
+          byId('committed').textContent = dateLabel(order.committed);
+          byId('shipdate').textContent = dateLabel(order.shipDate);
+          quantities(byId('lines'),order.lines);
+          const shortages = order.shortages;
+          byId('shortage-block').hidden = !shortages.length;
+          quantities(byId('shortages'),shortages);
+          const protect = byId('protect'), earlier = byId('earlier');
+          const protectedNow = report.protect === order.id, moved = report.earlier === order.id;
+          protect.hidden = Boolean(order.promised);
+          protect.textContent = protectedNow ? 'Remove trial priority' : 'Try first priority';
+          protect.setAttribute('aria-pressed',String(protectedNow));
+          earlier.hidden = order.promised || !(order.requested >= '2026-12-11' && order.requested < order.committed);
+          earlier.textContent = moved ? 'Restore committed date' : 'Try requested date · ' + briefDate(order.requested);
+          earlier.setAttribute('aria-pressed',String(moved));
+          const policy = scenarioText(report);
+          let note = policy ? 'Current scenario · ' + policy + '.' : 'Trial priority gives this order first choice of stock left after saved promises.';
+          if (order.promised) note = 'The saved commitment holds this ship date. Review the promise for its stock and receipt status.';
+          if (moved && order.ready) {
+            const newlyEligible = order.picks.find(pick => !pick.simulated &&
+              (asDate(pick.expiry) - asDate(order.committed)) / 86400000 < 22);
+            if (newlyEligible) {
+              const expiry = asDate(newlyEligible.expiry);
+              note += ' The ' + newlyEligible.name + ' lot expiring ' + dateLabel(newlyEligible.expiry) +
+                ' has ' + (expiry - asDate(order.shipDate)) / 86400000 + ' days left on ' + briefDate(order.shipDate) +
+                ' and ' + (expiry - asDate(order.committed)) / 86400000 + ' on ' + briefDate(order.committed) + '.';
+            }
+          }
+          byId('policy').textContent = note;
+          byId('ticket').hidden = !order.ready || !order.picks.length;
+          byId('sheet').replaceChildren();
+          if (!byId('ticket').hidden) pickSheet(order);
+          byId('handoff').hidden = !shortages.length;
+          const request = byId('request');
+          request.textContent = '';
+          if (shortages.length) {
+            const cutoff = asDate(order.shipDate);
+            cutoff.setUTCDate(cutoff.getUTCDate() + 22);
+            const needed = shortages.map(row => number.format(row.qty) + ' units of ' + row.name).join(', ');
+            request.textContent = 'Please check stock for ' + order.customer + ', order ' + order.id + '. The ' +
+              (policy ? 'scenario' : 'shipping plan') + ' is short ' + needed + ' for ' + dateLabel(order.shipDate) +
+              '. Which quantities can receiving confirm by that date with expiration on ' + calendar.format(cutoff) +
+              ' or later? Please include the lot IDs and expiration dates.';
+          }
+        }
+        function changeOrders(previous, current) {
+          const delta = {gained:[],lost:[]};
+          if (!previous || previous.window !== current.window) return delta;
+          const before = new Map(previous.orders.map(order => [order.id,order.ready]));
+          for (const order of current.orders) {
+            if (before.has(order.id) && before.get(order.id) !== order.ready) {
+              delta[order.ready ? 'gained' : 'lost'].push(order);
+            }
+          }
+          return delta;
+        }
+        function showChanges(previous, delta) {
+          const area = byId('tradeoffs');
+          area.replaceChildren();
+          area.hidden = !previous || previous.window !== report.window;
+          if (area.hidden) return;
+          const changedReceipt = previous.packs !== report.packs;
+          const comparison = changedReceipt ? previous.packs + ' → ' + report.packs + ' eligible packs' :
+            (previous.protect !== report.protect ? 'First priority changed' : 'Planned ship date changed');
+          const count = delta.gained.length + delta.lost.length;
+          area.append(make('p',comparison + (count ? ' · ' + delta.gained.length + ' newly covered, ' +
+            delta.lost.length + ' now short' : ' · Same orders covered')));
+          let more;
+          if (count > 3) {
+            more = document.createElement('details');
+            more.append(make('summary','Show ' + (count-2) + ' more affected orders'));
+          }
+          let shown = 0;
+          for (const [key,label] of [['gained','Now covered'],['lost','Now short']]) {
+            for (const order of delta[key]) {
+              const button = make('button',label + ' · ' + order.customer + ' (' + shortId(order.id) + ')','rb-link');
+              button.type = 'button';
+              button.dataset.change = key;
+              button.onclick = () => select(order.id,true);
+              (more && shown >= 2 ? more : area).append(button);
+              shown++;
+            }
+          }
+          if (more) area.append(more);
+        }
+        async function load(config, navigation = {}) {
+          const version = ++generation;
+          wanted = config;
+          lastRequest = navigation;
+          const status = byId('status');
+          if (!navigation.background) status.textContent = 'Reading the shipping plan…';
+          byId('print').disabled = true;
+          byId('promise').disabled = true;
+          byId('retry').hidden = true;
+          board.setAttribute('aria-busy','true');
+          try {
+            let next;
+            if (sourceNode) {
+              if (!source) source = JSON.parse(sourceNode.textContent);
+              next = planWithPromises(inspectionAdjustedStock(source),readOfflineReceipts(),readOfflinePromises(),config.window,config.packs,config.protect,config.earlier);
+            } else {
+              const response = await fetch('/csp/holiday/recovery/plan?' + new URLSearchParams(config),{cache:'no-store'});
+              if (!response.ok) throw new Error('Plan lookup failed');
+              next = await response.json();
+            }
+            if (version !== generation) return;
+            const previous = report;
+            const delta = changeOrders(previous,next);
+            report = next;
+            byId('print').disabled = false;
+            byId('promise').disabled = false;
+            if (!previous || previous.window !== next.window) { selected = ''; filter = 'all'; }
+            if (navigation.orderId) {
+              selected = navigation.orderId;
+              filter = 'all';
+            } else if (navigation.hearthside) {
+              const hearthside = next.orders.find(order => /hearthside/i.test(order.customer) &&
+                order.requested.slice(0,10) === '2026-12-27' && order.committed.slice(0,10) === '2026-12-28');
+              if (hearthside) { selected = hearthside.id; filter = 'all'; }
+            } else if (previous && previous.window === next.window && previous.packs !== next.packs) {
+              const changed = next.packs > previous.packs ? delta.gained : delta.lost;
+              if (changed.length === 1) { selected = changed[0].id; filter = 'all'; }
+            } else if (previous && (previous.protect !== next.protect || previous.earlier !== next.earlier)) {
+              const order = next.orders.find(item => item.id === selected);
+              if (order && !matches(order)) filter = 'all';
+            }
+            byId('ready').textContent = number.format(report.ready);
+            byId('total').textContent = number.format(report.total);
+            const windowLabel = board.querySelector('[data-recovery-window="'+report.window+'"]').textContent;
+            const statusLabel = report.packs || report.protect || report.earlier ? 'covered in scenario' : 'orders ready in plan';
+            byId('total-label').textContent = statusLabel+' · Ship dates: '+windowLabel;
+            byId('reset').hidden = !report.packs && !report.protect && !report.earlier;
+            markButtons('window',report.window);
+            markButtons('packs',report.packs);
+            byId('results').hidden = false;
+            renderOrders();
+            if (navigation.receipt || navigation.orderId) byId('tradeoffs').hidden = true;
+            else if (!previous || previous.window !== report.window || previous.packs !== report.packs ||
+                previous.protect !== report.protect || previous.earlier !== report.earlier) showChanges(previous,delta);
+            status.textContent = '';
+            if (navigation.orderId && selected === navigation.orderId) {
+              byId('ticket').open = !byId('ticket').hidden;
+              byId('store').focus();
+              byId('store').scrollIntoView({block:'start'});
+            }
+            if (navigation.hearthside) byId('store').focus();
+          } catch {
+            if (version !== generation) return;
+            status.textContent = 'Could not load the shipping plan.' + (report ? ' The previous plan is displayed.' : '');
+            byId('retry').hidden = false;
+          } finally {
+            if (version === generation) board.setAttribute('aria-busy','false');
+          }
+        }
+        for (const button of board.querySelectorAll('[data-recovery-window]')) {
+          button.onclick = () => load({...wanted,window:button.dataset.recoveryWindow,protect:'',earlier:''});
+        }
+        for (const button of board.querySelectorAll('[data-recovery-packs]')) {
+          button.onclick = () => load({...wanted,packs:Number(button.dataset.recoveryPacks)});
+        }
+        for (const button of board.querySelectorAll('[data-recovery-filter]')) {
+          button.onclick = () => { filter = button.dataset.recoveryFilter; renderOrders(); };
+        }
+        byId('hearthside').onclick = () => load({window:'extended',packs:0,protect:'',earlier:''},{hearthside:true});
+        byId('reset').onclick = () => load({window:wanted.window,packs:0,protect:'',earlier:''});
+        byId('protect').onclick = () => load({...wanted,protect:report.protect === selected ? '' : selected});
+        byId('promise').onclick = () => window.dispatchEvent(new CustomEvent('holiday-review-promise',{
+          detail:{window:report.window,orderId:selected}
+        }));
+        window.addEventListener('holiday-promise-saved',() => load({window:wanted.window,packs:0,protect:'',earlier:''}));
+        document.addEventListener('inspection-availability-changed',() => load(wanted,{background:true}));
+        byId('earlier').onclick = () => load({...wanted,earlier:report.earlier === selected ? '' : selected});
+        byId('retry').onclick = () => load(wanted,lastRequest);
+        byId('back').onclick = () => byId('orders-title').focus();
+        window.addEventListener('holiday-receipt-recorded',event =>
+          load({window:event.detail.window,packs:0,protect:'',earlier:''},{receipt:true}));
+        window.addEventListener('holiday-open-stock-order',event =>
+          load({window:event.detail.window,packs:0,protect:'',earlier:''},{orderId:event.detail.orderId}));
+        byId('copy').onclick = async () => {
+          const request = byId('request');
+          const text = request.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            if (request.textContent === text) byId('copy-status').textContent = 'Request copied.';
+          } catch {
+            if (request.textContent !== text) return;
+            request.focus();
+            window.getSelection()?.selectAllChildren(request);
+            byId('copy-status').textContent = 'Use your device’s Copy command.';
+          }
+        };
+        byId('print').onclick = () => {
+          if (byId('ticket').hidden) return;
+          const printout = byId('sheet').cloneNode(true);
+          printout.id = 'recovery-printout';
+          document.body.append(printout);
+          document.body.classList.add('printing-recovery');
+          try { window.print(); }
+          finally { document.body.classList.remove('printing-recovery'); printout.remove(); }
+        };
+        load(wanted);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+      else start();
+    })();
+  </script>
+</section>

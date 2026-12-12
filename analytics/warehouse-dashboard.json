@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "tiles": [
+    {
+      "id": "holiday-inventory-expiry",
+      "kind": "chart",
+      "title": "Stock expiring within 21 days · Dec 11",
+      "layout": {"w": 1, "h": 1},
+      "selection": {"source": "kpi", "kpi": "HolidayExpiringInventory", "chartType": "solidgauge"}
+    },
+    {
+      "id": "holiday-supplier-on-time",
+      "kind": "chart",
+      "title": "Supplier on-time deliveries · through Dec 11",
+      "layout": {"w": 1, "h": 1},
+      "selection": {"source": "kpi", "kpi": "HolidaySupplierOnTime", "chartType": "solidgauge"}
+    },
+    {
+      "id": "holiday-outdoor-humidity",
+      "kind": "chart",
+      "title": "Outdoor humidity (%) · latest KCXY observation",
+      "layout": {"w": 1, "h": 1},
+      "selection": {"source": "kpi", "kpi": "HolidayWarehouseHumidity", "chartType": "solidgauge"}
+    }
+  ]
+}

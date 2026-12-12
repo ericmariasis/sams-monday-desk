@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sam’s Monday desk · Offline replay</title>
+  <style>
+    :root { color-scheme: light; --ink:#152e2c; --muted:#465d57; --green:#155940; --line:#cbd6ca; --paper:#f7f6ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "Work Sans","Segoe UI",sans-serif; }
+    header { background:var(--ink); color:#fff; }
+    .bar, main { width:min(960px,calc(100% - 2.25rem)); margin:auto; }
+    .bar { min-height:3.4rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; font-size:.9rem; }
+    .brand { font-weight:750; letter-spacing:.02em; }
+    .bar span:last-child { color:#e1e9df; }
+    main { padding:clamp(1.75rem,5vw,4.5rem) 0 3rem; }
+    h1,h2,h3,p,dl { margin:0; }
+    h1,h2 { font-family:"Source Serif 4",Georgia,serif; line-height:1.12; }
+    h1 { font-size:clamp(2.25rem,6vw,3.65rem); font-weight:500; }
+    h2 { font-size:clamp(1.45rem,3.5vw,2.05rem); font-weight:500; }
+    h3 { font-size:1.07rem; }
+    .sub, .note, dt, small { color:var(--muted); }
+    .sub { margin:.55rem 0 1.8rem; }
+    .desk { border:1px solid var(--line); border-radius:.9rem; background:#fffefa; overflow:hidden; }
+    .controls, .result { padding:clamp(1rem,3.8vw,2.2rem); }
+    .controls { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+    label, .caption, dt { display:block; font-size:.83rem; font-weight:650; }
+    .choices { display:flex; flex-wrap:wrap; gap:.35rem; }
+    .caption, label { margin-bottom:.35rem; }
+    input,button { font:inherit; color:inherit; }
+    input, .choices button { padding:.48rem .7rem; border:1px solid #95a69c; border-radius:.4rem; background:white; min-height:2.65rem; }
+    button,summary { cursor:pointer; }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #946710; outline-offset:3px; }
+    .choices button[aria-pressed="true"] { background:#e3eee4; border-color:var(--green); color:#123f2c; font-weight:650; }
+    .result { border-top:1px solid var(--line); }
+    .result p, .result dl { margin-top:.8rem; }
+    dl { display:flex; flex-wrap:wrap; gap:.7rem 2.5rem; }
+    dd { margin:.16rem 0 0; font-weight:650; }
+    .lot-id { font-family:Consolas,monospace; overflow-wrap:anywhere; font-size:.88rem; }
+    .action { margin-top:1.1rem; padding:.6rem 1rem; border:0; border-radius:.4rem; background:var(--green); color:white; font-weight:650; }
+    .action:disabled { opacity:.65; cursor:wait; }
+    #incoming { margin-top:1.5rem; }
+    #incoming .note { margin:.35rem 0 1rem; }
+    .group { padding:1rem 0; border-top:1px solid var(--line); }
+    summary { font-weight:650; }
+    table { width:100%; border-collapse:collapse; margin-top:.5rem; font-size:.94rem; }
+    th,td { text-align:left; padding:.45rem .25rem; border-bottom:1px solid #e3e7de; vertical-align:top; }
+    th { font-size:.8rem; color:var(--muted); }
+    th:nth-child(2),td:nth-child(2) { text-align:right; padding-right:1.1rem; }
+    .policy { margin:1rem .15rem 0; color:var(--muted); font-size:.9rem; }
+    #supplier-history { margin-top:2.2rem; padding:clamp(1rem,3.8vw,2.2rem); scroll-margin-top:1rem; }
+    #supplier-history .note { margin-top:.5rem; max-width:72ch; }
+    #supplier-results { margin-top:1rem; }
+    #supplier-history table { margin-top:.65rem; }
+    #supplier-history :is(th,td):nth-child(n+2) { text-align:right; padding-right:.3rem; font-variant-numeric:tabular-nums; }
+    #supplier-history tbody th { color:var(--ink); font-weight:500; font-size:.94rem; }
+    #supplier-history .rate { font-weight:700; }
+    #incoming a, .brief a { color:var(--green); text-underline-offset:.2em; }
+    #humidity-alert { margin-top:2.2rem; scroll-margin-top:1rem; }
+    .weather-intro { padding:clamp(1rem,3.8vw,2.2rem); }
+    .weather-intro p { margin:.5rem 0 1rem; }
+    #weather-result { min-height:12rem; }
+    #expiry-risk { margin-bottom:1.4rem; padding:clamp(1rem,3.8vw,2.2rem); scroll-margin-top:1rem; }
+    #expiry-risk summary { margin-top:.65rem; color:var(--green); padding:.45rem 0; }
+    #risk-share { font-variant-numeric:tabular-nums; font-size:1.4rem; }
+    #risk-counts { margin-top:.3rem; }
+    .risk-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:1.6rem; margin-top:1.25rem; }
+    #expiry-risk table { font-variant-numeric:tabular-nums; }
+    #risk-products th:last-child, #risk-products td:last-child { text-align:right; }
+    #risk-products button { text-align:left; padding:.4rem; background:transparent; border:1px solid transparent; border-radius:.3rem; color:var(--green); text-decoration:underline; text-underline-offset:.2em; }
+    #risk-products button[aria-pressed="true"] { background:#e3eee4; border-color:#9db2a1; font-weight:650; }
+    #risk-lots { border-left:1px solid var(--line); padding-left:1.3rem; }
+    #risk-lots h3:focus-visible { outline:3px solid #946710; outline-offset:3px; }
+    #risk-lots :is(p,table) { margin-top:.55rem; }
+    #risk-lots th, #risk-lots td { padding-left:.16rem; padding-right:.16rem; }
+    #risk-lots .lot-id { font-size:.8rem; }
+    #risk-lots a { color:var(--green); }
+    @media(max-width:760px) { .risk-columns { grid-template-columns:1fr; } #risk-lots { border:0; padding:0; } }
+    @media(max-width:480px) { .bar { align-items:flex-start; flex-direction:column; gap:0; padding:.6rem 0; } .controls { align-items:start; flex-direction:column; } }
+    .brief { padding:1rem 1.2rem; margin:0 0 1.15rem; border-left:4px solid #155940; background:#e7efe5; }
+    .brief p { margin:.15rem 0; } .brief small { font-size:.83rem; }
+    .brief b { white-space:nowrap; }
+    /* Basket planner styles */
+    #basket-planner { padding:clamp(1rem,3.8vw,2rem); margin-bottom:1.5rem; border-top:4px solid var(--green); scroll-margin-top:1rem; }
+    #basket-planner [hidden] { display:none !important; }
+    #basket-planner .note { margin:.45rem 0 .85rem; }
+    #basket-planner summary { padding:.45rem 0; color:var(--green); }
+    #basket-capacity { max-width:34ch; font:500 clamp(1.45rem,3.6vw,2.1rem)/1.18 "Source Serif 4",Georgia,serif; }
+    #basket-capacity strong { color:var(--green); font-weight:700; }
+    #basket-action { margin:.5rem 0 .9rem; color:var(--muted); }
+    #basket-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; }
+    #basket-actions button { margin:0; min-height:2.7rem; }
+    #basket-find-shipments { color:var(--green); background:#fffefa; border:1px solid var(--green); }
+    #basket-planner .basket-component { border-bottom:1px solid var(--line); padding:.35rem 0; }
+    #basket-planner .basket-component > summary { font-size:1rem; }
+    #basket-planner .basket-component p { margin:.25rem 0 .75rem; }
+    #basket-planner .basket-component th, #basket-planner .basket-component td { padding:.4rem .25rem; text-align:left; }
+    #basket-planner .basket-component th:last-child, #basket-planner .basket-component td:last-child { text-align:right; }
+    #basket-planner .basket-component table { table-layout:fixed; }
+    #basket-planner .lot-id { display:block; color:var(--muted); font-size:.76rem; margin-top:.18rem; }
+    #basket-pick-ticket { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); border-radius:.55rem; background:white; }
+    #basket-pick-ticket label { margin:.7rem 0 .2rem; }
+    #basket-pick-batch { width:7rem; }
+    #basket-pick-status { margin:.4rem 0; }
+    #basket-pick-batch[aria-invalid="true"] { border-color:#9e3726; }
+    #basket-pick-ticket dl { margin:.8rem 0; }
+    #basket-pick-ticket table { table-layout:fixed; }
+    #basket-pick-ticket :is(th,td) { text-align:left; padding:.4rem .25rem; }
+    #basket-pick-ticket thead th:nth-child(2) { width:36%; }
+    #basket-pick-ticket :is(th,td):last-child { text-align:right; width:16%; }
+    #basket-pick-ticket .lot-id { display:table-cell; color:inherit; }
+    #basket-print-pick:disabled { cursor:default; }
+    @media screen and (max-width:640px) {
+      #basket-pick-ticket { padding:.7rem; }
+      #basket-pick-ticket thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+      #basket-pick-rows tr { display:grid; grid-template-columns:minmax(0,1fr) auto; border-top:1px solid var(--line); padding:.45rem 0; }
+      #basket-pick-rows :is(th,td) { border:0; padding:.1rem 0; }
+      #basket-pick-rows :is(th,td):nth-child(-n+2) { grid-column:1 / -1; }
+      #basket-pick-rows td:nth-child(3)::before { content:"Expires "; }
+      #basket-pick-rows td:last-child { width:auto; }
+      #basket-pick-rows td:last-child::before { content:"Pick "; }
+    }
+    @media print {
+      body.printing-basket-pick > :not(main),
+      body.printing-basket-pick main > :not(#basket-planner),
+      body.printing-basket-pick #basket-planner > :not(#basket-answer),
+      body.printing-basket-pick #basket-answer > :not(#basket-pick-ticket),
+      body.printing-basket-pick #basket-pick-ticket > :not(#basket-pick-title):not(#basket-pick-sheet) { display:none !important; }
+      body.printing-basket-pick, body.printing-basket-pick main,
+      .printing-basket-pick #basket-planner, .printing-basket-pick #basket-pick-ticket {
+        width:100%; margin:0; padding:0; overflow:visible; border:0; border-radius:0; background:white; color:black;
+      }
+      .printing-basket-pick #basket-pick-ticket thead { display:table-header-group; }
+      .printing-basket-pick #basket-pick-ticket tr { break-inside:avoid; }
+      .printing-basket-pick #basket-pick-ticket :is(h3,dl) { break-after:avoid; }
+    }
+    #basket-whatif, #basket-evidence { margin-top:1rem; }
+    #basket-whatif { background:#edf2e8; border-radius:.55rem; padding:1rem; }
+    #basket-whatif label { margin:.65rem 0 .2rem; }
+    #basket-whatif .choices { align-items:center; }
+    #basket-receipt { width:7.2rem; }
+    #basket-projection, #basket-feedback { font-weight:650; margin-top:.55rem; }
+    #basket-shipments { padding:.75rem 0; }
+    #basket-shipments fieldset { min-width:0; margin:0; padding:0; border:0; }
+    #basket-shipments legend { font-weight:650; }
+    #basket-shipment-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap:.35rem; }
+    #basket-shipment-options label { display:flex; align-items:center; gap:.5rem; margin:0; padding:.5rem; border:1px solid var(--line); border-radius:.4rem; background:white; cursor:pointer; }
+    #basket-shipment-options label:has(:checked) { border-color:var(--green); background:#e3eee4; }
+    #basket-shipment-options input { width:1rem; height:1rem; min-height:0; margin:0; flex:none; accent-color:var(--green); }
+    #basket-shipment-options small { display:block; font-weight:400; }
+    #basket-receiving { margin-top:.7rem; }
+    #basket-receiving-request { padding:.65rem .8rem; margin-bottom:.5rem; background:white; border-left:3px solid var(--green); overflow-wrap:anywhere; user-select:text; }
+    #basket-receiving-request:focus-visible { outline:2px solid var(--green); outline-offset:.15rem; }
+    #basket-copy-status { align-self:center; font-size:.88rem; }
+    /* End basket planner styles */
+    .bar, main { width:min(1140px,calc(100% - 2.25rem)); }
+    body > header { background:#193c32; border-bottom:3px solid #bc9857; }
+    .bar { flex-wrap:wrap; }
+    .bar .brand { font:700 1.12rem/1.15 Georgia,serif; }
+    .warehouse-links { margin:0 0 2rem; border-block:1px solid #a6b6ab; padding:.75rem 0; display:flex; align-items:baseline; flex-wrap:wrap; gap:.15rem 1.15rem; }
+    .warehouse-links strong { font-size:.81rem; letter-spacing:.04em; }
+    .warehouse-links a { display:inline-block; padding:.5rem 0; color:#18533d; text-underline-offset:.2em; font-size:.91rem; }
+    #packing-desk { margin-top:2rem; scroll-margin-top:1rem; }
+    @media (max-width:640px) {
+      .bar { flex-direction:row; align-items:center; flex-wrap:wrap; gap:.4rem .8rem; padding:.65rem 0; }
+      .warehouse-links { gap:0 .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="bar">
+    <span class="brand">CrunchCo Distribution</span>
+    <span class="warehouse-mode">Offline replay</span>
+  </div></header>
+  <main>
+    <!-- Monday desk -->
+<!-- End Monday desk -->
+    <nav class="warehouse-links" aria-label="Warehouse tools"><strong>More from the warehouse</strong><a href="#receiving-queue">Receiving queue</a><a href="#packing-desk">Packing desk</a><a href="#recovery-board">Shipping plan</a><a href="#store-promises">Store promises</a><a href="Save-Main-Street.html">Save Main Street</a></nav>
+    <!-- Order recovery board -->
+<!-- End order recovery board -->
+    <h2 id="packing-desk">Warehouse packing desk</h2>
+    <p class="sub">Practice walkthrough using the December 11, 2026 inventory snapshot.</p>
+    <!-- Basket planner -->
+    <section class="desk" id="basket-planner" aria-labelledby="basket-title">
+      <h2 id="basket-title">Can we pack the Peppermint Lovers forecast?</h2>
+      <p class="note" id="basket-dates"></p>
+      <p id="basket-status" role="status">Loading component inventory.</p>
+      <button type="button" class="action" id="basket-retry" hidden>Retry basket lookup</button>
+      <div id="basket-challenge" hidden>
+        <p id="basket-question"></p>
+        <div id="basket-guesses" class="choices" role="group" aria-labelledby="basket-question"></div>
+        <p id="basket-feedback" role="status"></p>
+      </div>
+      <div id="basket-answer" hidden>
+        <p id="basket-capacity"></p>
+        <p id="basket-action"></p>
+        <div id="basket-actions" role="group" aria-label="Packing and receiving">
+          <button type="button" class="action" id="basket-build-pick" aria-expanded="false" aria-controls="basket-pick-ticket">Build pick list</button>
+          <button type="button" class="action" id="basket-find-shipments" aria-expanded="false" aria-controls="basket-shipments" hidden>Find incoming packs</button>
+        </div>
+        <section id="basket-pick-ticket" aria-labelledby="basket-pick-title" hidden>
+          <h3 id="basket-pick-title">Warehouse pick ticket</h3>
+          <label for="basket-pick-batch">Baskets to pack from on-hand stock</label>
+          <input id="basket-pick-batch" type="number" min="1" step="1" required inputmode="numeric" aria-describedby="basket-pick-status">
+          <p id="basket-pick-status" role="status"></p>
+          <div id="basket-pick-sheet" hidden>
+            <dl id="basket-pick-context"></dl>
+            <table aria-label="Component picks by earliest expiration">
+              <thead><tr><th scope="col">Component</th><th scope="col">Lot ID</th><th scope="col">Expires</th><th scope="col">Pick units</th></tr></thead>
+              <tbody id="basket-pick-rows"></tbody>
+            </table>
+          </div>
+          <button type="button" class="action" id="basket-print-pick" disabled>Print pick ticket</button>
+        </section>
+        <div id="basket-shipments" hidden>
+          <p id="basket-shipment-status" class="note" role="status"></p>
+          <fieldset id="basket-shipment-choices" hidden>
+            <legend>Choose a shipment to check with receiving</legend>
+            <div id="basket-shipment-options"></div>
+          </fieldset>
+          <div id="basket-receiving" hidden>
+            <p id="basket-receiving-request" tabindex="-1"><span id="basket-shipment-reference"></span></p>
+            <div class="choices">
+              <button type="button" id="basket-copy-request">Copy receiving request</button>
+              <span id="basket-copy-status" role="status"></span>
+            </div>
+          </div>
+        </div>
+        <details id="basket-whatif">
+          <summary>Try a receipt scenario</summary>
+          <label for="basket-receipt">Additional eligible candy-cane packs</label>
+          <div class="choices">
+            <input id="basket-receipt" type="number" min="0" step="1" value="0" required inputmode="numeric" aria-describedby="basket-receipt-policy">
+            <button type="button" data-packs="30">Try 30 packs</button>
+            <button type="button" data-packs="90">Try 90 packs</button>
+            <button type="button" id="basket-full-shipment" hidden></button>
+          </div>
+          <p role="status" id="basket-projection"></p>
+          <p class="note" id="basket-receipt-policy"></p>
+        </details>
+        <details id="basket-evidence">
+          <summary>View calculation and stock lots</summary>
+          <p class="note" id="basket-rule"></p>
+          <div id="basket-components"></div>
+        </details>
+      </div>
+      <noscript>Enable JavaScript to check basket capacity.</noscript>
+    </section>
+    <!-- End basket planner -->
+    <aside aria-label="Walkthrough" class="brief">
+      <strong>Monday, December 14</strong>
+      <p><a id="expiry-question" href="#expiry-risk">Which product has the most units expiring within 21 days?</a> Pick a product to see which lot Sam should inspect first.</p>
+      <p>Sam can pick a lot for Corner Pantry today. What if the store wants its peppermint bark on January 20? Select <b>Jan 20</b> to find out whom to call.</p>
+      <small>Offline replay of the three example dates from the verified InterSystems IRIS run.</small>
+      <p><a href="#humidity-alert">Explore Sam’s warehouse humidity inspections</a></p>
+    </aside>
+    <section class="desk" id="expiry-risk" aria-labelledby="risk-title">
+      <h2 id="risk-title">Expiring within 21 days</h2>
+      <p class="note">Warehouse inventory on December 11, 2026. The window includes lots expiring that day through January 1, 2027.</p>
+      <details id="expiry-products">
+        <summary><span id="risk-share"></span> of on-hand units · View products and lots</summary>
+        <div class="risk-columns">
+          <div id="risk-products" tabindex="-1">
+            <h3>Products by expiring units</h3>
+            <table aria-label="Products with expiring stock, highest quantity first">
+              <thead><tr><th scope="col">Product</th><th scope="col">Units</th></tr></thead>
+              <tbody id="risk-product-rows"></tbody>
+            </table>
+          </div>
+          <section id="risk-lots" aria-label="Selected product lots"><p class="note">Choose a product to review its lots.</p></section>
+        </div>
+      </details>
+      <p class="note" id="risk-counts"></p>
+      <noscript>Enable JavaScript to explore the December 11 warehouse inventory.</noscript>
+    </section>
+    <div class="desk">
+      <section class="controls" id="lot-lookup" aria-label="Shipment planning" tabindex="-1">
+        <div><label for="ship-date">Planned ship date</label><input type="date" id="ship-date" value="2026-12-14" readonly></div>
+        <div><span class="caption" id="examples">Choose a ship date</span>
+          <div class="choices" role="group" aria-labelledby="examples">
+            <button type="button" data-date="2026-12-11">Dec 11</button>
+            <button type="button" data-date="2026-12-14">Dec 14</button>
+            <button type="button" data-date="2027-01-20">Jan 20</button>
+          </div>
+        </div>
+      </section>
+      <section class="result" aria-label="Lot lookup">
+        <div id="pick" aria-live="polite">Looking up eligible lots…</div>
+        <button id="check" type="button" class="action" aria-controls="incoming" hidden>Check incoming stock</button>
+        <div id="incoming" aria-live="polite" hidden></div>
+        <noscript>Enable JavaScript to explore this offline walkthrough.</noscript>
+      </section>
+    </div>
+    <p class="policy">Packing rule · Choose the earliest-expiring lot with stock available and at least 22 calendar days left on the ship date.</p>
+    <section class="desk" id="supplier-history" aria-labelledby="history-title">
+      <h2 id="history-title">Supplier delivery history</h2>
+      <p class="note">Across all products at this warehouse, how often did shipments arrive by the day the supplier promised?</p>
+      <div id="supplier-results" aria-live="polite">Loading delivery history…</div>
+      <button id="retry-history" type="button" class="action" hidden>Retry delivery history</button>
+    </section>
+    <section class="desk" id="humidity-alert" aria-labelledby="humidity-title">
+      <div class="weather-intro">
+        <h2 id="humidity-title">Warehouse humidity inspections</h2>
+        <p class="note">Sam monitors outdoor humidity at Harrisburg Capital City Airport (KCXY). In this demo, 85% triggers an inspection and 75% or lower resets the alert. Choose a recorded observation to see what happened in SCO.</p>
+        <div class="choices" role="group" aria-label="Recorded outdoor humidity observations">
+          <button type="button" data-humidity="first" aria-controls="weather-result">85% · First inspection</button>
+          <button type="button" data-humidity="reset" aria-controls="weather-result">63% · Alert resets</button>
+          <button type="button" data-humidity="second" aria-controls="weather-result">89% · Second inspection</button>
+          <button type="button" data-humidity="live" aria-controls="weather-result">52% · Live capture</button>
+        </div>
+      </div>
+      <div class="result" id="weather-result" aria-live="polite" aria-atomic="true">
+        <noscript>Enable JavaScript to view the recorded weather observations and their SCO inspection IDs.</noscript>
+      </div>
+    </section>
+  </main>
+  <!-- Positive on-hand inventory from data/productInventory.csv and names from data/incoming/Product.csv. Expirations are calendar dates. -->
+  <script type="application/json" id="expiry-inventory">{}</script>
+  <script>
+    const replayOrigin = 'https://packing-desk.invalid';
+    const recordedResponses = {"/csp/holiday/items/PART002/next-lot?shipDate=2026-12-11":{"status":200,"body":{"productId":"PART002","warehouse":"LOC-WARE-001","shipDate":"2026-12-11","lotId":"1c9129bd-4003-4e36-a232-46e49e7400e1","expirationDate":"2027-01-02","quantity":1560,"unit":"Each","daysRemaining":22}},"/csp/holiday/items/PART002/next-lot?shipDate=2026-12-14":{"status":200,"body":{"productId":"PART002","warehouse":"LOC-WARE-001","shipDate":"2026-12-14","lotId":"a19888ce-e9a9-4f0a-8783-a5829e81bd03","expirationDate":"2027-01-09","quantity":880,"unit":"Each","daysRemaining":26}},"/csp/holiday/items/PART002/next-lot?shipDate=2027-01-20":{"status":404,"body":{"error":"no_eligible_lot","incomingStockUrl":"/csp/holiday/items/PART002/incoming-stock?warehouse=LOC-WARE-001"}},"/csp/holiday/items/PART002/incoming-stock?warehouse=LOC-WARE-001":{"status":200,"body":{"productId":"PART002","warehouse":"LOC-WARE-001","asOf":"2026-12-11","shipments":[{"shipmentId":"311be9a4-af9e-48b9-bca2-cd1cd3b9449c","supplier":"Harvest Hollow Nut Co.","status":"Shipped","shippedDate":"2026-12-04T09:00:00","estimatedArrival":"2026-12-07T09:00:00","quantity":170,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"4880f782-a093-4811-b278-ee26e376108c","supplier":"Ribbon & Box Packaging","status":"Shipped","shippedDate":"2026-12-02T09:00:00","estimatedArrival":"2026-12-07T09:00:00","quantity":430,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"7ccb5465-cf07-491b-8b86-c33c83ec6c84","supplier":"Golden Oven Bakery","status":"Shipped","shippedDate":"2026-12-06T09:00:00","estimatedArrival":"2026-12-07T09:00:00","quantity":110,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"b78908ef-5515-4f50-949d-a0eedda86a21","supplier":"Harvest Hollow Nut Co.","status":"Shipped","shippedDate":"2026-12-04T09:00:00","estimatedArrival":"2026-12-07T09:00:00","quantity":440,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"84371816-aea7-494b-8d93-aafddc5f82a2","supplier":"North Pole Confections","status":"Shipped","shippedDate":"2026-12-05T09:00:00","estimatedArrival":"2026-12-08T09:00:00","quantity":270,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"d9882c88-e199-4d8b-a7c6-42243814230c","supplier":"Cocoa Ridge Chocolatiers","status":"Shipped","shippedDate":"2026-12-03T09:00:00","estimatedArrival":"2026-12-08T09:00:00","quantity":370,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"88afe7d8-9da5-4464-8338-5608edf662f8","supplier":"Cocoa Ridge Chocolatiers","status":"Shipped","shippedDate":"2026-12-06T09:00:00","estimatedArrival":"2026-12-10T09:00:00","quantity":330,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"98699ba0-11b8-4f7b-a132-0efe4d4c1130","supplier":"Golden Oven Bakery","status":"Shipped","shippedDate":"2026-12-07T09:00:00","estimatedArrival":"2026-12-10T09:00:00","quantity":120,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"12071144-abe7-454d-af11-00c8880ed942","supplier":"Prairie Crunch Snacks","status":"Shipped","shippedDate":"2026-12-11T09:00:00","estimatedArrival":"2026-12-12T09:00:00","quantity":340,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"},{"shipmentId":"f9cf1253-8c6c-4b4b-9218-20d123d66fe0","supplier":"Harvest Hollow Nut Co.","status":"Shipped","shippedDate":"2026-12-10T09:00:00","estimatedArrival":"2026-12-12T09:00:00","quantity":280,"unit":"Each","receiptStatus":"unconfirmed","shelfLifeStatus":"unknown"}]}},"/csp/holiday/suppliers/on-time":{"status":200,"body":{"warehouse":"LOC-WARE-001","asOf":"2026-12-11","suppliers":[{"supplierId":"SUP-0001","supplierName":"North Pole Confections","onTime":169,"totalReceived":304,"late":135},{"supplierId":"SUP-0002","supplierName":"Golden Oven Bakery","onTime":165,"totalReceived":292,"late":127},{"supplierId":"SUP-0003","supplierName":"Cocoa Ridge Chocolatiers","onTime":185,"totalReceived":276,"late":91},{"supplierId":"SUP-0004","supplierName":"Harvest Hollow Nut Co.","onTime":160,"totalReceived":259,"late":99},{"supplierId":"SUP-0005","supplierName":"Prairie Crunch Snacks","onTime":153,"totalReceived":267,"late":114},{"supplierId":"SUP-0006","supplierName":"Ribbon & Box Packaging","onTime":162,"totalReceived":269,"late":107}]}}};
+    async function readRecordedResponse(request) {
+      const url = new URL(request, replayOrigin);
+      let entry = recordedResponses[url.pathname + url.search];
+      if (url.origin !== replayOrigin || !entry) throw new Error('Unrecorded request');
+      if (url.pathname==='/csp/holiday/items/PART002/next-lot') {
+        const saved=JSON.parse(localStorage.getItem('crunchco.inspection.v1.'+observations.second.issue)||'{}');
+        const locations=JSON.parse(document.getElementById('inspection-locations').textContent);
+        const held=new Set(locations.filter(r=>saved[r.lotId]==='hold').map(r=>r.lotId));
+        if (held.size) {
+          const day=url.searchParams.get('shipDate'), days=lot=>(Date.parse(lot.expiry)-Date.parse(day))/86400000;
+          const stock=JSON.parse(document.getElementById('recovery-source').textContent).lots;
+          const crew=JSON.parse(localStorage.getItem('crunchco.crew.v1.'+observations.second.issue)||'{}');
+          const n=crew.history?.at(-1)?.heldUnits;
+          const first=stock.map(lot=>({...lot,qty:!held.has(lot.id)?lot.qty:
+            (crew.activeReport==='counted' && crew.lotId===lot.id && Number.isSafeInteger(n) && n>=0?Math.max(0,lot.qty-n):0)}))
+            .filter(lot=>lot.part==='PART002' && lot.qty>0 && days(lot)>21)
+            .sort((a,b)=>a.expiry.localeCompare(b.expiry)||a.id.localeCompare(b.id))[0];
+          entry=first ? {status:200,body:{productId:'PART002',warehouse:'LOC-WARE-001',shipDate:day,lotId:first.id,
+            expirationDate:first.expiry,quantity:first.qty,unit:'Each',daysRemaining:days(first)}} :
+            {status:404,body:{error:'no_eligible_lot',incomingStockUrl:'/csp/holiday/items/PART002/incoming-stock?warehouse=LOC-WARE-001'}};
+        }
+      }
+      return {ok:entry.status === 200, status:entry.status, json:async () => entry.body};
+    }
+    const dateInput = document.querySelector('#ship-date');
+    const pick = document.querySelector('#pick');
+    const check = document.querySelector('#check');
+    const incoming = document.querySelector('#incoming');
+    const dates = document.querySelectorAll('[data-date]');
+    const itemPath = '/csp/holiday/items/PART002/';
+    const count = new Intl.NumberFormat('en-US');
+    const dateFormat = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+    let requestNumber = 0;
+    let incomingUrl;
+
+    function displayDate(iso) {
+      return dateFormat.format(new Date(iso.slice(0,10) + 'T00:00:00Z'));
+    }
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+    function field(label, value, className) {
+      const pair = document.createElement('div');
+      pair.append(element('dt',label), element('dd',value,className));
+      return pair;
+    }
+    function quantity(row) {
+      return count.format(row.quantity) + (row.unit === 'Each' ? ' units' : ' ' + row.unit);
+    }
+    function renderPick(lot) {
+      const fields = document.createElement('dl');
+      fields.append(field('On hand',quantity(lot)), field('Shelf life at shipment',lot.daysRemaining + ' days'), field('Lot ID',lot.lotId,'lot-id'));
+      pick.replaceChildren(element('h2','Pick the lot expiring ' + displayDate(lot.expirationDate)),fields);
+    }
+    async function loadPick({announce=true} = {}) {
+      const version = ++requestNumber;
+      pick.setAttribute('aria-live',announce ? 'polite' : 'off');
+      incomingUrl = null;
+      check.hidden = true;
+      check.disabled = false;
+      incoming.hidden = true;
+      incoming.replaceChildren();
+      for (const button of dates) button.setAttribute('aria-pressed', String(button.dataset.date === dateInput.value));
+      if (!dateInput.validity.valid) {
+        pick.textContent = 'Enter a valid ship date to look up a lot.';
+        return;
+      }
+      pick.textContent = 'Looking up eligible lots…';
+      try {
+        const response = await readRecordedResponse(itemPath + 'next-lot?' + new URLSearchParams({shipDate:dateInput.value}));
+        const body = await response.json();
+        if (version !== requestNumber) return;
+        if (response.ok) {
+          renderPick(body);
+        } else if (response.status === 404 && body.error === 'no_eligible_lot') {
+          pick.replaceChildren(element('h2','No eligible lot for ' + displayDate(dateInput.value)), element('p','No available lot meets the shelf-life requirement for this ship date. Check inspection holds and incoming stock.'));
+          const link = new URL(body.incomingStockUrl, replayOrigin + itemPath);
+          if (link.origin === replayOrigin && link.pathname === itemPath + 'incoming-stock') {
+            incomingUrl = link;
+            check.hidden = false;
+          }
+        } else if (response.status === 400 && body.error === 'invalid_ship_date') {
+          pick.textContent = 'Enter a valid ship date to look up a lot.';
+        } else {
+          throw new Error();
+        }
+      } catch {
+        if (version === requestNumber) pick.textContent = 'Select one of the three recorded ship dates to see its lot result.';
+      }
+    }
+    function shipmentGroup(title, rows, collapsed) {
+      const group = document.createElement(collapsed ? 'details' : 'section');
+      group.className = 'group';
+      const units = new Set(rows.map(row => row.unit));
+      let heading = title + ' (' + rows.length + ')';
+      if (units.size === 1) heading += ' · ' + quantity({quantity:rows.reduce((sum,row) => sum + row.quantity,0),unit:rows[0].unit});
+      group.append(element(collapsed ? 'summary' : 'h3',heading));
+      const table = document.createElement('table');
+      table.setAttribute('aria-label',title);
+      const labels = table.createTHead().insertRow();
+      for (const label of ['Supplier','Shipped quantity','Expected arrival']) {
+        const th = element('th',label);
+        th.scope = 'col';
+        labels.append(th);
+      }
+      const body = table.createTBody();
+      for (const shipment of rows) {
+        const tr = body.insertRow();
+        const eta = shipment.estimatedArrival;
+        tr.append(element('td',shipment.supplier), element('td',quantity(shipment)), element('td',eta ? displayDate(eta) + ' ' + eta.slice(11,16) : 'Unknown'));
+      }
+      group.append(table);
+      return group;
+    }
+    function renderIncoming(data) {
+      const current = [], overdue = [], undated = [];
+      for (const row of data.shipments) {
+        if (!row.estimatedArrival) undated.push(row);
+        else if (row.estimatedArrival.slice(0,10) <= data.asOf) overdue.push(row);
+        else current.push(row);
+      }
+      incoming.replaceChildren(element('h2','Incoming stock as of ' + displayDate(data.asOf)));
+      if (!data.shipments.length) {
+        incoming.append(element('p','No open shipments were recorded for this product and warehouse.'));
+        return;
+      }
+      incoming.append(element('p','These shipments have no recorded receipt. Confirm arrival and lot expiration before committing units to Corner Pantry.','note'));
+      if (current.length) incoming.append(shipmentGroup('Upcoming arrivals',current,false));
+      if (overdue.length) incoming.append(shipmentGroup('Past ETA · receipt unconfirmed',overdue,true));
+      if (undated.length) incoming.append(shipmentGroup('Arrival date unknown',undated,false));
+      const compare = element('a','Compare these suppliers’ delivery records');
+      compare.href = '#supplier-history';
+      const linkLine = document.createElement('p');
+      linkLine.append(compare);
+      incoming.append(linkLine);
+    }
+    const supplierResults = document.querySelector('#supplier-results');
+    const retryHistory = document.querySelector('#retry-history');
+    const rateFormat = new Intl.NumberFormat('en-US', {style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+    function showSupplierHistory(data) {
+      const rated = data.suppliers.filter(s => s.totalReceived > 0);
+      const noHistory = data.suppliers.filter(s => s.totalReceived === 0);
+      const received = rated.reduce((sum,s) => sum + s.totalReceived,0);
+      const onTime = rated.reduce((sum,s) => sum + s.onTime,0);
+      if (!received) {
+        supplierResults.textContent = 'No received shipments with a recorded promise by ' + displayDate(data.asOf) + '.';
+        return;
+      }
+      const summary = element('p',count.format(onTime) + ' of ' + count.format(received) + ' shipments arrived on time (' + rateFormat.format(onTime / received) + ') through ' + displayDate(data.asOf) + '.');
+      const table = document.createElement('table');
+      table.setAttribute('aria-label','Supplier delivery history, lowest on-time rate first');
+      const header = table.createTHead().insertRow();
+      for (const label of ['Supplier','On-time rate','On time','Late']) {
+        const th = element('th',label);
+        th.scope = 'col';
+        header.append(th);
+      }
+      const rows = table.createTBody();
+      rated.sort((a,b) => a.onTime / a.totalReceived - b.onTime / b.totalReceived || a.supplierName.localeCompare(b.supplierName));
+      for (const supplier of [...rated,...noHistory]) {
+        const name = element('th',supplier.supplierName);
+        name.scope = 'row';
+        const rate = supplier.totalReceived ? rateFormat.format(supplier.onTime / supplier.totalReceived) : 'N/A';
+        rows.insertRow().append(name,element('td',rate,'rate'),element('td',count.format(supplier.onTime)),element('td',count.format(supplier.late)));
+      }
+      supplierResults.replaceChildren(summary, table, element('p','Each shipment counts once. Shipments still in transit are excluded.','note'));
+    }
+    async function loadSupplierHistory() {
+      retryHistory.hidden = true;
+      supplierResults.textContent = 'Loading delivery history…';
+      try {
+        const response = await readRecordedResponse('/csp/holiday/suppliers/on-time');
+        if (!response.ok) throw new Error();
+        showSupplierHistory(await response.json());
+      } catch {
+        supplierResults.textContent = 'Could not read the recorded delivery history.';
+        retryHistory.hidden = false;
+      }
+    }
+    const expirySnapshot = JSON.parse(document.querySelector('#expiry-inventory').textContent);
+    const riskProducts = new Map();
+    let onHandUnits = 0, expiringUnits = 0, expiredUnits = 0;
+    for (const lot of expirySnapshot.lots) {
+      onHandUnits += lot.quantity;
+      if (!lot.expiresOn) continue;
+      if (lot.expiresOn < expirySnapshot.asOf) {
+        expiredUnits += lot.quantity;
+        continue;
+      }
+      if (lot.expiresOn > expirySnapshot.through) continue;
+      expiringUnits += lot.quantity;
+      if (!riskProducts.has(lot.productId)) {
+        riskProducts.set(lot.productId, {id:lot.productId, name:expirySnapshot.names[lot.productId], units:0, lots:[]});
+      }
+      const product = riskProducts.get(lot.productId);
+      product.units += lot.quantity;
+      product.lots.push(lot);
+    }
+    function showRiskLots(product) {
+      const detail = document.querySelector('#risk-lots');
+      const heading = element('h3', product.name);
+      heading.tabIndex = -1;
+      const table = document.createElement('table');
+      table.setAttribute('aria-label', product.name + ' lots sorted by expiration');
+      const header = table.createTHead().insertRow();
+      for (const label of ['Expires', 'Units', 'Lot ID']) {
+        const cell = element('th', label);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      for (const lot of product.lots) {
+        body.insertRow().append(element('td',displayDate(lot.expiresOn)), element('td',count.format(lot.quantity)), element('td',lot.id,'lot-id'));
+      }
+      const back = element('a','Choose another product');
+      back.href = '#risk-products';
+      const backLine = element('p','');
+      backLine.append(back);
+      detail.replaceChildren(heading, element('p',count.format(product.units) + ' units across ' + product.lots.length + (product.lots.length === 1 ? ' lot.' : ' lots.')), table,
+        element('p','Check these lots against planned shipments. Keep them out of orders that require more than 21 days of shelf life.','note'), backLine);
+      for (const button of document.querySelectorAll('[data-risk-product]')) {
+        button.setAttribute('aria-pressed',String(button.dataset.riskProduct === product.id));
+      }
+      heading.focus();
+    }
+    const expiryProducts = document.querySelector('#expiry-products');
+    function revealLinkedProducts() {
+      if (location.hash === '#expiry-risk' || location.hash === '#risk-products') {
+        expiryProducts.open = true;
+      }
+    }
+    document.querySelector('#expiry-question').addEventListener('click', () => { expiryProducts.open = true; });
+    window.addEventListener('hashchange', revealLinkedProducts);
+    revealLinkedProducts();
+    document.querySelector('#risk-share').textContent = rateFormat.format(expiringUnits / onHandUnits);
+    document.querySelector('#risk-counts').textContent = count.format(expiringUnits) + ' of ' + count.format(onHandUnits) + ' units expire in this window. Another ' + count.format(expiredUnits) + ' units had already expired.';
+    const rankedProducts = [...riskProducts.values()].sort((a,b) => b.units - a.units || a.id.localeCompare(b.id));
+    for (const product of rankedProducts) {
+      product.lots.sort((a,b) => a.expiresOn.localeCompare(b.expiresOn) || a.id.localeCompare(b.id));
+      const choice = element('button',product.name);
+      choice.type = 'button';
+      choice.dataset.riskProduct = product.id;
+      choice.setAttribute('aria-controls','risk-lots');
+      choice.setAttribute('aria-pressed','false');
+      choice.addEventListener('click',() => showRiskLots(product));
+      const name = element('th','');
+      name.scope = 'row';
+      name.append(choice);
+      document.querySelector('#risk-product-rows').insertRow().append(name,element('td',count.format(product.units)));
+    }
+    const firstInspection = '890F4297-ED35-11F1-A463-BEF03F36DB50';
+    const secondInspection = '8FC874EB-ED35-11F1-A463-BEF03F36DB50';
+    const observations = {
+      first: {at:'2026-11-29T11:56:00Z', rh:85, issue:firstInspection, title:'One inspection for sustained humidity',
+        action:'The previous 85% reading opened this inspection. Another hour at 85% kept the same issue. Sam should measure indoor humidity and inspect exposed stock.'},
+      reset: {at:'2026-11-29T14:56:00Z', rh:63, issue:firstInspection, title:'Alert reset, first inspection still open',
+        action:'At 63%, the next rise can trigger another inspection. Sam still needs to record the indoor findings against the first issue.'},
+      second: {at:'2026-11-30T05:56:00Z', rh:89, openedAt:'2026-11-30T04:56:00Z', openedRH:86, issue:secondInspection, title:'A second inspection for a new rise',
+        action:'Humidity reached 86% after the reset, opening a new issue. The next reading reached 89%. Sam should inspect the storage area again.'},
+      live: {at:'2026-12-01T02:56:00Z', rh:52, issue:secondInspection, title:'Below the alert threshold',
+        action:'Continue monitoring outdoor humidity. When the live feed returned this observation again, SCO kept the same inspection ID. Sam can use it to record the outcome.'}
+    };
+    const weatherTime = new Intl.DateTimeFormat('en-US', {
+      timeZone:'America/New_York', month:'short', day:'numeric', year:'numeric',
+      hour:'numeric', minute:'2-digit', timeZoneName:'short'
+    });
+    const weatherButtons = document.querySelectorAll('[data-humidity]');
+    function showWeather(key) {
+      const reading = observations[key];
+      for (const button of weatherButtons) button.setAttribute('aria-pressed', String(button.dataset.humidity === key));
+      const fields = document.createElement('dl');
+      fields.append(field('Outdoor humidity', reading.rh + '%'), field('Observed in Harrisburg', weatherTime.format(new Date(reading.at))),
+        field('SCO inspection ID', reading.issue, 'lot-id'));
+      const source = key === 'live' ? 'Captured from the live NOAA feed on the running SCO instance.' : 'Captured from the archived NOAA replay on the running SCO instance.';
+      document.querySelector('#weather-result').replaceChildren(element('h3', reading.title), fields, element('p', reading.action), element('p', source, 'note'));
+    }
+    for (const button of weatherButtons) button.addEventListener('click', () => showWeather(button.dataset.humidity));
+    showWeather('first');
+    retryHistory.addEventListener('click',loadSupplierHistory);
+    check.addEventListener('click', async () => {
+      if (!incomingUrl || check.disabled) return;
+      const version = requestNumber;
+      check.disabled = true;
+      incoming.hidden = false;
+      incoming.textContent = 'Checking inbound shipments…';
+      try {
+        const response = await readRecordedResponse(incomingUrl);
+        if (!response.ok) throw new Error();
+        const body = await response.json();
+        if (version !== requestNumber) return;
+        renderIncoming(body);
+        check.disabled = false;
+      } catch {
+        if (version !== requestNumber) return;
+        incoming.textContent = 'Could not load incoming stock. Select Check incoming stock to retry.';
+        check.disabled = false;
+      }
+    });
+    dateInput.addEventListener('change', loadPick);
+    for (const button of dates) button.addEventListener('click', () => { dateInput.value = button.dataset.date; loadPick(); });
+    loadPick();
+    loadSupplierHistory();
+  </script>
+  <script type="application/json" id="basket-snapshot">{}</script>
+  <script type="application/json" id="basket-incoming-snapshot">{}</script>
+  <!-- Basket planner script -->
+  <script>
+    (() => {
+      const panel = document.getElementById('basket-planner');
+      const find = id => panel.querySelector('#basket-' + id);
+      const snapshot = document.getElementById('basket-snapshot');
+      const status = find('status');
+      const answer = find('answer');
+      const retry = find('retry');
+      const receipt = find('receipt');
+      const projection = find('projection');
+      const reasons = {
+        eligible:'Eligible', expired:'Expired', short_shelf_life:'21 days or less at shipment',
+        undated:'Missing expiry date', no_stock:'No stock'
+      };
+
+      function allocatePickLots(components, batchSize) {
+        const picks = [];
+        for (const part of components) {
+          let remaining = batchSize * part.perBasket;
+          const lots = part.lots.filter(lot => lot.reason === 'eligible' && lot.units > 0);
+          lots.sort((a,b) => a.expiresOn.localeCompare(b.expiresOn) || a.lotId.localeCompare(b.lotId));
+          for (const lot of lots) {
+            const quantity = Math.min(remaining,lot.units);
+            picks.push({part,lot,quantity});
+            remaining -= quantity;
+            if (remaining === 0) break;
+          }
+          if (remaining > 0) return [];
+        }
+        return picks;
+      }
+
+      function bindPickTicket(plan) {
+        const open = find('build-pick');
+        const ticket = find('pick-ticket');
+        const batch = find('pick-batch');
+        const message = find('pick-status');
+        const print = find('print-pick');
+        const sheet = find('pick-sheet');
+        const rows = find('pick-rows');
+        batch.max = plan.capacity;
+        batch.value = Math.min(plan.capacity,plan.forecastUnits) || '';
+        open.disabled = plan.capacity < 1;
+
+        function update() {
+          const size = batch.valueAsNumber;
+          const valid = batch.validity.valid && Number.isSafeInteger(size);
+          const picks = valid ? allocatePickLots(plan.components,size) : [];
+          rows.replaceChildren();
+          sheet.hidden = picks.length === 0;
+          print.disabled = sheet.hidden;
+          if (sheet.hidden) {
+            batch.setAttribute('aria-invalid','true');
+            message.textContent = valid ? 'Eligible on-hand lots cannot cover this batch.' :
+              'Enter a whole number from 1 to ' + count.format(plan.capacity) + ' baskets.';
+            return;
+          }
+          batch.removeAttribute('aria-invalid');
+          const context = find('pick-context');
+          context.replaceChildren();
+          for (const [label,value] of [['Basket',plan.basketName],['Batch',size + (size === 1 ? ' basket' : ' baskets')],
+                                       ['Warehouse',plan.warehouse],['Ship date',displayDate(plan.shipDate)],
+                                       ['Stock as of',displayDate(plan.asOf)]]) {
+            const item = document.createElement('div');
+            item.append(element('dt',label),element('dd',value));
+            context.append(item);
+          }
+          for (const {part,lot,quantity} of picks) {
+            const row = rows.insertRow();
+            row.dataset.product = part.productId;
+            const name = element('th',part.productName);
+            name.scope = 'row';
+            row.append(name,element('td',lot.lotId,'lot-id'),element('td',displayDate(lot.expiresOn)),element('td',String(quantity)));
+          }
+          message.textContent = count.format(picks.length) + ' lot picks, earliest expiration first.';
+        }
+        open.onclick = () => {
+          ticket.hidden = !ticket.hidden;
+          open.setAttribute('aria-expanded',String(!ticket.hidden));
+          open.textContent = ticket.hidden ? 'Build pick list' : 'Hide pick list';
+          if (ticket.hidden) return;
+          update();
+          batch.focus();
+        };
+        batch.oninput = update;
+        print.onclick = () => {
+          update();
+          if (print.disabled) return;
+          document.body.classList.add('printing-basket-pick');
+          try { window.print(); }
+          finally { document.body.classList.remove('printing-basket-pick'); }
+        };
+      }
+
+      function componentDetails(component, forecast) {
+        const group = document.createElement('details');
+        group.className = 'basket-component';
+        group.dataset.component = component.productId;
+        const eligible = count.format(component.eligibleUnits);
+        const capacity = Math.floor(component.eligibleUnits / component.perBasket);
+        group.append(element('summary', component.productName + ' · ' + eligible + ' eligible units'));
+        const needed = component.perBasket * forecast;
+        group.append(element('p', component.perBasket + ' per basket × ' + forecast + ' baskets = ' +
+          count.format(needed) + ' units needed. ' + eligible + ' eligible ÷ ' + component.perBasket +
+          ' per basket supports ' + count.format(capacity) + ' whole baskets.'));
+        if (component.lots.length === 0) {
+          group.append(element('p','No lots recorded for this component.'));
+          return group;
+        }
+        const table = document.createElement('table');
+        table.setAttribute('aria-label',component.productName + ' lot evidence');
+        const head = table.createTHead().insertRow();
+        for (const label of ['Expiry / lot ID','Eligibility on ship date','Units']) {
+          const cell = element('th',label);
+          cell.scope = 'col';
+          head.append(cell);
+        }
+        const body = table.createTBody();
+        for (const lot of component.lots) {
+          const first = element('th',lot.expiresOn ? displayDate(lot.expiresOn) : 'Undated');
+          first.scope = 'row';
+          first.append(element('span',lot.lotId,'lot-id'));
+          body.insertRow().append(first,element('td',reasons[lot.reason]),element('td',count.format(lot.units)));
+        }
+        group.append(table);
+        return group;
+      }
+
+      function bindScenario(plan, candy) {
+        const presets = panel.querySelectorAll('[data-packs]');
+        const full = find('full-shipment');
+        const request = find('receiving-request');
+        const reference = find('shipment-reference');
+        const copyStatus = find('copy-status');
+        let requestVersion = 0;
+        const firstExpiry = new Date(plan.shipDate + 'T00:00:00Z');
+        firstExpiry.setUTCDate(firstExpiry.getUTCDate() + 22);
+        const shipBy = displayDate(plan.shipDate);
+        const expiresFrom = displayDate(firstExpiry.toISOString());
+        find('receipt-policy').textContent = 'Count only packs received by ' + shipBy +
+          ' with a lot expiration of ' + expiresFrom + ' or later. Quantities entered here are hypothetical.';
+
+        find('copy-request').onclick = async () => {
+          const version = requestVersion;
+          try {
+            await navigator.clipboard.writeText(request.textContent);
+            if (version === requestVersion) copyStatus.textContent = 'Receiving request copied.';
+          } catch {
+            if (version !== requestVersion) return;
+            request.focus();
+            window.getSelection()?.selectAllChildren(request);
+            copyStatus.textContent = 'Use your device’s Copy command to copy the request above.';
+          }
+        };
+
+        function update() {
+          const extra = receipt.valueAsNumber;
+          if (!receipt.validity.valid || !Number.isSafeInteger(extra) || extra > Number.MAX_SAFE_INTEGER - candy.eligibleUnits) {
+            receipt.setAttribute('aria-invalid','true');
+            projection.textContent = receipt.hasAttribute('max') ?
+              'Enter a whole number from 0 to ' + count.format(Number(receipt.max)) + ' packs for this shipment.' :
+              'Enter a nonnegative whole number of packs within the supported range.';
+            return;
+          }
+          receipt.removeAttribute('aria-invalid');
+          const possible = Math.min(...plan.components.map(part => {
+            const units = part.eligibleUnits + (part.productId === candy.productId ? extra : 0);
+            return Math.floor(units / part.perBasket);
+          }));
+          const covered = Math.min(plan.forecastUnits, possible);
+          const remaining = plan.forecastUnits - covered;
+          const gain = covered - Math.min(plan.capacity,plan.forecastUnits);
+          projection.textContent = 'If ' + count.format(extra) + (extra === 1 ? ' pack qualifies, ' : ' packs qualify, ') + count.format(covered) + ' of ' +
+            plan.forecastUnits + ' forecast baskets are covered. ' + count.format(gain) + ' additional ' +
+            (gain === 1 ? 'basket.' : 'baskets.') + (remaining ? ' ' + count.format(remaining) + ' still short.' : '');
+        }
+        receipt.oninput = update;
+        for (const button of presets) {
+          button.onclick = () => { receipt.value = button.dataset.packs; update(); };
+        }
+        full.onclick = () => { receipt.value = receipt.max; update(); };
+        update();
+
+        return function selectShipment(shipment) {
+          requestVersion++;
+          copyStatus.textContent = '';
+          reference.textContent = shipment ? shipment.shipmentId : '';
+          request.replaceChildren(reference);
+          find('receiving').hidden = !shipment;
+          if (shipment) {
+            request.prepend('Please check shipment ');
+            const target = Math.min(candy.shortfallUnits,shipment.quantity);
+            request.append(' from ' + shipment.supplier + ' to ' + plan.warehouse + ' for the ' + plan.basketName +
+              ' forecast. Of the ' + count.format(shipment.quantity) + ' candy-cane packs shipped, can you confirm at least ' +
+              count.format(target) + ' arrived by ' + shipBy + ' and expire ' + expiresFrom +
+              ' or later? If fewer qualify, please confirm how many.');
+            receipt.max = shipment.quantity;
+            receipt.value = Math.min(candy.shortfallUnits,shipment.quantity);
+            full.textContent = 'Try all ' + count.format(shipment.quantity) + ' packs';
+          } else {
+            receipt.removeAttribute('max');
+            receipt.value = 0;
+          }
+          full.hidden = !shipment;
+          for (const button of presets) {
+            button.disabled = Boolean(shipment && Number(button.dataset.packs) > shipment.quantity);
+          }
+          update();
+        };
+      }
+
+      function bindShipmentLookup(plan, candy, selectShipment) {
+        const button = find('find-shipments');
+        if (!candy.shortfallUnits) return;
+        const heading = 'Find the missing ' + count.format(candy.shortfallUnits) + ' packs';
+        const section = find('shipments');
+        const message = find('shipment-status');
+        const choices = find('shipment-choices');
+        const options = find('shipment-options');
+        button.hidden = false;
+        button.textContent = heading;
+        button.onclick = async () => {
+          if (!section.hidden && !choices.hidden) {
+            section.hidden = true;
+            if (options.querySelector('input:checked')) selectShipment(null);
+            button.textContent = heading;
+            button.setAttribute('aria-expanded','false');
+            return;
+          }
+          section.hidden = false;
+          button.setAttribute('aria-expanded','true');
+          button.disabled = true;
+          choices.hidden = true;
+          message.textContent = 'Looking up open candy-cane shipments…';
+          try {
+            let incoming;
+            if (snapshot) {
+              incoming = JSON.parse(document.getElementById('basket-incoming-snapshot').textContent);
+            } else {
+              const path = '/csp/holiday/items/' + encodeURIComponent(candy.productId) + '/incoming-stock';
+              const response = await fetch(path + '?' + new URLSearchParams({warehouse:plan.warehouse}));
+              if (!response.ok) throw new Error('Shipment lookup failed.');
+              incoming = await response.json();
+            }
+            if (incoming.productId !== candy.productId || incoming.warehouse !== plan.warehouse || incoming.asOf !== plan.asOf) {
+              throw new Error('Shipment snapshot does not match the basket.');
+            }
+            const candidates = incoming.shipments.filter(row => {
+              const eta = row.estimatedArrival && row.estimatedArrival.slice(0,10);
+              return eta > plan.asOf && eta <= plan.shipDate && row.unit === 'Each' &&
+                Number.isSafeInteger(row.quantity) && row.quantity > 0;
+            });
+            options.replaceChildren();
+            choices.hidden = candidates.length === 0;
+            if (choices.hidden) {
+              message.textContent = 'No open candy-cane shipments have an expected arrival after ' +
+                displayDate(plan.asOf) + ' and by ' + displayDate(plan.shipDate) + '.';
+              button.textContent = 'Check shipments again';
+              return;
+            }
+            for (const row of candidates) {
+              const label = document.createElement('label');
+              const radio = document.createElement('input');
+              radio.type = 'radio';
+              radio.name = 'basket-shipment';
+              radio.value = row.shipmentId;
+              radio.onchange = () => {
+                selectShipment(row);
+                find('whatif').open = true;
+              };
+              const description = element('span',row.supplier);
+              description.append(element('small',count.format(row.quantity) + ' packs · ETA ' +
+                displayDate(row.estimatedArrival) + ' ' + row.estimatedArrival.slice(11,16)));
+              label.append(radio,description);
+              options.append(label);
+            }
+            message.textContent = 'As of ' + displayDate(plan.asOf) + ', ' + candidates.length +
+              ' open ' + (candidates.length === 1 ? 'shipment has' : 'shipments have') +
+              ' an upcoming ETA by ' + displayDate(plan.shipDate) + '. Receiving still needs to confirm arrival and lot expiration.';
+            button.textContent = 'Close shipment lookup';
+          } catch {
+            choices.hidden = true;
+            message.textContent = snapshot ? 'Could not read the bundled candy-cane shipments.' : 'Could not load candy-cane shipments from IRIS.';
+            button.textContent = 'Retry shipment lookup';
+          } finally {
+            button.disabled = false;
+          }
+        };
+      }
+
+      function showChallenge(plan, bark) {
+        const choices = find('guesses');
+        choices.replaceChildren();
+        find('question').textContent = 'You have ' + count.format(bark.eligibleUnits) +
+          ' eligible packs of peppermint bark. Which component limits the number of complete baskets?';
+        for (const part of plan.components) {
+          const button = element('button',part.productName);
+          button.type = 'button';
+          button.dataset.guess = part.productId;
+          button.setAttribute('aria-controls','basket-answer');
+          button.onclick = () => {
+            for (const choice of choices.children) choice.setAttribute('aria-pressed',String(choice === button));
+            const supports = Math.floor(part.eligibleUnits / part.perBasket);
+            find('feedback').textContent = supports === plan.capacity ?
+              'Correct. ' + part.productName + ' limits capacity to ' + count.format(supports) + ' baskets.' :
+              'That component covers ' + count.format(supports) + ' baskets. Open the calculation to see which ingredient runs short first.';
+            answer.hidden = false;
+          };
+          button.setAttribute('aria-pressed','false');
+          choices.append(button);
+        }
+        find('challenge').hidden = false;
+      }
+
+      function render(plan) {
+        const candy = plan.components.find(part => part.productId === 'PART001');
+        const bark = plan.components.find(part => part.productId === 'PART002');
+        const covered = Math.min(plan.capacity, plan.forecastUnits);
+        if (!snapshot) find('title').textContent = plan.basketName;
+        find('dates').textContent = 'Ship ' + displayDate(plan.shipDate) + ' · ' + count.format(plan.forecastUnits) +
+          ' baskets forecast for the week · Stock as of ' + displayDate(plan.asOf);
+        find('capacity').replaceChildren(element('strong', count.format(covered) + ' of ' + count.format(plan.forecastUnits)),
+          ' baskets can be packed from stock on hand.');
+        find('rule').textContent = 'Each basket needs all four components. Divide eligible units by the recipe quantity, round each down, and take the smallest result. Count positive stock with at least 22 calendar days left on the ship date, before other orders reserve it.';
+        find('components').replaceChildren(...plan.components.map(part => componentDetails(part,plan.forecastUnits)));
+        bindPickTicket(plan);
+        const missing = plan.components.filter(part => part.shortfallUnits > 0);
+        find('action').textContent = missing.length ? 'Still needed by ' + displayDate(plan.shipDate) + ' — ' +
+          missing.map(part => count.format(part.shortfallUnits) + ' more units of ' + part.productName).join(', ') + '.' :
+          'On-hand stock covers this forecast before reservations.';
+        const selectShipment = bindScenario(plan,candy);
+        bindShipmentLookup(plan,candy,selectShipment);
+        if (snapshot) showChallenge(plan,bark);
+        else answer.hidden = false;
+      }
+
+      async function load() {
+        status.hidden = false;
+        status.textContent = 'Loading component inventory.';
+        retry.hidden = true;
+        try {
+          let plan;
+          if (snapshot) {
+            plan = JSON.parse(snapshot.textContent);
+            if (typeof window.inspectionAvailableQuantity === 'function') {
+              for (const part of plan.components) {
+                part.lots = part.lots.flatMap(lot => {
+                  const units = window.inspectionAvailableQuantity(lot.lotId,lot.units);
+                  return lot.units > 0 && units === 0 ? [] : [{...lot,units}];
+                });
+                part.eligibleUnits=part.lots.reduce((sum,lot)=>sum+(lot.reason==='eligible'?lot.units:0),0);
+                part.shortfallUnits=Math.max(0,plan.forecastUnits*part.perBasket-part.eligibleUnits);
+              }
+              plan.capacity=Math.min(...plan.components.map(p=>Math.floor(p.eligibleUnits/p.perBasket)));
+            }
+          } else {
+            const response = await fetch('/csp/holiday/baskets/PROD002/capacity');
+            if (!response.ok) throw new Error('Basket lookup failed.');
+            plan = await response.json();
+          }
+          render(plan);
+          status.hidden = true;
+        } catch {
+          status.textContent = snapshot ? 'The bundled basket snapshot could not be read.' : 'Could not load basket capacity from IRIS.';
+          retry.hidden = Boolean(snapshot);
+        }
+      }
+      retry.onclick = load;
+      document.addEventListener('inspection-availability-changed',load);
+      load();
+    })();
+  </script>
+  <!-- End basket planner script -->
+</body>
+</html>

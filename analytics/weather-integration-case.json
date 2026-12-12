@@ -1,0 +1,18 @@
+{
+  "id": "holiday-kcxy-outdoor-weather",
+  "name": "KCXY outdoor humidity",
+  "sourceName": "KCXY station deliveries (CSV)",
+  "sourceType": "file",
+  "source": {"type":"file","adapterType":"File","filePath":"/tmp/holiday-weather/inbox","fileSpec":"*.csv"},
+  "hasHeader": true,
+  "dataEntity": {"nameLabel":"File pattern","name":"*.csv","sourceLabel":"Watched folder","source":"/tmp/holiday-weather/inbox"},
+  "targetClass": "Holiday.HumidityReading",
+  "columns": [
+    {"name":"batch","type":"String"},
+    {"name":"rowNumber","type":"Integer"},
+    {"name":"warehouse","type":"String","targetProperty":"Warehouse"},
+    {"name":"stationId","type":"String","targetProperty":"Station"},
+    {"name":"observedAtUTC","type":"String","targetProperty":"ObservedAt"},
+    {"name":"relativeHumidityPct","type":"Decimal","targetProperty":"RelativeHumidity"}
+  ]
+}

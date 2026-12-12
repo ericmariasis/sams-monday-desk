@@ -1,0 +1,1143 @@
+<section id="receiving-queue" aria-labelledby="rq-title">
+  <style>
+    #receiving-queue { color:#223c32; margin:2rem 0 3rem; scroll-margin-top:1rem; font:1rem/1.45 "Work Sans","Segoe UI",sans-serif; }
+    #receiving-queue * { box-sizing:border-box; }
+    #receiving-queue [hidden] { display:none !important; }
+    #receiving-queue :is(h2,h3,h4,p,ul,ol,fieldset) { margin:0; }
+    #receiving-queue :is(h2,h3,h4) { color:#223c32; font:500 1.55rem/1.15 Georgia,serif; }
+    #receiving-queue h2 { font-size:clamp(2.25rem,5vw,3.55rem); letter-spacing:-.045em; }
+    #receiving-queue h4 { font-size:1.16rem; margin:.8rem 0 .3rem; }
+    #receiving-queue .rq-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:.5rem 1.2rem; padding-bottom:.7rem; border-bottom:3px double #223c32; }
+    #receiving-queue .rq-head p,#receiving-queue .rq-muted { font-size:.9rem; color:#4e6156; }
+    #receiving-queue .rq-tally { display:block; font:500 2.35rem/1.05 Georgia,serif; text-align:right; }
+    #receiving-queue .rq-tools { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; align-items:center; padding:.8rem 0; }
+    #receiving-queue fieldset { padding:0; border:0; min-width:0; }
+    #receiving-queue legend { font-size:.82rem; color:#4e6156; font-weight:650; padding:0; margin-bottom:.22rem; }
+    #receiving-queue :is(button,input,select) { font:inherit; color:inherit; }
+    #receiving-queue :is(button,input,select):focus-visible,#receiving-queue summary:focus-visible,#rq-supplier:focus-visible { outline:3px solid #96631c; outline-offset:2px; }
+    #receiving-queue :is(input:not([type="checkbox"]),select),#receiving-queue .rq-btn { min-height:2.45rem; border:1px solid #a4b6a6; border-radius:3px; background:#fffef7; padding:.38rem .55rem; }
+    #receiving-queue :is(input:not([type="checkbox"]),select) { width:100%; min-width:0; background:white; }
+    #receiving-queue .rq-btn { font-size:.91rem; cursor:pointer; }
+    #receiving-queue .rq-btn[aria-pressed="true"],#receiving-queue .rq-primary { background:#223c32; color:white; border-color:#223c32; }
+    #receiving-queue button:disabled { cursor:wait; opacity:.55; }
+    #receiving-queue .rq-link { color:#205740; padding:.25rem 0; border:0; background:none; text-align:left; text-decoration:underline; text-underline-offset:.18em; cursor:pointer; }
+    #receiving-queue .rq-mode { margin-left:auto; max-width:48ch; color:#4e6156; font-size:.84rem; }
+    #receiving-queue .rq-split { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.12fr); border-block:1px solid #223c32; background:#fffef7; }
+    #receiving-queue .rq-left { border-right:1px solid #bbc8b8; min-width:0; }
+    #receiving-queue .rq-filter,#receiving-queue .rq-detail,#receiving-queue .rq-receipts { padding:1.05rem clamp(.75rem,2.5vw,1.3rem); }
+    #receiving-queue label { display:block; margin:.5rem 0 .16rem; font-size:.85rem; font-weight:650; }
+    #receiving-queue .rq-check { display:flex; align-items:center; gap:.5rem; font-weight:500; }
+    #receiving-queue input[type="checkbox"] { width:1.1rem; min-height:1.1rem; height:1.1rem; margin:0; }
+    #receiving-queue #rq-shipments { list-style:none; padding:0; max-height:30rem; overflow-y:auto; scrollbar-gutter:stable; }
+    #rq-shipments button { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.15rem .6rem; width:100%; padding:.6rem .9rem; border:0; border-top:1px solid #d5dece; background:none; text-align:left; cursor:pointer; }
+    #rq-shipments button:is(:hover,[aria-current="true"]) { background:#e8eee3; }
+    #rq-shipments button[aria-current="true"] { box-shadow:inset 4px 0 #205740; }
+    #rq-shipments button strong,#rq-shipments button small { display:block; overflow-wrap:anywhere; }
+    #rq-shipments button small { color:#4e6156; }
+    #rq-shipments .rq-gain { font-weight:650; white-space:nowrap; }
+    #receiving-queue .rq-detail { min-width:0; }
+    #receiving-queue .rq-meta { font-size:.85rem; color:#4e6156; overflow-wrap:anywhere; }
+    #receiving-queue #rq-supplier { font-size:clamp(1.55rem,3vw,2.1rem); }
+    #receiving-queue .rq-forecast { padding:.65rem .8rem; border-left:3px solid #49714e; background:#edf1e7; margin:.8rem 0; }
+    #receiving-queue summary { cursor:pointer; font-weight:650; color:#205740; }
+    #receiving-queue .rq-stores { max-height:11rem; overflow:auto; padding-left:1.25rem; font-size:.88rem; }
+    #receiving-queue .rq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.15rem .65rem; }
+    #receiving-queue .rq-form { border-top:1px solid #bbc8b8; padding-top:.25rem; }
+    #receiving-queue .rq-preview-action { margin-top:.65rem; }
+    #receiving-queue #rq-preview-status:not(:empty) { padding:.35rem 0; }
+    #receiving-queue #rq-preview-result { margin-top:.6rem; padding:.75rem .85rem; background:#f3f5ec; border-left:3px solid #49714e; overflow-wrap:anywhere; }
+    #receiving-queue #rq-preview-result h4 { margin:0 0 .25rem; }
+    #receiving-queue #rq-preview-result :is(details,p) { margin:.25rem 0; }
+    #receiving-queue #rq-preview-result table { width:100%; border-collapse:collapse; margin:.5rem 0; }
+    #receiving-queue #rq-preview-result :is(th,td) { padding:.25rem .35rem; border-bottom:1px solid #c6d2c2; font-size:.9rem; text-align:left; }
+    #receiving-queue #rq-preview-result :is(th,td):last-child { text-align:right; }
+    #receiving-queue #rq-preview-result tbody tr:first-child { font-weight:650; }
+    #receiving-queue #rq-counter { margin-top:.7rem; padding-top:.7rem; border-top:1px solid #bbc8b8; }
+    #receiving-queue .rq-counter-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.4rem .65rem; margin-bottom:.4rem; }
+    #receiving-queue #rq-counter-result { margin-top:.7rem; padding:.7rem 0 .15rem; border-top:1px solid #c6d2c2; }
+    #receiving-queue #rq-counter-request { font-size:1.22rem; line-height:1.2; }
+    #receiving-queue #rq-counter-result .rq-btn { margin-top:.5rem; }
+    #receiving-queue .rq-confirm { margin-top:.85rem; padding-top:.65rem; border-top:1px solid #d1d8c9; }
+    #receiving-queue #rq-submit { margin-top:.35rem; }
+    #rq-trace { margin:.65rem 0; padding:clamp(.65rem,2vw,1rem); background:#fffdf4; border:1px solid #c0c8b6; }
+    #rq-trace .rq-itinerary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr)); gap:.28rem; margin:.6rem 0 .85rem; }
+    #rq-trace .rq-stop { text-align:left; background:transparent; border:0; border-top:2px solid #abb7a9; padding:.3rem .15rem; cursor:pointer; font-size:.82rem; }
+    #rq-trace .rq-stop[aria-current="step"] { border-color:#205740; color:#16482f; background:#ecf0e3; font-weight:700; }
+    #rq-trace-title { margin:.2rem 0; font:500 1.4rem/1.15 Georgia,serif; color:#223c32; }
+    #rq-trace-title:focus-visible { outline:2px solid #96631c; outline-offset:2px; }
+    #rq-trace small { display:block; font-size:.78rem; font-weight:400; color:#4e6156; }
+    #rq-trace table th:first-child { text-align:left; }
+    #rq-trace .rq-trace-controls { display:flex; flex-wrap:wrap; gap:.35rem .6rem; margin-top:.65rem; }
+    #rq-trace .rq-trace-controls button:disabled { cursor:default; }
+    #rq-trace-ticket ul { padding-left:1.2rem; }
+    #rq-trace-ticket li { margin:.25rem 0; }
+    #receiving-queue .rq-receipts { background:#edf1e7; border-bottom:1px solid #bbc8b8; }
+    #receiving-queue #rq-feedback:not(:empty) { margin:.5rem 0; font-weight:650; overflow-wrap:anywhere; }
+    #receiving-queue [data-error="true"] { color:#88451d; }
+    #receiving-queue .rq-receipts select { max-width:48rem; }
+    #receiving-queue #rq-affected { margin-top:.5rem; display:grid; gap:.3rem; justify-items:start; }
+    #receiving-queue #rq-affected ol { padding-left:1.2rem; max-height:13rem; overflow-y:auto; }
+    #receiving-queue #rq-affected details { width:100%; }
+    #receiving-queue .rq-extra { margin:.65rem 0; }
+    #rq-agreements { margin-top:1rem; border-top:2px solid #49714e; overflow-wrap:anywhere; }
+    #rq-agreements h4 { margin:.7rem 0 .25rem; }
+    #rq-agreements .rq-agreement-tools { display:flex; align-items:end; flex-wrap:wrap; gap:.4rem .7rem; }
+    #rq-agreements .rq-agreement-tools > div { flex:1 1 17rem; min-width:0; }
+    #rq-agreement-report { margin-top:.8rem; padding:.8rem clamp(.65rem,2vw,1rem); border:1px solid #bbc8b8; background:#fffdf4; }
+    #rq-agreement-report table { width:100%; margin:.5rem 0; border-collapse:collapse; }
+    #rq-agreement-report :is(th,td) { text-align:right; padding:.35rem .25rem; border-bottom:1px solid #ccd4c6; }
+    #rq-agreement-report th:first-child { text-align:left; }
+    #rq-agreement-report small { display:block; font-size:.8rem; font-weight:400; color:#4e6156; }
+    #rq-agreement-report details { margin:.5rem 0; }
+    #rq-agreement-report ul { padding-left:1.3rem; }
+    #rq-agreement-report li { margin:.25rem 0; }
+    #rq-agreement-order { padding-top:.6rem; border-top:1px solid #c6d2c2; }
+    @media (max-width:680px) {
+      #receiving-queue .rq-split { grid-template-columns:minmax(0,1fr); }
+      #receiving-queue .rq-left { border-right:0; border-bottom:1px solid #bbc8b8; }
+      #receiving-queue #rq-shipments { max-height:15rem; }
+      #receiving-queue .rq-mode { margin-left:0; width:100%; }
+      #receiving-queue .rq-tally { text-align:left; }
+    }
+  </style>
+  <div class="rq-head">
+    <div><h2 id="rq-title">Receiving queue</h2><p>Which incoming shipment could cover the most store orders?</p></div>
+    <div><strong class="rq-tally" id="rq-ready">–</strong><span id="rq-ready-label">orders ready from recorded stock</span></div>
+  </div>
+  <div class="rq-tools">
+    <fieldset><legend>Ship by</legend>
+      <button type="button" class="rq-btn" data-rq-window="week" aria-pressed="true">Dec 14–20</button>
+      <button type="button" class="rq-btn" data-rq-window="extended" aria-pressed="false">Through Dec 28</button>
+    </fieldset>
+    <button type="button" class="rq-link" id="rq-refresh">Refresh queue</button>
+    <p id="rq-mode" class="rq-mode"></p>
+  </div>
+  <p id="rq-status" role="status" class="rq-muted">Reading inbound shipments…</p>
+  <div class="rq-split" id="rq-body" hidden>
+    <section class="rq-left" aria-labelledby="rq-inbound">
+      <div class="rq-filter"><h3 id="rq-inbound" tabindex="-1">Inbound shipments</h3>
+        <p id="rq-improving" class="rq-muted"></p>
+        <label for="rq-search">Find a supplier, item or shipment</label><input id="rq-search" type="search" placeholder="Search incoming shipments" autocomplete="off">
+        <label class="rq-check"><input id="rq-filter" type="checkbox"> Include shipments with no net gain</label>
+      </div>
+      <ul id="rq-shipments" aria-label="Incoming shipments ranked by net additional orders"></ul>
+      <p class="rq-filter rq-muted" id="rq-empty" hidden></p>
+    </section>
+    <section class="rq-detail" aria-labelledby="rq-supplier">
+      <h3 id="rq-supplier" tabindex="-1">Select a shipment</h3>
+      <div id="rq-shipment-body" hidden>
+        <p class="rq-meta" id="rq-shipment-id"></p>
+        <div class="rq-forecast"><strong id="rq-projection"></strong><p class="rq-muted" id="rq-assumptions"></p>
+          <details id="rq-store-detail"><summary id="rq-store-count"></summary><ul id="rq-stores" class="rq-stores"></ul></details>
+          <button type="button" class="rq-link" id="rq-compare">Compare store promises for this shipment</button>
+        </div>
+        <form id="rq-form" class="rq-form">
+          <fieldset id="rq-inputs"><h4>Record a delivery</h4>
+            <label for="rq-line">Shipment line</label><select id="rq-line" required></select>
+            <p class="rq-meta" id="rq-balance"></p>
+            <div class="rq-grid">
+              <div><label for="rq-qty">Units received</label><input id="rq-qty" type="number" min="1" step="1" inputmode="numeric" aria-describedby="rq-target-note" required><p class="rq-meta" id="rq-target-note" hidden></p></div>
+              <div><label for="rq-lot">Warehouse lot ID</label><input id="rq-lot" type="text" maxlength="64" required autocomplete="off" spellcheck="false"></div>
+              <div><label for="rq-arrival">Date received</label><input id="rq-arrival" type="date" required></div>
+              <div><label for="rq-expiry">Lot expiry</label><input id="rq-expiry" type="date" required></div>
+            </div>
+            <button class="rq-btn rq-preview-action" type="button" id="rq-preview" aria-controls="rq-preview-result">Preview pallet expiry</button>
+            <p id="rq-preview-status" role="status" class="rq-meta"></p>
+            <section id="rq-preview-result" aria-labelledby="rq-preview-title" hidden>
+              <h4 id="rq-preview-title">Pallet expiry preview</h4><p id="rq-preview-basis"></p>
+              <table aria-label="Order coverage by pallet expiry"><thead><tr><th scope="col">Expiry used</th><th scope="col">Orders covered</th></tr></thead>
+                <tbody id="rq-preview-counts"></tbody></table>
+              <p id="rq-preview-stock" class="rq-meta"></p><p id="rq-preview-order"></p>
+              <div id="rq-preview-impact"></div><div id="rq-preview-others"></div>
+              <details id="rq-counter"><summary>Make a supplier counteroffer</summary>
+                <div class="rq-counter-controls">
+                  <div><label for="rq-later-expiry">Later expiry the supplier can offer</label><input type="date" id="rq-later-expiry"></div>
+                  <button type="button" class="rq-btn" id="rq-counter-find" aria-controls="rq-counter-result">Find minimum quantity</button>
+                </div>
+                <p id="rq-counter-status" role="status" class="rq-meta"></p>
+                <section id="rq-counter-result" aria-labelledby="rq-counter-request" hidden>
+                  <h4 id="rq-counter-request"></h4><p id="rq-counter-keep"></p>
+                  <p id="rq-counter-coverage"></p><p id="rq-counter-basis" class="rq-meta"></p>
+                  <p id="rq-counter-promises" class="rq-meta"></p>
+                  <p id="rq-counter-witness"></p><div id="rq-counter-orders"></div>
+                  <button type="button" class="rq-btn" id="rq-trace-button" aria-expanded="false" aria-controls="rq-trace" hidden>Trace this pack</button>
+                  <p id="rq-trace-reason" class="rq-meta" hidden></p>
+                  <section id="rq-trace" aria-label="Counteroffer pick ticket trace" hidden>
+                    <strong id="rq-trace-caption"></strong>
+                    <nav id="rq-trace-stops" class="rq-itinerary" aria-label="Orders in the pack trace"></nav>
+                    <p id="rq-trace-position" class="rq-meta"></p>
+                    <h5 id="rq-trace-title" tabindex="-1" aria-describedby="rq-trace-position"></h5>
+                    <p id="rq-trace-summary"></p>
+                    <table aria-label="Component picks with one fewer later-dated pack and with the counteroffer">
+                      <thead><tr><th scope="col">Lot expiry</th><th scope="col" id="rq-trace-before"></th><th scope="col" id="rq-trace-after"></th></tr></thead>
+                      <tbody id="rq-trace-rows"></tbody>
+                    </table>
+                    <details id="rq-trace-ticket">
+                      <summary>Full projected pick ticket</summary>
+                      <p id="rq-trace-order-lines"></p>
+                      <ul id="rq-trace-picks"></ul>
+                    </details>
+                    <div class="rq-trace-controls">
+                      <button type="button" class="rq-btn" id="rq-trace-prev">Previous ticket</button>
+                      <button type="button" class="rq-btn" id="rq-trace-next">Next ticket</button>
+                    </div>
+                  </section>
+                  <button type="button" class="rq-btn" id="rq-agreement-save" hidden>Save agreed split</button>
+                  <button type="button" class="rq-btn" id="rq-counter-prepare" hidden>Prepare first receipt</button>
+                  <p id="rq-agreement-save-status" role="status" class="rq-meta"></p>
+                  <button type="button" class="rq-link" id="rq-agreement-open" hidden>Open saved agreement</button>
+                </section>
+              </details>
+            </section>
+            <div class="rq-confirm"><p class="rq-meta">Confirmation requires a distinct warehouse lot ID for each receipt.</p>
+              <p id="rq-split-note" role="status" hidden></p>
+              <button class="rq-btn rq-primary" type="submit" id="rq-submit">Confirm receipt</button></div>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+  </div>
+  <button type="button" id="rq-return-recovery" class="rq-link" hidden>Return to order recovery</button>
+  <section id="rq-agreements" class="rq-receipts" aria-labelledby="rq-agreements-title">
+    <h3 id="rq-agreements-title">Supplier agreements</h3>
+    <p id="rq-agreement-list-status" role="status" class="rq-meta"></p>
+    <button id="rq-agreement-retry" type="button" class="rq-link" hidden>Reload agreements</button>
+    <div id="rq-agreement-controls" class="rq-agreement-tools" hidden>
+      <div><label for="rq-agreement-select">Saved split</label><select id="rq-agreement-select"></select></div>
+      <button id="rq-agreement-verify" type="button" class="rq-btn" aria-controls="rq-agreement-report">Verify against receipts</button>
+    </div>
+    <p id="rq-agreement-check-status" role="status" class="rq-meta"></p>
+    <article id="rq-agreement-report" aria-labelledby="rq-agreement-outcome" hidden>
+      <h4 id="rq-agreement-outcome"></h4><p id="rq-agreement-terms"></p>
+      <table aria-label="Agreed and recorded quantities by expiry">
+        <thead><tr><th scope="col">Expiry</th><th scope="col">Agreed</th><th scope="col">Received</th></tr></thead>
+        <tbody id="rq-agreement-rows"></tbody>
+      </table>
+      <p id="rq-agreement-balance"></p><p id="rq-agreement-other-lines" class="rq-meta" hidden></p>
+      <details id="rq-agreement-lots"><summary>Receipts counted</summary><ul id="rq-agreement-receipts"></ul></details>
+      <h4 id="rq-agreement-order" tabindex="-1"></h4><p id="rq-agreement-order-status"></p>
+      <p id="rq-agreement-dispatch"></p>
+      <p id="rq-agreement-component" class="rq-meta" hidden></p>
+      <p id="rq-agreement-coverage" class="rq-meta"></p>
+      <details id="rq-agreement-ticket"><summary>Current warehouse pick ticket</summary>
+        <p id="rq-agreement-lines"></p><ul id="rq-agreement-picks"></ul>
+      </details>
+      <section id="rq-backup-evidence" hidden aria-labelledby="rq-backup-title">
+        <h4 id="rq-backup-title">Backup supplier receipts</h4><ul id="rq-backup-list"></ul>
+      </section>
+      <button id="rq-agreement-recover" type="button" class="rq-btn" aria-controls="rq-recovery-choices" hidden>Recover the missing pack</button>
+      <p id="rq-agreement-recovery-status" role="status" class="rq-meta"></p>
+      <div id="rq-recovery-choices" hidden>
+        <label for="rq-recovery-options">Alternate shipment line</label><select id="rq-recovery-options"></select>
+        <p id="rq-recovery-plan"></p><button type="button" id="rq-recovery-prepare" class="rq-btn">Open in receiving</button>
+      </div>
+    </article>
+  </section>
+  <div id="rq-receipt-section" class="rq-receipts" hidden>
+    <h3>Receipt register</h3>
+    <p id="rq-feedback" role="status" aria-live="polite"></p>
+    <div id="rq-records" hidden><label for="rq-history">Recorded lots</label>
+      <select id="rq-history"></select><p class="rq-meta" id="rq-provenance"></p>
+      <div id="rq-affected"></div>
+      <details class="rq-extra"><summary>Check a repeated entry</summary>
+        <p class="rq-muted">Send the selected receipt again with the same lot and quantity to check its existing record.</p>
+        <button type="button" class="rq-link" id="rq-repeat">Resubmit this receipt</button>
+      </details>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to review inbound shipments.</noscript>
+  <script>
+  (() => {
+    function start() {
+      const panel = document.getElementById('receiving-queue');
+      const ui = id => document.getElementById('rq-'+id);
+      const fixture = document.getElementById('receiving-source');
+      const offline = Boolean(fixture);
+      const dateFormat = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+      const date = value => value ? dateFormat.format(new Date(value+'T00:00:00Z')) : 'unknown';
+      const count = (n,unit) => n+' '+unit+(n===1?'':'s');
+      const shortId = id => id.slice(-8);
+      const stockConfig = windowName => ({window:windowName,packs:0,protect:'',earlier:''});
+      const replaySource = offline ? JSON.parse(document.getElementById('recovery-source').textContent) : null;
+      const inbound = offline ? JSON.parse(fixture.textContent) : null;
+      const knownShipments = new Map((inbound || []).map(s => [s.id,s]));
+      let windowName = 'week', queue, selectedId = '', lastFormId = '', lotId = '';
+      let version = 0, proofVersion = 0, saving = false, current = false;
+      let pendingHandoff = null;
+      let draftEdited=false, draftVersion=0;
+      let expiryChecklist=null, previewVersion=0, checklistEpoch=0;
+      let previewDraft=null, counterVersion=0, counterResult=null, remainingSplit=null;
+      let traceIndex=0;
+      let agreements=[], agreementIntent=null, listVersion=0, checkVersion=0;
+      let recoveryOptions=null, recoveryDraft=null, recoveryNavigation=0;
+      let receipts = [], stockPlan = null, lastReceipt;
+      ui('mode').textContent = offline ? (offlineReceivingStore() ?
+        'Offline rehearsal. Receipts stay in this browser tab.' : 'Offline rehearsal. Receipts last until this page reloads.') :
+        'Live SCO warehouse. Confirming a receipt records inventory.';
+      function elem(tag,text,style) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        if (style) element.className = style;
+        return element;
+      }
+      function button(text,style,action) {
+        const node=elem('button',text,style);
+        node.type='button'; node.onclick=action;
+        return node;
+      }
+      function feedback(text, error=false) {
+        ui('receipt-section').hidden=false;
+        ui('feedback').dataset.error=String(error);
+        ui('feedback').textContent=text;
+      }
+      function selected() { return queue?.shipments.find(s => s.id===selectedId); }
+      function lockInputs() {
+        ui('inputs').disabled=saving || !current;
+        for (const b of panel.querySelectorAll('[data-rq-window],#rq-refresh,#rq-search,#rq-filter,#rq-shipments button,#rq-history,#rq-repeat')) b.disabled=saving;
+      }
+      function balance() {
+        const line=selected()?.lines.find(l => l.id===ui('line').value);
+        ui('balance').textContent=line ? line.qty+' shipped · '+line.received+' recorded · '+line.remaining+' remaining' : '';
+      }
+      function clearProposal() {
+        recoveryDraft=null;expiryChecklist=null;clearPreview();clearSplit();
+        ui('target-note').textContent='';ui('target-note').hidden=true;
+      }
+      function clearPreview() {
+        ++previewVersion;
+        previewDraft=null;clearCounter();
+        ui('counter').open=false;ui('later-expiry').value='';
+        ui('preview').disabled=false;
+        ui('preview-result').hidden=true;
+        ui('preview-status').textContent='';
+      }
+      function clearCounter() {
+        ++counterVersion;counterResult=null;
+        agreementIntent=null;
+        ui('agreement-save-status').textContent='';ui('agreement-open').hidden=true;
+        ui('trace').hidden=true;ui('trace-ticket').open=false;
+        ui('trace-button').setAttribute('aria-expanded','false');
+        ui('counter-result').hidden=true;ui('counter-find').disabled=false;
+        ui('counter-status').textContent='';
+      }
+      function clearSplit() {
+        remainingSplit=null;
+        ui('split-note').hidden=true;ui('split-note').textContent='';
+      }
+      function showShipment() {
+        const shipment = selected();
+        ui('shipment-body').hidden=!shipment;
+        ui('supplier').textContent=shipment?.supplier || 'Select a shipment';
+        if (!shipment) {lastFormId='';draftEdited=false;clearProposal();return;}
+        ui('shipment-id').textContent='ETA '+date(shipment.eta)+' · Shipment '+shipment.id;
+        const projected=queue.ready+shipment.gain;
+        ui('projection').textContent=projected+' of '+queue.total+' orders covered if this shipment arrives';
+        ui('assumptions').textContent='Assumes all outstanding units arrive '+date(shipment.availableOn)+' with expiry '+date(queue.assumedExpiry)+'. Each shipment is evaluated separately.';
+        ui('store-count').textContent=count(shipment.gained.length,'order')+' gained · '+count(shipment.lost.length,'order')+' lost';
+        ui('store-detail').hidden=!shipment.gained.length && !shipment.lost.length;
+        ui('stores').replaceChildren();
+        for (const [kind,rows] of [['Gains coverage',shipment.gained],['Loses coverage',shipment.lost]]) {
+          for (const row of rows) ui('stores').append(elem('li',kind+' · '+row.customer+' · '+date(row.shipDate)+' · '+shortId(row.id)));
+        }
+        const previousLine=ui('line').value;
+        const same=lastFormId===shipment.id;
+        if (!same) {
+          ui('form').reset();draftEdited=false;clearProposal();
+          ui('store-detail').open=false;
+        }
+        ui('line').replaceChildren();
+        for (const line of shipment.lines) {
+          const option=elem('option',line.name+' · '+line.remaining+' of '+line.qty+' outstanding');
+          option.value=line.id;
+          option.disabled=line.unit.toLowerCase()!=='each';
+          ui('line').append(option);
+        }
+        const preferred=shipment.lines.find(l => same && l.id===previousLine) ||
+          shipment.lines.find(l => l.remaining>0 && l.unit.toLowerCase()==='each');
+        if (preferred) ui('line').value=preferred.id;
+        ui('arrival').min=shipment.shippedOn>'2026-12-12'?shipment.shippedOn:'2026-12-12';
+        lastFormId=shipment.id;
+        balance();
+      }
+      function showShipments() {
+        if (!queue) return;
+        const query=ui('search').value.trim().toLowerCase();
+        const items=queue.shipments.filter(s => {
+          const match=!query || [s.supplier,s.id,...s.lines.map(l => l.name+' '+l.part)].join(' ').toLowerCase().includes(query);
+          return match && (s.gain>0 || ui('filter').checked);
+        });
+        if (!items.some(s => s.id===selectedId)) selectedId=items[0]?.id || '';
+        const list=ui('shipments'), oldScroll=list.scrollTop;
+        const focused=list.contains(document.activeElement);
+        list.replaceChildren();
+        for (const item of items) {
+          const row=elem('li','');
+          const control=button('','',() => {
+            clearProposal();
+            selectedId=item.id; showShipments();
+            if (window.matchMedia('(max-width:680px)').matches) ui('supplier').focus();
+          });
+          control.dataset.rqShipment=item.id;
+          if (item.id===selectedId) control.setAttribute('aria-current','true');
+          const name=elem('span','');
+          name.append(elem('strong',item.supplier),elem('small','ETA '+date(item.eta)+' · '+shortId(item.id)));
+          control.append(name,elem('span',(item.gain>0?'+':'')+count(item.gain,'order'),'rq-gain'));
+          row.append(control);list.append(row);
+        }
+        list.scrollTop=oldScroll;
+        if (focused) list.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+        ui('empty').hidden=items.length>0;
+        ui('empty').textContent=query ? (ui('filter').checked ? 'No shipments match this search.' :
+          'No matching shipment adds orders in this window. Include shipments with no net gain to search every delivery.') : queue.shipments.length ?
+          'No pending shipment adds orders in this window. Include shipments with no net gain to see the remaining deliveries.' :
+          'All shipment lines have been received.';
+        showShipment();
+        lockInputs();
+      }
+      function addOrder(row) {
+        const b=button(row.customer+' · '+date(row.shipDate)+' · '+shortId(row.id),'rq-link',() => {
+          window.dispatchEvent(new CustomEvent('holiday-open-stock-order',{detail:{window:windowName,orderId:row.id}}));
+        });
+        b.dataset.rqOrder=row.id;
+        return b;
+      }
+      function showPicks() {
+        const dest=ui('affected'); dest.replaceChildren();
+        const receipt=receipts.find(r => r.lotId===lotId);
+        if (!receipt) return;
+        const original=knownShipments.get(receipt.shipmentId);
+        let component=original?.lines.find(line => line.id===receipt.lineId)?.name;
+        if (!component && stockPlan) {
+          for (const order of stockPlan.orders) {
+            component=order.picks.concat(order.shortages).find(item => item.part===receipt.part)?.name;
+            if (component) break;
+          }
+        }
+        ui('provenance').textContent=[original?.supplier,component ? component+' ('+receipt.part+')' : receipt.part,
+          count(receipt.qty,'unit')+' received '+date(receipt.receivedOn),'Expires '+date(receipt.expiry),
+          'Shipment line '+receipt.lineId].filter(Boolean).join(' · ');
+        if (!stockPlan) { dest.append(elem('p','Reading physical picks for this lot…','rq-muted'));return; }
+        const picks=stockPlan.orders.filter(o => o.ready && o.picks.some(p => p.lotId===lotId && p.shipmentId===receipt.shipmentId));
+        if (!picks.length) {
+          const first=windowName==='week'?'2026-12-14':'2026-12-11', end=windowName==='week'?'2026-12-20':'2026-12-28';
+          const potential=receipt.receivedOn>first?receipt.receivedOn:first;
+          const days=Math.round((Date.parse(receipt.expiry)-Date.parse(potential))/86400000);
+          let reason='';
+          if (receipt.receivedOn>end) reason=' It arrived after '+date(end)+', the final ship date in this window.';
+          else if (days<22) reason=' On '+date(potential)+(potential===receipt.receivedOn?', the receipt date,':', the first ship date in this window,')+
+            (days>0?' the lot had '+count(days,'day')+' of shelf life left.':days===0?' the lot expired.':' the lot had already expired.')+
+            ' Shipping requires at least 22 days.';
+          dest.append(elem('p','No ready order in this window picks from this lot.'+reason,'rq-muted'));
+          return;
+        }
+        const last=picks[picks.length-1];
+        const link=addOrder(last);
+        link.textContent='Open pick ticket · '+link.textContent;
+        dest.append(elem('strong',count(picks.length,'order')+' picking from this lot'),link);
+        if (picks.length>1) {
+          const rest=elem('details',''), list=elem('ol','');
+          rest.append(elem('summary','See the other '+count(picks.length-1,'pick ticket')));
+          for (const row of picks.slice(0,-1)) {
+            const li=elem('li','');li.append(addOrder(row));list.append(li);
+          }
+          rest.append(list);dest.append(rest);
+        }
+      }
+      function showHistory() {
+        ui('records').hidden=!receipts.length;
+        ui('receipt-section').hidden=!receipts.length && !ui('feedback').textContent;
+        if (!receipts.length) return;
+        if (!receipts.some(r => r.lotId===lotId)) lotId=receipts[receipts.length-1].lotId;
+        const select=ui('history');select.replaceChildren();
+        for (const r of [...receipts].reverse()) {
+          const option=elem('option',r.lotId+' · '+r.qty+' units · '+date(r.receivedOn));
+          option.value=r.lotId;select.append(option);
+        }
+        select.value=lotId;
+        showPicks();
+      }
+      async function refreshPicks() {
+        const id=++proofVersion;
+        stockPlan=null;showHistory();
+        if (!receipts.length) return;
+        try {
+          if (offline) {
+            stockPlan=planWithPromises(inspectionAdjustedStock(replaySource),readOfflineReceipts(),readOfflinePromises(),windowName);
+          } else {
+            const reply=await fetch('/csp/holiday/recovery/plan?'+new URLSearchParams(stockConfig(windowName)),{cache:'no-store'});
+            if (!reply.ok) throw new Error();
+            const plan=await reply.json();
+            if (id!==proofVersion) return;
+            stockPlan=plan;
+          }
+          showPicks();
+        } catch {
+          if (id===proofVersion) ui('affected').textContent='Pick tickets could not be loaded. Refresh the queue to try again.';
+        }
+      }
+      async function refresh(keepShipment=false,background=false) {
+        const turn=++version;
+        ++proofVersion;
+        if (!ui('agreement-report').hidden || ui('agreement-verify').disabled) {
+          clearAgreementCheck('Stock may have changed. Verify the saved split again for the current ticket.');
+        }
+        clearPreview();
+        current=false; stockPlan=null;
+        lockInputs();
+        if (!background) ui('status').textContent='Reading inbound shipments…';
+        ui('affected').replaceChildren();
+        for (const b of panel.querySelectorAll('[data-rq-window]')) b.setAttribute('aria-pressed',String(b.dataset.rqWindow===windowName));
+        try {
+          let next;
+          if (offline) next=rankReceivingQueue(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),windowName,readOfflinePromises());
+          else {
+            const reply=await fetch('/csp/holiday/receiving/queue?window='+windowName,{cache:'no-store'});
+            if (!reply.ok) throw new Error();
+            next=await reply.json();
+          }
+          if (turn!==version) return;
+          queue=next;current=true;
+          for (const shipment of queue.shipments) knownShipments.set(shipment.id,shipment);
+          receipts=queue.receipts;
+          ui('ready').textContent=queue.ready+' / '+queue.total;
+          const windowLabel=panel.querySelector('[data-rq-window="'+windowName+'"]').textContent;
+          ui('ready-label').textContent='orders ready from recorded stock · Ship dates: '+windowLabel;
+          ui('improving').textContent=queue.improving+' of '+count(queue.shipments.length,'shipment')+' could add complete orders.';
+          if ((keepShipment || remainingSplit?.firstConfirmed) && lastReceipt && queue.shipments.find(s => s.id===lastReceipt.shipmentId)?.gain<=0) ui('filter').checked=true;
+          ui('body').hidden=false;
+          showShipments();
+          ui('status').textContent='';
+          const secondReady=stageSecondReceipt();
+          await refreshPicks();
+          if (secondReady && !background && !saving && turn===version) ui('lot').focus();
+          return secondReady;
+        } catch {
+          if (turn!==version) return;
+          ui('status').textContent='Could not refresh the receiving queue.'+(queue?' The previous ranking is displayed.':'')+' Use Refresh queue to try again.';
+          ui('affected').textContent='Refresh the queue to see current pick tickets.';
+        } finally {
+          if (turn===version) lockInputs();
+        }
+      }
+      function appendOrders(dest,label,orders) {
+        if (!orders.length) return;
+        const detail=elem('details',''),list=elem('ul','','rq-stores');
+        detail.open=orders.length<=8;
+        for (const o of orders) list.append(elem('li',o.customer+' · '+date(o.shipDate)+' · '+shortId(o.id)));
+        detail.append(elem('summary',label+' · '+orders.length),list);dest.append(detail);
+      }
+      function renderPreview(result) {
+        const checklist=result.mode==='checklist';
+        ui('preview-basis').textContent=count(result.qty,'unit')+' on '+date(result.receivedOn)+' · '+
+          (checklist?'Receiving checklist for '+result.order.customer:'Recorded stock plus this pallet');
+        const rows=ui('preview-counts');rows.replaceChildren();
+        for (const [label,day,n] of [['Printed',result.expiry,result.offeredReady],['Planning assumption',result.referenceExpiry,result.referenceReady]]) {
+          const row=elem('tr','');
+          row.append(elem('td',label+' · '+date(day)),elem('td',n+' / '+result.total));rows.append(row);
+        }
+        ui('preview-stock').textContent='Recorded stock covers '+result.stockReady+' of '+result.total+' orders.'+
+          (checklist?' With this pallet alone, it would cover '+result.afterReceiptReady+'.':'');
+        const order=ui('preview-order');order.hidden=!result.order;
+        if (result.order) {
+          order.textContent=result.order.customer+' · '+
+            (result.referenceCovered===result.offeredCovered?(result.offeredCovered?'covered':'short')+' with either expiry':
+            (result.offeredCovered?'gains':'loses')+' coverage with the printed expiry')+'.';
+        }
+        const impact=ui('preview-impact');impact.replaceChildren();
+        for (const [label,orders] of [['Orders losing coverage',result.lost],['Orders gaining coverage',result.gained],
+            ['Saved promises with larger shortages',result.affectedPromises]]) {
+          appendOrders(impact,label,orders);
+        }
+        if (!impact.childElementCount) impact.append(elem('p','The same store orders keep coverage with either expiry.'));
+        const others=ui('preview-others');others.replaceChildren();
+        if (result.otherLines.length) {
+          const detail=elem('details',''),list=elem('ul','','rq-stores');
+          for (const line of result.otherLines) list.append(elem('li',line.qty+' × '+line.name+' · '+line.supplier+' · '+date(line.availableOn)));
+          detail.append(elem('summary','Other checklist lines assumed · '+result.otherLines.length),
+            elem('p','These units use the planning expiry of '+date(result.referenceExpiry)+'.','rq-meta'),list);others.append(detail);
+        }
+        ui('preview-result').hidden=false;
+      }
+      async function postPreview(route,payload,fallback) {
+        const reply=await fetch('/csp/holiday/receiving/'+route,{method:'POST',cache:'no-store',
+          headers:{'Content-Type':'application/json','X-Holiday-Receiving':'1'},body:JSON.stringify(payload)});
+        if (!reply.ok) {
+          const error=await reply.json().catch(()=>({}));
+          throw new Error(error.message || fallback);
+        }
+        return reply.json();
+      }
+      function clearAgreementCheck(message='') {
+        ++checkVersion;
+        recoveryOptions=null;
+        ui('recovery-choices').hidden=true;ui('agreement-recover').disabled=false;
+        ui('agreement-recovery-status').textContent='';
+        ui('agreement-report').hidden=true;ui('agreement-verify').disabled=false;
+        ui('agreement-check-status').textContent=message;
+      }
+      function showAgreements(preferredId) {
+        const select=ui('agreement-select'),previous=select.value;
+        select.replaceChildren();
+        for (const agreement of agreements) {
+          const option=elem('option',agreement.supplier+' · '+agreement.name+' · '+date(agreement.receivedOn)+' · '+shortId(agreement.id));
+          option.value=agreement.id;select.append(option);
+        }
+        select.value=agreements.some(a=>a.id===preferredId)?preferredId:(agreements[0]?.id || '');
+        if (previous!==select.value) clearAgreementCheck();
+        ui('agreement-controls').hidden=!agreements.length;
+        ui('agreement-list-status').textContent=agreements.length?'':'No supplier agreements saved.';
+        ui('agreement-retry').hidden=true;
+      }
+      async function loadAgreements() {
+        const request=++listVersion;
+        try {
+          let rows;
+          if (offline) rows=readOfflineAgreements();
+          else {
+            const response=await fetch('/csp/holiday/receiving/agreements',{cache:'no-store'});
+            if (!response.ok) throw new Error();
+            rows=(await response.json()).agreements;
+          }
+          if (request!==listVersion) return;
+          const selectedId=ui('agreement-select').value;
+          agreements=rows;showAgreements(selectedId);
+        } catch {
+          if (request!==listVersion) return;
+          ui('agreement-list-status').textContent='Could not load the saved agreements.';
+          ui('agreement-retry').hidden=false;
+        }
+      }
+      async function saveAgreement() {
+        const result=counterResult, last=result?.trace?.steps.at(-1);
+        if (result?.trace?.status!=='linked' || !last || !previewDraft) return;
+        if (!agreementIntent) {
+          agreementIntent={id:crypto.randomUUID(),draft:{...previewDraft,laterExpiry:result.laterExpiry},
+            expected:{printedQty:result.split.printedQty,laterQty:result.split.laterQty,ready:result.split.ready,
+              orderId:last.order.id,ticket:last.ticket,otherLines:result.otherLines,baselineLotIds:result.baselineLotIds}};
+        }
+        const intent=agreementIntent, status=ui('agreement-save-status');
+        ui('agreement-save').disabled=true;status.textContent='Saving the agreed split…';
+        try {
+          let reply;
+          if (offline) {
+            const saved=readOfflineAgreements();
+            reply=saveSupplierAgreement(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),readOfflinePromises(),saved,intent);
+            if (!reply.duplicate) writeOfflineAgreements([...saved,reply.agreement]);
+          } else reply=await postPreview('agreements',intent,'Could not save the agreement. Review the current counteroffer.');
+          ++listVersion;
+          agreements=[reply.agreement,...agreements.filter(a=>a.id!==reply.agreement.id)];showAgreements(reply.agreement.id);
+          if (intent===agreementIntent) {
+            ui('agreement-open').dataset.agreement=reply.agreement.id;
+            status.textContent='Agreed split saved. You can verify it as lots arrive.';ui('agreement-open').hidden=false;
+          }
+          loadAgreements();
+        } catch (error) {
+          if (intent===agreementIntent) {
+            status.textContent=error instanceof TypeError && !offline?'Could not verify the save. Retry this agreed split.':error.message;
+            ui('agreement-save').disabled=false;
+          }
+        }
+      }
+      function renderAgreementReport(report) {
+        const a=report.agreement;
+        const outcome={awaiting:'Awaiting receipts',partial:'Partial delivery',met:'Agreed split covered',variance:'Delivery differs from the agreement'};
+        ui('agreement-outcome').textContent=outcome[report.status];
+        ui('agreement-terms').textContent=a.supplier+' · '+a.name+' · Due '+date(a.receivedOn);
+        const rows=ui('agreement-rows');rows.replaceChildren();
+        function row(label,target,recorded) {
+          const tr=elem('tr',''), th=elem('th',label);th.scope='row';
+          tr.append(th,elem('td',String(target)),elem('td',String(recorded)));rows.append(tr);
+        }
+        row(date(a.expiry)+' to before '+date(a.laterExpiry),a.printedQty,report.printedQty);
+        row(date(a.laterExpiry)+' or later',a.laterQty,report.laterQty);
+        if (report.shortDatedQty) row('Before '+date(a.expiry),0,report.shortDatedQty);
+        row('Total units',a.qty,report.receivedQty);
+        const details=[];
+        if (report.missingQty) details.push(count(report.missingQty,'unit')+' outstanding');
+        if (report.excessQty) details.push(count(report.excessQty,'extra unit')+' received');
+        if (report.laterShort) details.push(report.status==='variance'?
+          a.supplier+' delivered '+count(report.laterShort,'fewer later-dated unit')+' by the agreed date.':
+          count(report.laterShort,'later-dated unit')+' still needed to meet the agreed date');
+        if (report.shortDatedQty) details.push(count(report.shortDatedQty,'unit')+' below the agreed expiry');
+        if (report.lateQty) details.push(count(report.lateQty,'unit')+' received after '+date(a.receivedOn));
+        ui('agreement-balance').textContent=details.length?details.join(' · '):'The recorded delivery meets the agreed quantity and expiry requirements.';
+        const other=ui('agreement-other-lines');other.hidden=!a.otherLines.length;
+        if (!other.hidden) other.textContent='The agreement also assumed '+a.otherLines.map(l=>l.qty+' × '+l.name+' from '+l.supplier).join(' and ')+'.';
+        const lots=ui('agreement-receipts');lots.replaceChildren();
+        for (const r of report.receipts) lots.append(elem('li',r.lotId+' · '+count(r.qty,'unit')+' · Received '+date(r.receivedOn)+' · Expires '+date(r.expiry)));
+        const lotDetails=ui('agreement-lots');lotDetails.hidden=!report.receipts.length;lotDetails.open=report.receipts.length>0 && report.receipts.length<=3;
+        const order=report.actualOrder;
+        ui('agreement-order').textContent=a.order.customer+' · '+date(a.order.shipDate);
+        let orderStatus='Order unavailable in the current warehouse plan.';
+        if (order) orderStatus=order.ready?'Ready to fulfill from recorded stock.':
+          'Short on recorded stock · '+order.shortages.map(s=>s.qty+' × '+s.name).join(', ')+'.';
+        const dispatch=report.dispatch;
+        if (dispatch.status==='shipped') orderStatus='Fulfilled · all '+count(dispatch.orderedQty,'unit')+' shipped.';
+        if (dispatch.status==='partial') orderStatus='Partially shipped · '+dispatch.shippedQty+' of '+count(dispatch.orderedQty,'unit')+'.';
+        ui('agreement-order-status').textContent=orderStatus;
+        ui('agreement-dispatch').textContent=dispatch.shipments.length?'Outbound · '+dispatch.shipments.map(s=>s.id+' · '+date(s.shippedOn)).join(' / '):
+          'No outbound shipment recorded.';
+        const component=ui('agreement-component'), unitPicks=order?.picks.filter(p=>p.part===a.part) || [];
+        component.hidden=!unitPicks.length;
+        if (unitPicks.length) component.textContent='Current pick for '+a.name+' · '+unitPicks.map(p=>count(p.qty,'unit')+
+          ' from warehouse lot '+p.lotId+' · Expires '+date(p.expiry)).join(' / ');
+        ui('agreement-coverage').textContent='Order '+shortId(a.order.id)+' · '+report.actualReady+' of '+report.total+' orders ready from stock · '+a.expectedReady+' projected in the agreement.';
+        const ticket=ui('agreement-ticket');ticket.open=false;ticket.hidden=!order;
+        if (order) {
+          ui('agreement-lines').textContent='Ordered · '+order.lines.map(l=>l.qty+' × '+l.name).join(', ');
+          const picks=ui('agreement-picks');picks.replaceChildren();
+          for (const p of order.picks) {
+            const li=elem('li',p.qty+' × '+p.name);
+            li.append(elem('small','Warehouse lot '+p.lotId+' · Expires '+date(p.expiry)));picks.append(li);
+          }
+          for (const s of order.shortages) picks.append(elem('li','Short '+s.qty+' × '+s.name));
+        }
+        const backups=report.recoveryReceipts || [], list=ui('backup-list');
+        list.replaceChildren();ui('backup-evidence').hidden=!backups.length;
+        for (const r of backups) {
+          const li=elem('li',r.supplier+' · '+r.lotId+' · '+count(r.qty,'unit')+' · Received '+date(r.receivedOn)+' · Expires '+date(r.expiry));
+          const effect=r.orderRecovered?'Recovered '+a.order.customer+' when recorded.':'The order was still short when this lot was recorded.';
+          const direct=r.directPick?'The current ticket picks this lot.':(order?.ready?'The current ticket uses other warehouse lots.':'');
+          li.append(elem('small',effect+' '+r.readyBefore+' → '+r.readyAfter+' orders ready. '+direct));list.append(li);
+        }
+        const shortages=order?.shortages || [];
+        ui('agreement-recover').hidden=!(report.status==='variance' && dispatch.status==='none' && order && !order.ready &&
+          shortages.length===1 && shortages[0].part===a.part && shortages[0].qty===1);
+        ui('agreement-report').hidden=false;
+      }
+      async function findBackup() {
+        const a=agreements.find(row=>row.id===ui('agreement-select').value);
+        if (!a || ui('agreement-recover').hidden) return;
+        const request=++checkVersion, status=ui('agreement-recovery-status');
+        ui('agreement-recover').disabled=true;ui('recovery-choices').hidden=true;recoveryOptions=null;
+        status.textContent='Checking alternate shipments against recorded stock…';
+        try {
+          let report;
+          if (offline) report=findAgreementRecovery(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),readOfflinePromises(),a);
+          else {
+            const response=await fetch('/csp/holiday/receiving/agreements?'+new URLSearchParams({id:a.id,view:'recovery'}),{cache:'no-store'});
+            if (!response.ok) throw new Error('Could not load backup shipments. Try the recovery again.');
+            report=await response.json();
+          }
+          if (request!==checkVersion) return;
+          if (!report.options.length) {
+            status.textContent=report.status==='noOptions'?'No alternate shipment can recover this order with one pack while protecting the other orders.':
+              'The order or delivery has changed. Verify against receipts again.';
+            return;
+          }
+          recoveryOptions=report;
+          const options=ui('recovery-options');options.replaceChildren();
+          report.options.forEach((o,i)=>{
+            const opt=elem('option',o.supplier+' · '+count(o.remaining,'unit')+' remaining · '+date(o.availableOn)+' · Line '+shortId(o.lineId));
+            opt.value=String(i);options.append(opt);
+          });
+          renderBackupChoice();status.textContent='Choose an alternate shipment for '+a.order.customer+'.';
+          ui('recovery-choices').hidden=false;options.focus();
+        } catch(error) {
+          if (request===checkVersion) status.textContent=error.message;
+        } finally {
+          if (request===checkVersion) ui('agreement-recover').disabled=false;
+        }
+      }
+      function renderBackupChoice() {
+        const o=recoveryOptions?.options[ui('recovery-options').value];
+        if (!o) return;
+        ui('recovery-plan').textContent='Receiving one pack of '+o.name+' from '+o.supplier+' would cover '+recoveryOptions.order.customer+
+          ' and raise coverage from '+recoveryOptions.stockReady+' to '+o.projectedReady+' of '+recoveryOptions.total+
+          ' orders. The plan assumes receipt on '+date(o.availableOn)+' and expiry on '+date(o.expiry)+'.';
+      }
+      function openBackup() {
+        const a=agreements.find(row=>row.id===ui('agreement-select').value);
+        const o=recoveryOptions?.options[ui('recovery-options').value];
+        if (!a || !o || recoveryOptions.agreementId!==a.id) return;
+        openInbound({window:a.window,shipmentId:o.shipmentId,lineId:o.lineId,backup:{agreement:a,option:o}});
+      }
+      async function verifyAgreement() {
+        const id=ui('agreement-select').value;
+        if (!id) return;
+        clearAgreementCheck('Comparing warehouse receipts and current order picks…');
+        const request=checkVersion;
+        ui('agreement-verify').disabled=true;
+        try {
+          let report;
+          if (offline) {
+            const saved=readOfflineAgreements().find(a=>a.id===id);
+            if (!saved) throw new Error('This agreement is no longer available.');
+            report=verifySupplierAgreement(inspectionAdjustedStock(replaySource),readOfflineReceipts(),readOfflinePromises(),saved);
+          } else {
+            const response=await fetch('/csp/holiday/receiving/agreements?id='+encodeURIComponent(id),{cache:'no-store'});
+            if (!response.ok) throw new Error('Could not verify this agreement. Check the connection and try again.');
+            report=await response.json();
+          }
+          if (request!==checkVersion) return;
+          renderAgreementReport(report);
+          ui('agreement-check-status').textContent='Checked receipts, stock and outbound shipments.';
+        } catch (error) {
+          if (request===checkVersion) ui('agreement-check-status').textContent=error.message;
+        } finally {
+          if (request===checkVersion) ui('agreement-verify').disabled=false;
+        }
+      }
+      async function previewExpiry() {
+        clearPreview();
+        if (!current || saving) return;
+        const status=ui('preview-status'),shipment=selected();
+        const line=shipment?.lines.find(item=>item.id===ui('line').value);
+        if (!line || !line.remaining) {status.textContent='Choose a shipment line with units remaining.';return;}
+        for (const [id,label] of [['qty','a positive whole quantity'],['arrival','a valid receipt date'],['expiry','the expiry printed on the pallet']]) {
+          if (!ui(id).checkValidity()) {status.textContent='Enter '+label+' to preview this pallet.';ui(id).reportValidity();return;}
+        }
+        const qty=ui('qty').valueAsNumber;
+        if (qty>line.remaining) {status.textContent='Only '+count(line.remaining,'unit')+' remain on this line.';ui('qty').focus();return;}
+        const payload={window:windowName,shipmentId:shipment.id,lineId:line.id,qty,receivedOn:ui('arrival').value,expiry:ui('expiry').value,...expiryChecklist};
+        if (ui('lot').value) payload.lotId=ui('lot').value;
+        const request=previewVersion;
+        ui('preview').disabled=true;status.textContent='Comparing covered orders…';
+        try {
+          let result;
+          if (offline) {
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if (request!==previewVersion) return;
+            result=previewPalletExpiry(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),readOfflinePromises(),payload);
+          } else {
+            result=await postPreview('expiry-preview',payload,'Could not preview the expiry. Review the pallet details and try again.');
+          }
+          if (request!==previewVersion) return;
+          renderPreview(result);previewDraft=payload;status.textContent='Preview ready for '+date(result.expiry)+'.';
+        } catch (error) {
+          if (request===previewVersion) status.textContent=error instanceof TypeError && !offline?
+            'Could not reach the warehouse. Try the preview again.':error.message;
+        } finally {
+          if (request===previewVersion) ui('preview').disabled=false;
+        }
+      }
+      function traceLot(pick,fullId=false) {
+        if (pick.source==='laterOffer') return 'Later-dated supplier lot';
+        if (pick.source==='printedOffer') return 'Original supplier lot';
+        if (pick.source==='checklist') {
+          const line=counterResult.otherLines.find(row=>row.lineId===pick.lineId);
+          return line?'Expected from '+line.supplier:'Expected checklist lot';
+        }
+        return 'Warehouse lot '+(fullId?pick.lotId:shortId(pick.lotId));
+      }
+      function renderTraceStep(index) {
+        const trace=counterResult?.trace;
+        const step=trace?.steps[index];
+        if (!step) return;
+        traceIndex=index;
+        const stops=ui('trace-stops').children;
+        for (let i=0;i<stops.length;i++) {
+          if (i===index) stops[i].setAttribute('aria-current','step');
+          else stops[i].removeAttribute('aria-current');
+        }
+        const prev=trace.steps[index-1], next=trace.steps[index+1];
+        ui('trace-position').textContent='Projected ticket '+(index+1)+' of '+trace.steps.length+' · '+date(step.order.shipDate)+' · Order '+shortId(step.order.id);
+        ui('trace-title').textContent=step.order.customer;
+        const take=prev?'Uses one pack from the '+date(step.takes.expiry)+' lot freed by '+prev.order.customer+'.':
+          'Picks one more pack from the supplier lot expiring '+date(step.takes.expiry)+'.';
+        ui('trace-summary').textContent=take+' '+(next?'That frees one pack expiring '+date(step.releases.expiry)+' for '+next.order.customer+'.':
+          'That fills the last missing pack on this order.');
+        const rows=ui('trace-rows');rows.replaceChildren();
+        const allLots=new Map([...step.before.picks,...step.after.picks].map(p=>[p.lotId,p]));
+        function addRow(label,source,before,after) {
+          const tr=elem('tr',''), th=elem('th',label);
+          th.scope='row';if (source) th.append(elem('small',source));
+          tr.append(th,elem('td',String(before)),elem('td',String(after)));rows.append(tr);
+        }
+        for (const pick of allLots.values()) {
+          const qty=snapshot=>snapshot.picks.find(p=>p.lotId===pick.lotId)?.qty || 0;
+          addRow(date(pick.expiry),traceLot(pick),qty(step.before),qty(step.after));
+        }
+        if (step.before.shortages || step.after.shortages) addRow('Packs short','',step.before.shortages,step.after.shortages);
+        ui('trace-ticket').open=false;
+        ui('trace-order-lines').textContent='Ordered · '+step.ticket.lines.map(l=>l.qty+' × '+l.name).join(', ');
+        const picks=ui('trace-picks');picks.replaceChildren();
+        for (const p of step.ticket.picks) {
+          const li=elem('li',p.qty+' × '+p.name);
+          li.append(elem('small',traceLot(p,true)+' · Expires '+date(p.expiry)));picks.append(li);
+        }
+        ui('trace-prev').disabled=!prev;ui('trace-next').disabled=!next;
+        ui('trace-title').focus();
+      }
+      function toggleTrace() {
+        const trace=counterResult?.trace;
+        if (trace?.status!=='linked') return;
+        const opening=ui('trace').hidden;
+        ui('trace').hidden=!opening;ui('trace-button').setAttribute('aria-expanded',String(opening));
+        if (!opening) return;
+        ui('trace-caption').textContent=trace.name+' · Pack trace';
+        ui('trace-before').textContent='With '+counterResult.oneFewer.laterQty+' later-dated';
+        ui('trace-after').textContent='With '+counterResult.split.laterQty+' later-dated';
+        const stops=ui('trace-stops');stops.replaceChildren();
+        trace.steps.forEach((s,i)=>{
+          const b=button(s.order.customer,'rq-stop',()=>renderTraceStep(i));
+          b.setAttribute('aria-label','Ticket '+(i+1)+' · '+s.order.customer+' · '+date(s.order.shipDate));
+          stops.append(b);
+        });
+        renderTraceStep(0);
+      }
+      function renderCounter(result) {
+        const split=result.split, possible=Boolean(split), ready=possible?split.ready:result.allLater.ready;
+        const later=date(result.laterExpiry), printed=date(result.expiry);
+        const item=selected().lines.find(line=>line.id===previewDraft.lineId).name;
+        ui('counter-request').textContent=result.status==='alreadyCovered'?'Keep the printed expiry.':
+          possible?'Ask '+selected().supplier+' for '+count(split.laterQty,'unit')+' of '+item+' dated '+later+'.':
+          'No split keeps every planned order and saved commitment.';
+        ui('counter-keep').textContent=possible?
+          (split.printedQty?'Keep '+count(split.printedQty,'unit')+' with the '+printed+' expiry.':'All '+count(result.qty,'unit')+' need the later expiry.') :
+          'The comparison below uses all '+count(result.qty,'unit')+' of '+item+' at the '+later+' expiry.';
+        ui('counter-coverage').textContent=ready+' of '+result.total+' orders covered. The planning expiry covers '+result.referenceReady+'.';
+        ui('counter-basis').textContent=result.otherLines.length?
+          'Also assumes delivery of the '+count(result.otherLines.length,'other checklist line')+' listed above.':
+          'Based on recorded stock and this delivery.';
+        const saved=ui('counter-promises');saved.hidden=!result.savedOrders.length;
+        if (!saved.hidden) saved.textContent='Saved promises checked · '+(result.savedOrders.length<=3?
+          result.savedOrders.map(o=>o.customer).join(', '):count(result.savedOrders.length,'store order'))+'.';
+        const witness=ui('counter-witness'),weak=result.oneFewer;
+        witness.hidden=!weak;
+        if (weak) witness.textContent='With one fewer later-dated unit ('+weak.laterQty+' dated '+later+'), '+weak.ready+' of '+result.total+' orders would be covered.';
+        const orders=ui('counter-orders');orders.replaceChildren();
+        const missed=weak || (!possible && result.allLater);
+        if (missed) {
+          appendOrders(orders,'Planned orders left short',missed.lost);
+          appendOrders(orders,'Saved promises with larger shortages',missed.affectedPromises);
+        }
+        const prepare=ui('counter-prepare');prepare.hidden=!split?.laterQty;
+        if (!prepare.hidden) prepare.textContent=split.printedQty?'Prepare first receipt':'Prepare later-dated receipt';
+        const trace=result.trace, reason=ui('trace-reason');
+        ui('trace-button').hidden=trace?.status!=='linked';
+        ui('agreement-save').hidden=trace?.status!=='linked';ui('agreement-save').disabled=false;
+        reason.hidden=trace?.status!=='unlinked';
+        if (!reason.hidden) reason.textContent=trace.reason==='savedHoldsChanged'?
+          'These quantities also change the stock held for saved promises. The order comparison above shows the impact.':
+          'The allocation changes do not form a single pack-to-order path.';
+        counterResult=result;ui('counter-result').hidden=false;
+      }
+      async function findCounter() {
+        clearCounter();
+        if (!current || saving || !previewDraft) return;
+        const input=ui('later-expiry'),status=ui('counter-status');
+        if (!input.value || !input.checkValidity() || input.value<=previewDraft.expiry) {
+          status.textContent='Enter a supplier expiry later than '+date(previewDraft.expiry)+'.';input.focus();return;
+        }
+        const request=counterVersion, payload={...previewDraft,laterExpiry:input.value};
+        ui('counter-find').disabled=true;status.textContent='Checking how many later-dated units would cover the planned orders…';
+        try {
+          let result;
+          if (offline) {
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if (request!==counterVersion) return;
+            result=previewCounteroffer(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),readOfflinePromises(),payload);
+          } else result=await postPreview('counteroffer',payload,'Could not calculate the counteroffer. Check the delivery details and try again.');
+          if (request!==counterVersion) return;
+          renderCounter(result);status.textContent='Counteroffer checked.';
+        } catch (error) {
+          if (request===counterVersion) status.textContent=error instanceof TypeError && !offline?
+            'Could not reach the warehouse. Try the counteroffer again.':error.message;
+        } finally {
+          if (request===counterVersion) ui('counter-find').disabled=false;
+        }
+      }
+      function prepareCounterReceipt() {
+        if (!current || saving || !counterResult?.split || !previewDraft) return;
+        const {split,expiry,laterExpiry,receivedOn}=counterResult;
+        const {shipmentId,lineId}=previewDraft;
+        clearPreview();clearSplit();
+        ui('qty').value=split.printedQty || split.laterQty;
+        ui('expiry').value=split.printedQty?expiry:laterExpiry;
+        if (!split.printedQty) ui('lot').value='';
+        if (split.printedQty && split.laterQty) remainingSplit={shipmentId,lineId,qty:split.laterQty,expiry:laterExpiry,receivedOn};
+        draftEdited=true;++draftVersion;
+        ui('split-note').hidden=false;
+        ui('split-note').textContent=remainingSplit?'First lot of two. After confirmation, the next draft will be '+count(split.laterQty,'unit')+' dated '+date(laterExpiry)+'.':
+          'Later-dated lot ready to record. Enter its warehouse lot ID when it arrives.';
+        ui('lot').focus();
+      }
+      function stageSecondReceipt() {
+        const next=remainingSplit;
+        if (!next?.firstConfirmed || pendingHandoff) return false;
+        clearSplit();
+        if (selected()?.id!==next.shipmentId) return false;
+        const line=selected().lines.find(row=>row.id===next.lineId);
+        if (!line || line.remaining<next.qty) {
+          feedback(ui('feedback').textContent+' The shipment balance changed. Check the outstanding quantity before recording the later-dated lot.');
+          return false;
+        }
+        ui('line').value=line.id;balance();
+        ui('qty').value=next.qty;ui('expiry').value=next.expiry;ui('arrival').value=next.receivedOn;ui('lot').value='';
+        draftEdited=true;++draftVersion;
+        ui('split-note').textContent='Second lot of two. Check the later expiry and enter this lot’s own warehouse ID.';
+        ui('split-note').hidden=false;
+        return true;
+      }
+      async function save(input,fromForm=false) {
+        if (saving) return;
+        const backup=fromForm && recoveryDraft?.option.shipmentId===input.shipmentId && recoveryDraft.option.lineId===input.lineId?recoveryDraft:null;
+        const nextLot=fromForm?remainingSplit:null;
+        let nextLotReady=false;
+        clearPreview();
+        saving=true;lockInputs();
+        try {
+          let result;
+          if (offline) {
+            const ledger=readOfflineReceipts();
+            result=backup?confirmRecoveryReceipt(inspectionAdjustedStock(replaySource),inbound,ledger,readOfflinePromises(),backup.agreement,input):
+              confirmOfflineReceipt(inspectionAdjustedStock(replaySource),inbound,ledger,input);
+            if (!result.duplicate) writeOfflineReceipts([...ledger,result.receipt]);
+          } else {
+            const payload=backup?{...input,recoveryAgreementId:backup.agreement.id}:input;
+            const reply=await fetch('/csp/holiday/receiving/receipts',{method:'POST',headers:{'Content-Type':'application/json','X-Holiday-Receiving':'1'},body:JSON.stringify(payload)});
+            if (!reply.ok) {
+              const data=await reply.json().catch(() => ({}));
+              throw new Error(data.message || 'Receipt could not be confirmed. Retry with the same lot ID and details.');
+            }
+            result=await reply.json();
+          }
+          lastReceipt=result.receipt;
+          draftEdited=false;clearProposal();
+          lotId=lastReceipt.lotId;
+          if (!receipts.some(r => r.lotId===lotId)) receipts=[...receipts,lastReceipt];
+          feedback(result.duplicate ? 'Receipt already recorded for '+lotId+'. Inventory counted once.' :
+            'Recorded '+count(lastReceipt.qty,'unit')+' in lot '+lotId+(offline?' in this rehearsal.':' in SCO.'));
+          stockPlan=null;showHistory();
+          window.dispatchEvent(new CustomEvent('holiday-receipt-recorded',{detail:{window:windowName}}));
+          if (nextLot && !pendingHandoff) remainingSplit={...nextLot,firstConfirmed:true};
+          nextLotReady=await refresh(true);
+          if (backup && !pendingHandoff && ui('agreement-select').value===backup.agreement.id) {
+            await verifyAgreement();
+            if (!ui('agreement-report').hidden && ui('agreement-select').value===backup.agreement.id) ui('agreement-order').focus();
+          }
+        } catch (error) {
+          const uncertain=!offline && error instanceof TypeError;
+          feedback(uncertain?'Could not verify the receipt response. Retry with the same lot ID and details.':error.message,true);
+        } finally {
+          saving=false;lockInputs();
+          if (pendingHandoff) {
+            const target=pendingHandoff;
+            pendingHandoff=null;
+            await openInbound(target);
+          } else if (nextLotReady) ui('lot').focus();
+        }
+      }
+      ui('form').addEventListener('submit',event => {
+        event.preventDefault();
+        const shipment=selected();
+        if (current && shipment) save({shipmentId:shipment.id,lineId:ui('line').value,lotId:ui('lot').value,qty:ui('qty').valueAsNumber,
+          receivedOn:ui('arrival').value,expiry:ui('expiry').value},true);
+      });
+      ui('preview').onclick=previewExpiry;
+      ui('counter-find').onclick=findCounter;
+      ui('agreement-save').onclick=saveAgreement;
+      ui('agreement-select').onchange=()=>{++recoveryNavigation;if (recoveryDraft) clearProposal();clearAgreementCheck();};
+      ui('agreement-verify').onclick=verifyAgreement;
+      ui('agreement-recover').onclick=findBackup;
+      ui('recovery-options').onchange=renderBackupChoice;
+      ui('recovery-prepare').onclick=openBackup;
+      ui('agreement-retry').onclick=loadAgreements;
+      ui('agreement-open').onclick=()=>{
+        ui('agreement-select').value=ui('agreement-open').dataset.agreement;
+        clearAgreementCheck();ui('agreement-verify').focus();
+      };
+      ui('trace-button').onclick=toggleTrace;
+      ui('trace-prev').onclick=()=>renderTraceStep(traceIndex-1);
+      ui('trace-next').onclick=()=>renderTraceStep(traceIndex+1);
+      ui('counter-prepare').onclick=prepareCounterReceipt;
+      ui('later-expiry').onkeydown=event=>{
+        if (event.key==='Enter') {event.preventDefault();findCounter();}
+      };
+      ui('repeat').onclick=() => {
+        const r=receipts.find(entry => entry.lotId===lotId);
+        if (r) save({shipmentId:r.shipmentId,lineId:r.lineId,lotId:r.lotId,qty:r.qty,receivedOn:r.receivedOn,expiry:r.expiry});
+      };
+      ui('form').addEventListener('input',event=>{
+        if (event.target===ui('later-expiry')) {clearCounter();return;}
+        if (event.target!==ui('lot')) clearSplit();
+        draftEdited=true;++draftVersion;clearPreview();
+      });
+      ui('line').onchange=() => { for (const id of ['qty','lot','arrival','expiry']) ui(id).value='';draftEdited=false;clearProposal();balance(); };
+      ui('history').onchange=() => {lotId=ui('history').value;showPicks();};
+      ui('filter').onchange=showShipments;
+      ui('search').oninput=showShipments;
+      ui('refresh').onclick=() => {loadAgreements();refresh();};
+      ui('compare').onclick=() => {
+        if (current && selected()) window.dispatchEvent(new CustomEvent('holiday-review-promise',{
+          detail:{window:windowName,shipmentId:selectedId}
+        }));
+      };
+      window.addEventListener('holiday-promise-saved',() => refresh(true));
+      document.addEventListener('inspection-availability-changed',()=>refresh(true,true));
+      ui('return-recovery').onclick=()=>window.dispatchEvent(new CustomEvent('holiday-return-recovery'));
+      window.addEventListener('holiday-recovery-closed',()=>{ui('return-recovery').hidden=true;});
+      window.addEventListener('holiday-targets-closed',()=>{
+        ++checklistEpoch;
+        if (pendingHandoff?.expiryChecklist) pendingHandoff=null;
+        if (!recoveryDraft) clearProposal();
+      });
+      async function openInbound(target) {
+        const navigation=++recoveryNavigation;
+        recoveryDraft=null;expiryChecklist=null;clearPreview();clearSplit();
+        ui('return-recovery').hidden=!target.recoveryOrder;
+        if (target.recoveryOrder) ui('return-recovery').textContent='Return to recovery for '+target.recoveryOrder;
+        if (saving) {
+          pendingHandoff=target;
+          ui('status').textContent='Opening the requested shipment after this receipt finishes updating.';
+          ui('inbound').focus();
+          return;
+        }
+        windowName=target.window || windowName;
+        ui('search').value=''; ui('filter').checked=true;
+        selectedId=target.shipmentId;
+        const request=version+1,edits=draftVersion,handoffEpoch=checklistEpoch;
+        await refresh(true);
+        if (navigation!==recoveryNavigation || request!==version || edits!==draftVersion || (target.expiryChecklist && handoffEpoch!==checklistEpoch)) return;
+        if (current && selected()?.id===target.shipmentId) {
+          const line=selected().lines.find(row => row.remaining>0 && (target.lineId?row.id===target.lineId:row.part===target.part));
+          if (target.lineId && !line) {
+            ui('line').value='';ui('line').dispatchEvent(new Event('change'));
+            ui('status').textContent='This shipment line has no remaining units. Choose another open line or return to the order.';
+            ui('line').focus();return;
+          }
+          if (line) {
+            if (target.backup) {
+              const {agreement,option}=target.backup;
+              if (ui('agreement-select').value!==agreement.id) return;
+              ui('line').value=line.id;ui('line').dispatchEvent(new Event('change'));
+              recoveryDraft=target.backup;
+              ui('qty').value=option.qty;ui('arrival').value=option.availableOn;ui('expiry').value=option.expiry;
+              draftEdited=true;++draftVersion;
+              const note=ui('target-note');note.hidden=false;
+              note.textContent='Backup pack for '+agreement.order.customer+' under agreement '+shortId(agreement.id)+'. Check the actual dates and enter the warehouse lot ID.';
+              ui('lot').focus();return;
+            }
+            const preserve=draftEdited && ui('line').value===line.id;
+            if (!preserve) {ui('line').value=line.id;ui('line').dispatchEvent(new Event('change'));}
+            if (Number.isInteger(target.proposedQty) && target.proposedQty>0) {
+              const note=ui('target-note');note.hidden=false;
+              if (line.remaining===target.expectedRemaining && target.proposedQty<=line.remaining) {
+                if (!preserve || !ui('qty').value) ui('qty').value=target.proposedQty;
+                note.textContent='Checklist target '+count(target.proposedQty,'unit')+'. Enter the quantity physically received.';
+              } else {
+                note.textContent='The shipment balance changed. Recheck the target or enter the quantity physically received.';
+              }
+            } else clearProposal();
+            expiryChecklist=target.expiryChecklist || null;
+          }
+          ui('supplier').focus();
+        } else if (current) {
+          selectedId='';showShipment();
+          ui('shipments').querySelector('[aria-current]')?.removeAttribute('aria-current');
+          ui('status').textContent='This shipment is no longer open. Check the receipt register for its lots.';
+          ui('inbound').focus();
+        }
+      }
+      window.addEventListener('holiday-open-inbound',event=>openInbound(event.detail));
+      for (const b of panel.querySelectorAll('[data-rq-window]')) {
+        b.onclick=() => {if (windowName!==b.dataset.rqWindow) {clearProposal();windowName=b.dataset.rqWindow;refresh();}};
+      }
+      loadAgreements();refresh();
+    }
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+    else start();
+  })();
+  </script>
+</section>

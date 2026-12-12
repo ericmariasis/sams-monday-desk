@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peppermint bark lot lookups · Sam’s Monday Desk</title>
+<style>
+  :root { font: 100%/1.55 system-ui, sans-serif; color: #193d31; background: #f8f7ef; }
+  main { max-width: 40rem; margin: 8vh auto; padding: 0 1rem; }
+  h1 { font: 500 clamp(2rem, 6vw, 3.5rem)/1.1 Georgia, serif; }
+  form { display: grid; gap: .65rem; padding: 1.25rem; background: #fffdf6; border-block: 2px solid; }
+  label { font-weight: 650; }
+  input, button { box-sizing: border-box; padding: .65rem; font: inherit; }
+  input { width: 100%; color: inherit; }
+  button { justify-self: start; border: 0; color: white; background: #193d31; cursor: pointer; }
+  a { color: #1d5842; }
+  li { margin-block: .7rem; }
+</style>
+<main>
+  <h1>Peppermint bark lot lookups</h1>
+  <p>Copy the <strong>Warehouse desk</strong> address from the running full-desk launcher. Each link opens an IRIS response for item <code>PART002</code> in a new tab.</p>
+  <form id="desk">
+    <label for="address">Warehouse desk address ending in /warehouse</label>
+    <input type="url" id="address" required autocomplete="off" spellcheck="false">
+    <button type="submit">Show lookup links</button>
+  </form>
+  <ul id="links" hidden>
+    <li><a id="snapshot" target="_blank" rel="noopener">Item alone · December 11 snapshot</a></li>
+    <li><a id="corner-pantry" target="_blank" rel="noopener" data-day="2026-12-14">Corner Pantry · December 14 ship date</a></li>
+    <li><a id="hilltop" target="_blank" rel="noopener" data-day="2026-12-19">Hilltop · December 19 ship date</a></li>
+  </ul>
+</main>
+<script>
+  const address = document.getElementById('address');
+  const links = document.getElementById('links');
+  address.addEventListener('input', () => {
+    address.setCustomValidity('');
+    links.hidden = true;
+  });
+  document.getElementById('desk').addEventListener('submit', event => {
+    event.preventDefault();
+    const desk = new URL(address.value);
+    if (!['http:', 'https:'].includes(desk.protocol) || !/^\/warehouse\/?$/.test(desk.pathname)) {
+      address.setCustomValidity('Paste the Warehouse desk address ending in /warehouse from the full-desk launcher.');
+      address.reportValidity();
+      return;
+    }
+    for (const link of links.querySelectorAll('a')) {
+      const url = new URL('/csp/holiday/items/PART002/next-lot', desk.origin);
+      if (link.dataset.day) url.searchParams.set('shipDate', link.dataset.day);
+      link.href = url.href;
+    }
+    links.hidden = false;
+    const requested = Array.from(links.querySelectorAll('a')).find(link => '#' + link.id === location.hash);
+    (requested || links.querySelector('a')).focus();
+  });
+</script>
+</html>

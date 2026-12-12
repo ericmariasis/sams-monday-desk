@@ -1,0 +1,16 @@
+{
+  "name": "HolidayWarehouseHumidity",
+  "label": "Latest outdoor relative humidity",
+  "description": "Outdoor relative humidity (%) in the newest ingested observation from station KCXY near the CrunchCo Distribution Center.",
+  "type": "DeepSee",
+  "baseObject": "Location",
+  "status": "Active",
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HolidayOutdoorHumidity",
+    "kpiMeasure": "RelativeHumidity",
+    "valueType": "raw",
+    "kpiConditions": ["[Warehouse].[H1].[Code].&[LOC-WARE-001]"]
+  }
+}

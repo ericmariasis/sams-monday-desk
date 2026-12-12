@@ -1,0 +1,20 @@
+{
+  "name": "HolidayExpiringInventory",
+  "label": "Stock expiring within 21 days",
+  "description": "Percent of on-hand units at CrunchCo Distribution Center expiring from December 11, 2026 through January 1, 2027, inclusive. Already expired units are counted only in the denominator.",
+  "type": "DeepSee",
+  "baseObject": "ProductInventory",
+  "status": "Active",
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HolidayInventoryExpiry",
+    "kpiMeasure": "Units",
+    "valueType": "percentage",
+    "baseConditions": ["[Warehouse].[H1].[Code].&[LOC-WARE-001]"],
+    "kpiConditions": ["[Expiry].[H1].[Band].&[Expiring]"],
+    "kpiDimensions": [
+      {"name": "product", "label": "Product", "cubeDimension": "[Product].[H1].[Code]"}
+    ]
+  }
+}

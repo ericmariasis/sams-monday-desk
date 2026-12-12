@@ -1,0 +1,20 @@
+{
+  "name": "HolidaySupplierOnTime",
+  "label": "Supplier on-time delivery",
+  "description": "Share of purchase-order-linked receipts delivered by the supplier's committed day at CrunchCo Distribution Center, through December 11, 2026.",
+  "type": "DeepSee",
+  "baseObject": "SupplyShipment",
+  "status": "Active",
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HolidaySupplierDeliveries",
+    "kpiMeasure": "Receipts",
+    "valueType": "percentage",
+    "baseConditions": ["[Warehouse].[H1].[Code].&[LOC-WARE-001]"],
+    "kpiConditions": ["[Delivery].[H1].[Outcome].&[OnTime]"],
+    "kpiDimensions": [
+      {"name": "supplier", "label": "Supplier", "cubeDimension": "[Supplier].[H1].[Code]"}
+    ]
+  }
+}

@@ -1,0 +1,595 @@
+<section id="supplier-call-comparison" hidden aria-labelledby="sc-title">
+  <style>
+#supplier-call-comparison { --ink:#193d31; --muted:#4e6258; --paper:#fffdf6; --line:#bdc9bd; color:var(--ink); margin:1.5rem 0 3rem; scroll-margin-top:1rem; min-height:100svh; }
+#supplier-call-comparison[hidden], #supplier-call-comparison [hidden] { display:none !important; }
+#supplier-call-comparison :is(h2,h3,h4,.question) { margin:.3rem 0; font:500 clamp(1.45rem,2.5vw,2rem)/1.14 Georgia,serif; }
+#supplier-call-comparison #sc-title { font-size:clamp(2rem,4.5vw,3.8rem); }
+#supplier-call-comparison .kicker { margin:0 0 .5rem; color:var(--muted); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; }
+#supplier-call-comparison .intro { max-width:68ch; }
+#supplier-call-comparison .forecast-label { display:inline-block; margin:.25rem 0; padding:.2rem .6rem; border:2px dashed currentColor; font-size:.92rem; font-weight:700; }
+#supplier-call-comparison .fine, #supplier-call-comparison .hint { color:var(--muted); font-size:.9rem; }
+#supplier-call-comparison :is(.dispatch,.ledger) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-block:2px solid var(--ink); background:var(--paper); margin:1rem 0; }
+#supplier-call-comparison :is(.dispatch,.ledger) > * { min-width:0; padding:clamp(.8rem,2vw,1.5rem); }
+#supplier-call-comparison :is(.dispatch,.ledger) > :first-child { border-right:1px solid var(--line); }
+#supplier-call-comparison fieldset { min-width:0; border:0; padding:0; margin:0; }
+#supplier-call-comparison :is(legend,label) { color:var(--ink); font-weight:650; }
+#supplier-call-comparison fieldset label { display:inline-flex; align-items:center; gap:.4rem; min-height:2.75rem; padding:.25rem .6rem; margin:.2rem; border:1px solid var(--line); }
+#supplier-call-comparison fieldset label:has(:checked) { border-color:var(--ink); background:#e3eddd; }
+#supplier-call-comparison input[type=radio] { width:auto; margin:0; accent-color:var(--ink); }
+#supplier-call-comparison :is(button,select,summary) { cursor:pointer; font:inherit; }
+#supplier-call-comparison select { display:block; width:100%; min-width:0; min-height:2.75rem; margin:.3rem 0 .75rem; padding:.3rem; color:var(--ink); background:white; border:1px solid #758679; }
+#supplier-call-comparison .primary { padding:.6rem 1rem; border:1px solid var(--ink); color:white; background:var(--ink); }
+#supplier-call-comparison :is(button,select):disabled { cursor:wait; opacity:.65; }
+#supplier-call-comparison #sc-loading:empty { margin:0; }
+#sc-ev-tip {margin:.4rem 0 0; color:var(--ink); font-size:.95rem}
+#supplier-call-comparison :is(button,input,select,a,summary,[tabindex]):focus-visible { outline:3px solid #ae601c; outline-offset:3px; }
+#supplier-call-comparison table { width:100%; border-collapse:collapse; }
+#supplier-call-comparison :is(td,th) { padding:.4rem .2rem; border-bottom:1px solid var(--line); text-align:left; }
+#supplier-call-comparison :is(td,th):last-child { text-align:right; }
+#supplier-call-comparison .choose { background:transparent; border:0; color:#20573d; text-align:left; font-weight:650; text-decoration:underline; padding:.3rem; }
+#supplier-call-comparison .choose small { display:block; font-weight:400; }
+#supplier-call-comparison .decision-line { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1rem; }
+#supplier-call-comparison .active { background:#e7eedf; }
+#supplier-call-comparison .tally { border-left:3px solid #804122; background:#f4eee2; padding:.4rem .8rem; }
+#supplier-call-comparison .slip { border:1px solid var(--line); border-top:3px double var(--ink); padding:1rem; }
+#supplier-call-comparison :is(.slip,.fine) { overflow-wrap:anywhere; }
+#supplier-call-comparison .slip dd { margin:0 0 .65rem; font-weight:650; }
+#supplier-call-comparison .short { color:#804122; }
+#supplier-call-comparison summary { padding:.5rem 0; font-weight:650; }
+#supplier-call-comparison .sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#sc-evergreen { margin:1.25rem 0; background:var(--paper); border:1px solid var(--line); border-top:4px solid var(--ink); }
+#sc-evergreen .ev-head { display:flex; flex-wrap:wrap; gap:.6rem 1.8rem; align-items:center; justify-content:space-between; padding:1rem 1.25rem; }
+#sc-evergreen .kicker { margin:0; }
+#sc-evergreen h3 { margin:0; text-wrap:balance; }
+#sc-evergreen .ev-total { font-variant-numeric:tabular-nums; color:var(--muted); }
+#sc-evergreen .ev-total strong { display:block; color:var(--ink); font-size:1.1rem; }
+#sc-evergreen table { table-layout:fixed; margin:0; font-size:1rem; }
+#sc-evergreen :is(th,td) { padding:.25rem 1rem; vertical-align:middle; overflow-wrap:anywhere; }
+#supplier-call-comparison #sc-evergreen :is(th,td) { text-align:left; }
+#sc-evergreen thead th { color:var(--paper); background:var(--ink); padding-block:.55rem; font-size:.9rem; }
+#sc-evergreen thead th:first-child { width:26%; }
+#sc-evergreen tbody th { font:inherit; }
+#sc-evergreen tbody tr.ev-divider > * { border-top:2px solid #96a99e; }
+#sc-evergreen tbody button { min-height:2.75rem; min-width:3rem; margin-left:.4rem; font-family:Consolas,monospace; text-underline-offset:3px; }
+#sc-evergreen tbody td:last-child { font-weight:650; background:#e6efe2; }
+#sc-evergreen tbody td.short:last-child { background:#f8e9da; }
+#sc-evergreen .ev-question { padding:.8rem 1.25rem 1rem; }
+#sc-evergreen .ev-controls { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+#sc-evergreen .ev-controls strong { flex:1 1 18rem; margin-right:auto; }
+#sc-evergreen .ev-controls button { min-height:2.75rem; padding:.5rem .85rem; border:1px solid var(--ink); color:var(--ink); background:var(--paper); font-weight:650; }
+#sc-evergreen .ev-controls button:is(:hover,[aria-pressed=true]) { color:white; background:var(--ink); }
+#sc-ev-answer:not(:empty) { margin-top:.8rem; padding:.25rem 0 .25rem .9rem; border-left:3px solid #a6762d; }
+#sc-ev-why { margin-top:.55rem; border-top:1px solid var(--line); }
+#sc-ev-why summary { color:#20573d; text-decoration:underline; text-underline-offset:3px; min-height:2.75rem; }
+#sc-ev-flow { display:flex; flex-wrap:wrap; list-style:none; padding:0; margin:.65rem 0 0; gap:.5rem; }
+#sc-ev-flow li { padding:.45rem .75rem; border-left:2px solid var(--ink); background:#eff2e9; flex:1 1 12rem; }
+#sc-ev-flow strong { display:block; }
+#sc-ev-return { margin-top:.6rem; min-height:2.75rem; }
+@media(max-width:46rem) {
+  #sc-evergreen :is(.ev-head,.ev-question) { padding:.8rem; }
+  #sc-evergreen :is(th,td) { padding:.45rem; font-size:.93rem; }
+  #sc-evergreen tbody button { display:block; margin:0; padding:.25rem 0; }
+  #sc-evergreen .ev-controls button { flex:1 1 auto; padding:.45rem; }
+}
+@media(max-width:23rem) {
+  #sc-evergreen :is(th,td) { padding-inline:.24rem; font-size:.875rem; }
+  #sc-evergreen .ev-controls button { flex-basis:100%; }
+}
+@media(max-width:46rem) {
+  #supplier-call-comparison :is(.dispatch,.ledger) { grid-template-columns:minmax(0,1fr); }
+  #supplier-call-comparison :is(.dispatch,.ledger) > :first-child { border-right:0; border-bottom:1px solid var(--line); }
+  #supplier-call-comparison .dispatch > * { padding:.65rem .8rem; }
+}
+@media(max-width:46rem) and (max-height:44rem) {
+  #sc-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; }
+  #supplier-call-comparison #sc-dates label { margin:.2rem 0; padding-inline:.3rem; }
+  #sc-evidence p, #sc-offers { margin-block:.4rem; }
+  #sc-offers { padding-inline-start:1.4rem; }
+}
+@media(min-width:34rem) and (max-width:46rem) and (max-height:36rem) {
+  #supplier-call-comparison .dispatch { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #supplier-call-comparison .dispatch > :first-child { border-right:1px solid var(--line); border-bottom:0; }
+}
+  </style>
+  <h2 id="sc-title" tabindex="-1"><span class="forecast-label">Truck-date forecast</span><br>Golden Oven’s truck dates</h2>
+  <p class="intro">Test an arrival date on the recorded stock. Which shipment would fill the most complete store orders through December 28?</p>
+  <div id="sc-view"></div>
+  <template id="sc-template">
+    <section class="dispatch" aria-label="Dispatcher’s offer and your call">
+      <div>
+        <fieldset id="sc-dates"><legend>When can the truck unload?</legend>
+          <label><input type="radio" name="sc-day" value="2026-12-17" checked> December 17</label>
+          <label><input type="radio" name="sc-day" value="2026-12-18"> December 18</label>
+        </fieldset>
+      </div>
+      <form id="sc-predict">
+        <label class="question" for="sc-guess">Who would you call first?</label>
+        <select id="sc-guess" required disabled><option value="">Choose your prediction</option></select>
+        <button id="sc-reveal" class="primary" type="submit" disabled>Check my call</button>
+        <p id="sc-ev-tip" hidden>Check your call to see Evergreen’s dated orders. Your prediction won’t change any orders.</p>
+      </form>
+    </section>
+    <p id="sc-loading" role="status"></p>
+    <button type="button" id="sc-retry" hidden>Check the warehouse again</button>
+    <div id="sc-evidence" hidden>
+      <p><strong>Golden Oven’s load</strong> · <span id="sc-cargo"></span></p>
+      <details id="sc-competing"><summary>Show competing offers</summary><p id="sc-bench" class="fine"></p><ul id="sc-offers"></ul></details>
+    </div>
+    <p><a href="#monday-truck-dates">Back to Golden Oven’s truck dates</a></p>
+    <p class="sr" role="status" id="sc-notice" aria-atomic="true"></p>
+    <section id="sc-results" hidden aria-label="Supplier forecast" class="results">
+      <p class="forecast-label" id="sc-result-mode">Truck-date forecast</p>
+      <p class="kicker" id="sc-result-date"></p>
+      <div class="decision-line">
+        <h2 tabindex="-1" id="sc-decision" aria-describedby="sc-result-mode"></h2>
+        <button type="button" class="choose" id="sc-open-ticket" aria-controls="sc-ticket-slip" hidden>Open a changed store ticket</button>
+      </div>
+      <p id="sc-finding" class="intro"></p>
+      <p id="sc-feedback"></p>
+      <section id="sc-evergreen" aria-labelledby="sc-ev-title" hidden>
+        <div class="ev-head">
+          <div>
+            <p class="kicker" id="sc-ev-changes"></p>
+            <h3 id="sc-ev-title">Evergreen Grocers</h3>
+          </div>
+          <div class="ev-total">
+            <strong id="sc-ev-total"></strong>
+            <span id="sc-ev-warehouse"></span>
+          </div>
+        </div>
+        <table aria-label="Evergreen orders that change when Golden Oven’s truck is one day late">
+          <thead><tr>
+            <th scope="col">Ship date · Order</th>
+            <th scope="col">Dec 17 truck</th>
+            <th scope="col">Dec 18 truck</th>
+          </tr></thead>
+          <tbody id="sc-ev-orders"></tbody>
+        </table>
+        <div class="ev-question">
+          <div class="ev-controls" role="group" aria-labelledby="sc-ev-question" id="sc-ev-choices">
+            <strong id="sc-ev-question">Which ship date should Sam call Evergreen about if the truck is late?</strong>
+          </div>
+          <p id="sc-ev-answer" role="status" aria-atomic="true"></p>
+          <details id="sc-ev-why" hidden>
+            <summary>Why are there more cookies for Christmas?</summary>
+            <p id="sc-ev-reason"></p>
+            <ul id="sc-ev-flow" aria-label="Where the cookie packs go in the later forecast"></ul>
+          </details>
+        </div>
+      </section>
+      <div class="ledger">
+        <section aria-labelledby="sc-ranking-title">
+          <h3 id="sc-ranking-title">Calls to compare</h3>
+          <p class="hint" id="sc-scope"></p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Supplier and truck</th><th scope="col">Net orders added</th></tr></thead><tbody id="sc-ranked"></tbody></table></div>
+        </section>
+        <section id="sc-tickets" aria-labelledby="sc-tickets-title">
+          <h3 id="sc-tickets-title">Which store tickets change?</h3>
+          <p id="sc-selected" class="fine"></p>
+          <label for="sc-basis">Compare plans</label>
+          <select id="sc-basis"></select>
+          <p id="sc-counts" class="tally"></p>
+          <label for="sc-ticket">Open a dated ticket</label>
+          <select id="sc-ticket"></select>
+          <article class="slip" id="sc-ticket-slip" aria-labelledby="sc-store" aria-describedby="sc-slip-mode sc-ticket-date sc-outcomes sc-ticket-id" tabindex="-1">
+            <p class="forecast-label" id="sc-slip-mode">Truck-date forecast</p>
+            <h4 id="sc-store"></h4>
+            <p id="sc-ticket-date"></p>
+            <dl id="sc-outcomes"></dl>
+            <p class="fine" id="sc-ticket-id"></p>
+            <button type="button" class="choose" id="sc-ev-return" hidden>Back to Evergreen</button>
+          </article>
+          <p id="sc-no-changes" hidden>Every store keeps its ready or short status in these two plans.</p>
+        </section>
+      </div>
+    </section>
+    <details class="notes" id="sc-planning" hidden><summary>Planning assumptions</summary>
+      <p>Only Golden Oven’s truck moves. Other trucks keep their planning dates. IRIS compares one pending shipment at a time, in dispatch order, using current stock, inspection holds, recorded receipts and saved store promises. It assumes the remaining units arrive together. Each order needs every component and at least 22 days of shelf life on its ship date. <span id="sc-assumptions"></span></p>
+    </details>
+  </template>
+</section>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById('sc-' + id);
+  const days = ['2026-12-17', '2026-12-18'];
+  const dayLabel = iso => new Intl.DateTimeFormat('en-US', {
+    month: 'long', day: 'numeric', timeZone: 'UTC'
+  }).format(new Date(iso + 'T00:00:00Z'));
+
+  function showComparison(data) {
+    const {golden, baseline, total, tickets, states} = data;
+    const trucks = new Map(data.shipments.map(truck => [truck.id, truck]));
+    const ranked = el('ranked');
+    const signed = gain => gain > 0 ? '+' + gain : String(gain);
+    const guess = el('guess');
+    const basis = el('basis');
+    const ticket = el('ticket');
+    let day = el('dates').querySelector('input:checked').value;
+    let comparisons = [];
+    const label = id => trucks.get(id).supplier + ' · ' + id.slice(-8);
+    const orderedTickets = Object.values(tickets).sort((a, b) =>
+      a.shipDate.localeCompare(b.shipDate) || a.customer.localeCompare(b.customer) || a.id.localeCompare(b.id));
+
+    const parts = items => items.map(s => s.qty + ' × ' + s.name).join(', ');
+    const outcome = shortages => shortages.length ? 'Short ' + parts(shortages) : 'Ready to pick';
+    const changes = (t, before, after) => Boolean(before[t.id].length) !== Boolean(after[t.id].length);
+
+    // Show an explanation only when the same number of cookie packs moves
+    // from earlier, cane-short orders to later complete orders across all stores.
+    function cookieTrace(lost, gained) {
+      const why = el('ev-why');
+      why.hidden = true;
+      why.open = false;
+      const flow = el('ev-flow');
+      flow.replaceChildren();
+      const cookies = 'Gingerbread Cookies (10 ct)';
+      const canes = 'Candy Canes (12 ct)';
+      const [before, after] = days.map(d => states[d]);
+      const has = (plan, t, name) => plan[t.id].some(s => s.name === name);
+      if (!data.pickDeltas || !lost.every(t => has(after, t, canes)) ||
+          !gained.every(t => has(before, t, cookies)) ||
+          trucks.get(golden).lines.some(l => l.name === cookies && l.remaining > 0)) return;
+      const delta = t => data.pickDeltas[t.id]?.[cookies] || 0;
+      const released = orderedTickets.filter(t => delta(t) < 0);
+      const reused = orderedTickets.filter(t => delta(t) > 0);
+      const count = group => group.reduce((n, t) => n + delta(t), 0);
+      if (!released.length || -count(released) !== count(reused) ||
+          !released.every(t => t.shipDate === lost[0].shipDate && !before[t.id].length && has(after, t, canes)) ||
+          !reused.every(t => t.shipDate > lost[0].shipDate && after[t.id].length === 0) ||
+          !gained.every(t => delta(t) > 0)) return;
+      const caneShort = orderedTickets.filter(t => t.shipDate === lost[0].shipDate &&
+        !before[t.id].length && has(after,t,canes));
+      el('ev-reason').textContent = 'Golden Oven brings no cookies. IRIS assigns packs only to complete orders in this forecast. ' +
+        'Across all stores, ' + caneShort.length + ' orders for ' + dayLabel(lost[0].shipDate) +
+        ' fall short of candy canes. Of those, ' + released.length + ' would have used ' +
+        count(reused) + ' cookie packs. Those packs go to later orders.';
+      for (const date of new Set(reused.map(t => t.shipDate))) {
+        const n = count(reused.filter(t => t.shipDate === date));
+        const item = document.createElement('li');
+        const heading = document.createElement('strong');
+        heading.textContent = dayLabel(date);
+        item.append(heading, n + (n === 1 ? ' pack' : ' packs'));
+        if (date === gained[0].shipDate) item.append(', including ' + count(gained) + ' for Evergreen');
+        flow.append(item);
+      }
+    }
+
+    // Compare Golden Oven with itself. The winning supplier and the currently
+    // selected ledger comparison can both be different from these two plans.
+    function evergreenCase() {
+      const [before, after] = days.map(d => states[d]);
+      const store = orderedTickets.filter(t => t.customer === 'Evergreen Grocers');
+      const changed = store.filter(t => changes(t, before, after));
+      const lost = changed.filter(t => after[t.id].length);
+      const gained = changed.filter(t => before[t.id].length);
+      const dates = [...new Set(changed.map(t => t.shipDate))];
+      // Never pose the same-total question if another shift changes the premise.
+      if (!lost.length || lost.length !== gained.length || dates.length !== 2 ||
+          !lost.every(t => t.shipDate === lost[0].shipDate) ||
+          gained.some(t => t.shipDate === lost[0].shipDate)) return;
+      return {before,after,store,changed,lost,gained,dates};
+    }
+
+    const evergreen = evergreenCase();
+    function showNextStep() {
+      const show = day === days[1] && Boolean(evergreen);
+      el('ev-tip').hidden = !show;
+      if (show) guess.setAttribute('aria-describedby','sc-ev-tip');
+      else guess.removeAttribute('aria-describedby');
+    }
+    function showEvergreen() {
+      const section = el('evergreen');
+      section.hidden = true;
+      if (day !== days[1] || !evergreen) return;
+      const {before,after,store,changed,lost,gained,dates} = evergreen;
+      const ready = (orders, plan) => orders.filter(t => !plan[t.id].length).length;
+      el('ev-changes').textContent = 'Golden Oven · ' + changed.length + ' orders change';
+      el('ev-total').textContent = ready(store, before) + ' of ' + store.length + ' ready either way';
+      el('ev-warehouse').textContent = 'All stores · ' + ready(orderedTickets, before) + ' → ' +
+        ready(orderedTickets, after) + ' of ' + total + ' ready';
+      el('ev-orders').replaceChildren();
+      let previousDate;
+      for (const item of changed) {
+        const tr = el('ev-orders').insertRow();
+        if (previousDate && item.shipDate !== previousDate) tr.className = 'ev-divider';
+        previousDate = item.shipDate;
+        const th = document.createElement('th');
+        th.scope = 'row';
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.value = item.id;
+        link.className = 'choose';
+        link.textContent = item.id.slice(-4);
+        link.setAttribute('aria-label', 'Open Evergreen order ' + link.textContent + ', shipping ' + dayLabel(item.shipDate));
+        link.setAttribute('aria-describedby','sc-ev-compare-' + item.id);
+        const reading = document.createElement('span');
+        reading.id = 'sc-ev-compare-' + item.id;
+        reading.hidden = true;
+        reading.textContent = 'December 17 truck. ' + outcome(before[item.id]) +
+          '. December 18 truck. ' + outcome(after[item.id]) + '.';
+        link.setAttribute('aria-controls', 'sc-ticket-slip');
+        link.addEventListener('click', () => {
+          compareTruck(golden, true, false);
+          ticket.value = item.id;
+          ticketView(false);
+          el('ev-return').hidden = false;
+          el('ev-return').textContent = 'Back to Evergreen · ' + link.textContent;
+          el('ev-return').onclick = () => link.focus();
+          el('ticket-slip').focus();
+        });
+        th.append(dayLabel(item.shipDate).replace('December', 'Dec'), link, reading);
+        tr.append(th);
+        for (const plan of [before, after]) {
+          const td = tr.insertCell();
+          td.textContent = outcome(plan[item.id]);
+          if (plan[item.id].length) td.className = 'short';
+        }
+      }
+
+      const missing = new Map();
+      for (const t of lost) for (const {name, qty} of after[t.id]) {
+        missing.set(name, (missing.get(name) || 0) + qty);
+      }
+      const orderNames = new Intl.ListFormat('en-US').format(lost.map(t => t.id.slice(-4)));
+      const summary = 'Call Evergreen about ' + dayLabel(lost[0].shipDate) + '. ' +
+        (lost.length === 1 ? 'Order ' + orderNames + ' needs ' : 'Orders ' + orderNames + ' need ') +
+        Array.from(missing, ([name, qty]) => qty + (qty === 1 ? ' pack of ' : ' packs of ') + name).join(', ') + ' in total. ' +
+        'The ' + dayLabel(gained[0].shipDate) + (gained.length === 1 ? ' order becomes' : ' orders become') +
+        ' ready to pick. This is a forecast. No shipment was recorded.';
+      const choices = el('ev-choices');
+      choices.replaceChildren(el('ev-question'));
+      el('ev-answer').textContent = '';
+      cookieTrace(lost, gained);
+      for (const date of dates) {
+        const choice = document.createElement('button');
+        choice.type = 'button';
+        choice.textContent = dayLabel(date);
+        choice.setAttribute('aria-pressed', 'false');
+        choice.addEventListener('click', () => {
+          for (const option of choices.querySelectorAll('button')) {
+            option.setAttribute('aria-pressed', String(choice === option));
+          }
+          el('ev-answer').textContent = (date === lost[0].shipDate ? 'Correct. ' : 'Those orders gain coverage. ') + summary;
+          el('ev-why').hidden = !el('ev-flow').childElementCount;
+        });
+        choices.append(choice);
+      }
+      section.hidden = false;
+    }
+
+    function ticketView(announce) {
+      el('ev-return').hidden = true;
+      if (!ticket.value) return;
+      const item = tickets[ticket.value];
+      const plans = comparisons[Number(basis.value)];
+      el('store').textContent = item.customer;
+      el('ticket-date').textContent = 'Ship date · ' + dayLabel(item.shipDate);
+      el('ticket-id').textContent = 'Order ' + item.id;
+      const dl = el('outcomes');
+      dl.replaceChildren();
+      for (const side of [plans.before, plans.after]) {
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = side.name;
+        const shortages = states[side.key][item.id];
+        dd.textContent = outcome(shortages);
+        if (shortages.length) dd.className = 'short';
+        dl.append(dt, dd);
+      }
+      if (announce) el('notice').textContent = [item.customer, dayLabel(item.shipDate), dl.innerText].join('. ');
+    }
+
+    function changeList(announce) {
+      const plans = comparisons[Number(basis.value)];
+      const before = states[plans.before.key];
+      const after = states[plans.after.key];
+      const changed = orderedTickets.filter(t => changes(t, before, after));
+      const losses = changed.filter(t => after[t.id].length);
+      const gains = changed.filter(t => !after[t.id].length);
+      const countText = losses.length + ' lose coverage · ' + gains.length + ' gain coverage';
+      el('counts').textContent = countText;
+      ticket.replaceChildren();
+      for (const group of [losses, gains]) {
+        if (!group.length) continue;
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = group === losses ? 'Becomes short' : 'Becomes ready';
+        for (const t of group) {
+          optgroup.append(new Option(t.customer + ' · ' + dayLabel(t.shipDate) + ' · ' + t.id.slice(-4), t.id));
+        }
+        ticket.append(optgroup);
+      }
+      el('ticket-slip').hidden = !changed.length;
+      el('no-changes').hidden = Boolean(changed.length);
+      ticket.disabled = !changed.length;
+      ticketView(false);
+      if (announce) el('notice').textContent = plans.name + '. ' + countText + '.';
+    }
+
+    function compareTruck(id, initial, announce) {
+      el('selected').textContent = 'Selected truck · ' + trucks.get(id).supplier + ' · ' + id;
+      const dock = {key: 'stock', name: 'Recorded stock alone'};
+      const current = {key: id === golden ? day : id, name: label(id) + ' · ' + dayLabel(id === golden ? day : trucks.get(id).availableOn)};
+      const late = {key: days[1], name: 'Golden Oven · December 18'};
+      const early = {key: days[0], name: 'Golden Oven · December 17'};
+      comparisons = [
+        {name: 'Move Golden Oven from December 17 to 18', before: early, after: late},
+        {name: 'Accept ' + label(id) + ' vs. stock alone', before: dock, after: current}
+      ];
+      if (id !== golden) comparisons.push({name: 'Switch from Golden Oven to ' + label(id),
+        before: day === days[0] ? early : late, after: current});
+      basis.replaceChildren(...comparisons.map((c, i) => new Option(c.name, String(i))));
+      basis.value = String(initial ? (day === days[0] ? 1 : 0) : comparisons.length - 1);
+      for (const row of ranked.rows) {
+        const button = row.querySelector('button');
+        const active = button.value === id;
+        row.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
+      changeList(announce);
+    }
+
+    function showDecision(event) {
+      event.preventDefault();
+      const ranking = data.dates[day].ranking;
+      const peak = ranking[0].gain;
+      const winners = ranking.filter(r => r.gain === peak);
+      const firms = [...new Set(winners.map(r => trucks.get(r.id).supplier))].sort();
+      const tie = firms.length > 1;
+      const goldGain = ranking.find(r => r.id === golden).gain;
+      const runnersGain = Math.max(...ranking.filter(r => r.id !== golden).map(r => r.gain));
+      const shortlist = ranking.filter(r => r.id === golden || r.gain >= runnersGain);
+      const matched = guess.value === 'tie' ? tie : firms.includes(guess.value);
+      el('result-date').textContent = 'Golden Oven available ' + dayLabel(day);
+      el('decision').textContent = tie ? winners.length + ' shipments tie for the best call.' : 'Call ' + firms[0] + '.';
+      const firmList = new Intl.ListFormat('en-US').format(firms);
+      const bestTotal = baseline + peak;
+      el('finding').textContent = tie
+        ? firmList + ' share the lead at ' + bestTotal + ' of ' + total + ' ready (' + signed(peak) + ' net orders).'
+        : 'The leading shipment covers ' + bestTotal + ' of ' + total + ' orders (' + signed(peak) + ' net orders).';
+      el('finding').textContent += ' Golden Oven covers ' + (baseline + goldGain) + '. The best alternative covers ' + (baseline + runnersGain) + '.';
+      el('feedback').textContent = 'Your prediction · ' + guess.selectedOptions[0].textContent + '. ' +
+        (matched ? (tie && guess.value !== 'tie' ? 'That supplier shares first place.' : 'That matches the projection.') : 'The projected totals point to a different call.');
+      el('scope').textContent = 'Compared ' + ranking.length + ' shipments against ' + baseline + ' ready orders on recorded stock. Select a truck to compare its tickets.';
+      ranked.replaceChildren();
+      for (const r of shortlist) {
+        const row = ranked.insertRow();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'choose';
+        button.value = r.id;
+        button.append(trucks.get(r.id).supplier);
+        const detail = document.createElement('small');
+        detail.textContent = dayLabel(r.id === golden ? day : trucks.get(r.id).availableOn) + ' · ' + r.id.slice(-8);
+        button.append(detail);
+        button.addEventListener('click', () => compareTruck(r.id, false, true));
+        row.insertCell().append(button);
+        row.insertCell().textContent = signed(r.gain);
+      }
+      compareTruck(golden, true, false);
+      el('open-ticket').hidden = day !== days[1] || ticket.disabled;
+      showEvergreen();
+      el('decision').setAttribute('aria-describedby',el('evergreen').hidden ? 'sc-result-mode' :
+        'sc-result-mode sc-ev-title sc-ev-total sc-ev-changes');
+      el('results').hidden = false;
+      el('decision').focus();
+    }
+
+    for (const supplier of [...new Set(data.shipments.map(s => s.supplier))].sort()) guess.add(new Option(supplier, supplier));
+    guess.add(new Option('Several suppliers tie', 'tie'));
+    el('cargo').textContent = trucks.get(golden).lines.filter(l => l.remaining > 0).map(l => l.remaining + ' × ' + l.name).join(' · ');
+    el('assumptions').textContent = 'Earliest assumed arrival is ' + dayLabel(data.assumedReceiptFloor) +
+      '. Projected lots expire ' + data.assumedExpiry + '.';
+    const others = data.dates[days[0]].ranking.filter(r => r.id !== golden);
+    const fixedLeaders = others.filter(r => r.gain === others[0].gain);
+    el('bench').textContent = 'Recorded stock covers ' + baseline + ' of ' + total + ' orders. Each of these competing trucks would add ' + others[0].gain + ' net orders on its own.';
+    for (const r of fixedLeaders) {
+      const item = document.createElement('li');
+      const truck = trucks.get(r.id);
+      item.textContent = label(r.id) + ' · available ' + dayLabel(truck.availableOn) + '. ' +
+        truck.lines.filter(l => l.remaining > 0).map(line => line.remaining + ' × ' + line.name).join(', ') + '.';
+      el('offers').append(item);
+    }
+    showNextStep();
+    el('predict').addEventListener('submit', showDecision);
+    el('open-ticket').addEventListener('click', () => {
+      compareTruck(golden, true, false);
+      el('ticket-slip').focus({preventScroll:true});
+      ticket.scrollIntoView({block:'start'});
+    });
+    el('dates').addEventListener('change', e => {
+      day = e.target.value;
+      showNextStep();
+      guess.value = '';
+      el('results').hidden = true;
+      el('notice').textContent = 'Golden Oven moved to ' + dayLabel(day) + '. ' +
+        (el('competing').open ? 'Competing offers are open. ' : '') + 'Choose your call to see the new forecast.';
+    });
+    guess.addEventListener('change', () => { el('results').hidden = true; });
+    basis.addEventListener('change', () => changeList(true));
+    ticket.addEventListener('change', () => ticketView(true));
+  }
+
+  const panel = document.getElementById('supplier-call-comparison');
+  const target = '#supplier-call-comparison';
+  const entry = document.getElementById('monday-truck-dates');
+  entry.href = target;
+  document.getElementById('monday-call-entry').hidden = false;
+  let generation = 0;
+
+  async function loadComparison(initialDay = days[0]) {
+    const request = ++generation;
+    panel.hidden = false;
+    el('view').replaceChildren(el('template').content.cloneNode(true));
+    const dates = el('dates');
+    dates.querySelector('input[value="' + initialDay + '"]').checked = true;
+    el('retry').addEventListener('click', () => loadComparison(dates.querySelector('input:checked').value));
+    el('title').focus({preventScroll:true});
+    panel.scrollIntoView({block:'start', behavior:'instant'});
+    // Keep the two decisions together even in a short, zoomed viewport.
+    if (el('guess').getBoundingClientRect().bottom > document.documentElement.clientHeight) {
+      dates.scrollIntoView({block:'start', behavior:'instant'});
+    }
+    const disclosure = el('competing');
+    const summary = disclosure.querySelector('summary');
+    disclosure.addEventListener('toggle', () => {
+      summary.textContent = disclosure.open ? 'Hide competing offers' : 'Show competing offers';
+    });
+    let pendingOfferScroll = null;
+    function updateOffers() {
+      pendingOfferScroll = null;
+      disclosure.open = dates.querySelector('input:checked').value === days[1];
+      if (!disclosure.open) return;
+      const first = el('offers').firstElementChild;
+      if (!first) {
+        pendingOfferScroll = window.scrollY;
+        return;
+      }
+      const overflow = first.getBoundingClientRect().bottom + 8 - document.documentElement.clientHeight;
+      const advance = Math.min(overflow, dates.getBoundingClientRect().top - 4);
+      if (advance > 0) window.scrollBy({top:advance, behavior:'instant'});
+    }
+    dates.addEventListener('change', updateOffers);
+    updateOffers();
+    el('loading').textContent = 'Comparing inbound shipments and store tickets in IRIS…';
+    try {
+      const response = await fetch('/csp/holiday/receiving/call-comparison', {cache:'no-store'});
+      if (!response.ok) throw new Error('IRIS returned HTTP ' + response.status + '.');
+      const data = await response.json();
+      if (request !== generation) return;
+      if (data.status === 'unavailable') {
+        el('loading').textContent = data.message;
+        el('retry').hidden = false;
+        return;
+      }
+      if (data.status !== 'available') throw new Error('The warehouse response was incomplete.');
+      // If the judge scrolled away while IRIS was loading, keep their reading position.
+      const alignOffers = pendingOfferScroll !== null && Math.abs(window.scrollY - pendingOfferScroll) <= 1;
+      showComparison(data);
+      el('guess').disabled = false;
+      el('reveal').disabled = false;
+      el('evidence').hidden = false;
+      el('planning').hidden = false;
+      el('loading').textContent = '';
+      if (alignOffers) updateOffers();
+    } catch (error) {
+      if (request !== generation) return;
+      el('loading').textContent = 'The warehouse comparison could not be loaded. ' + error.message;
+      el('retry').hidden = false;
+    }
+  }
+  function navigate() {
+    if (location.hash === target) {
+      loadComparison();
+    } else {
+      generation++;
+      panel.hidden = true;
+    }
+  }
+  entry.addEventListener('click', () => {
+    if (location.hash === target) loadComparison();
+  });
+  window.addEventListener('hashchange', navigate);
+  if (location.hash === target) loadComparison();
+})();
+</script>

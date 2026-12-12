@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "repository": "isc-chlangle/sc-developer-contest-setup",
+  "revision": "90f15b90705043aab2cd79092db925acc3604a62",
+  "dataset_git_tree": "0f37766b95147c574d43a0f91bc5c6df13979c29",
+  "sha256_manifest": "0dbffa1378adc93afbc8efe952cf83378af58181c17607a977118924aaac4d8f",
+  "files": {
+    "BOM.csv": {
+      "bytes": 1573,
+      "sha256": "840d398e22e3787031881cc6ba788cf7108c64499f54f41ca6bff1e911a77c16",
+      "git_blob": "9d1bd56295ebdc1c0e0f14080444363049e4a9df"
+    },
+    "carriers.csv": {
+      "bytes": 101,
+      "sha256": "d695064972435872dfd46cdd3e29888eba22b99d1dc3c247952b970f65859d34",
+      "git_blob": "ca197db6760ac4c809e0ce2b75bfb56ee492e3db"
+    },
+    "customers.csv": {
+      "bytes": 579,
+      "sha256": "b81852662e326fd924b3231fe566041f185a6e4264d051e755691530128526f3",
+      "git_blob": "b901ad86f9e7352ea6429bd2425d3658b0af3106"
+    },
+    "demandPlan.csv": {
+      "bytes": 3487,
+      "sha256": "a2dba63922291d3984ebfdd737bc74f3830248ce4d3fb9bd367d3c8c4fcd95d3",
+      "git_blob": "2de5fd4c2d6af23e3c68b4b067d1cf7dbee73a97"
+    },
+    "locations.csv": {
+      "bytes": 1751,
+      "sha256": "d11d1ab784af399a3680ebda2fd6a6583256a9888f6579a7f300c7bbad6e6b45",
+      "git_blob": "be15505e6ac431eb06b1dc29a839f18e5cb3d5a4"
+    },
+    "productInventory.csv": {
+      "bytes": 10819,
+      "sha256": "18791bc28acfb60d9817953a66834a31b1417be0d794702c0a09ca5274315104",
+      "git_blob": "b462302486aff5da255af492d9bc3491abeff433"
+    },
+    "products.csv": {
+      "bytes": 1603,
+      "sha256": "f94d761d56e7a3d0efee4edc5bdb36565413592c5e1f941d370077978b98de52",
+      "git_blob": "c6b82ae7bc4e8f802936f0810c648788bb4dc5ca"
+    },
+    "purchaseOrderLines.csv": {
+      "bytes": 342086,
+      "sha256": "7a3a2ff748127ff2f2e4744740a2c31e927806a5fd913aa55aa6a8753246de08",
+      "git_blob": "d7a233c668fd0cf76a81432d9d85962874fdf03e"
+    },
+    "purchaseOrders.csv": {
+      "bytes": 167247,
+      "sha256": "86835e24850b17af4c3d89dbeb044234d479276cff82198ef716b465b89788a3",
+      "git_blob": "eaf37af81d1973c7d2fea912f1f47e30fe01d777"
+    },
+    "salesOrderLines.csv": {
+      "bytes": 809261,
+      "sha256": "3f3366b587f2eb19a53517fe208662f3e0b62023d812f618ec6ce438ece23496",
+      "git_blob": "a26fd07848b310ee0dcac96a24af44953fda842f"
+    },
+    "salesOrders.csv": {
+      "bytes": 491883,
+      "sha256": "c69f348703a51cf5eddb7a8397734d513f77bf786a12e9806473c65badaad0f1",
+      "git_blob": "482666cdc9a49a04a277c76d0f59db072d6ceb3b"
+    },
+    "salesShipmentLines.csv": {
+      "bytes": 1166085,
+      "sha256": "77244e2237fb9b971f25c6221fa4e8ae69796a2efd84e772ec76907fd8731c53",
+      "git_blob": "dd3a986ccae5dde74932d9205b24b553b932c1af"
+    },
+    "salesShipments.csv": {
+      "bytes": 800352,
+      "sha256": "36029ccddf1173d4a2b91f51c79fbbd0cdad23180e7912ed8c4f27e4f24dc705",
+      "git_blob": "349b4507c79e65727430e17c919092dc6abcb300"
+    },
+    "suppliers.csv": {
+      "bytes": 392,
+      "sha256": "dcda6dc4e0ec31760853ec4651e1a1b28d5cb7ed8fd6bd1bbfe87755a12d7db9",
+      "git_blob": "93d966af7c8d71c8d4df42bc34c5e58691fa027d"
+    },
+    "supplyShipmentLines.csv": {
+      "bytes": 495574,
+      "sha256": "74df38c647adc75e397775025e56079981e613de021ce441bb2d8fe25ae28967",
+      "git_blob": "4c1efd6e2acdba8c23e8e410ecc624737de05351"
+    },
+    "supplyShipments.csv": {
+      "bytes": 336372,
+      "sha256": "e36b47be75ba9384c4f289753d9b31daa949ffcf823e5a4809be90283b7cdf88",
+      "git_blob": "f557bb035b4465f92618fc487125591c80912cdd"
+    }
+  }
+}

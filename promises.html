@@ -1,0 +1,717 @@
+<section id="store-promises" aria-labelledby="pm-title">
+  <style>
+    #store-promises { color:#223c32; margin:0 0 2.5rem; font:1rem/1.45 "Work Sans","Segoe UI",sans-serif; }
+    #store-promises *,#store-promises *::before { box-sizing:border-box; }
+    #store-promises :is(h2,h3,h4,p,ul,fieldset,dl,dd) { margin:0; }
+    #store-promises h2,#store-promises h3 { font:500 1.65rem/1.16 Georgia,serif; }
+    #store-promises h2 { font-size:clamp(2.65rem,5.4vw,4.05rem); letter-spacing:-.045em; }
+    #store-promises h4 { font-size:1rem; }
+    #store-promises :is(button,select) { color:inherit; font:inherit; }
+    #store-promises button { cursor:pointer; }
+    #store-promises button:disabled { cursor:default; opacity:.55; }
+    #store-promises :is(button,select,summary,[tabindex="-1"]):focus-visible { outline:3px solid #99651e; outline-offset:2px; }
+    #store-promises .pm-head { border-bottom:3px double #223c32; padding-bottom:.75rem; }
+    #store-promises .pm-head p,#store-promises .pm-muted { color:#4e6156; font-size:.9rem; }
+    #store-promises .pm-tools { display:flex; align-items:end; flex-wrap:wrap; gap:.55rem 1.25rem; padding:.75rem 0; }
+    #store-promises label { display:block; font-size:.85rem; font-weight:650; margin-bottom:.18rem; }
+    #store-promises select,#store-promises .pm-btn { width:auto; max-width:100%; min-height:2.4rem; background:#fffef7; border:1px solid #a4b6a6; border-radius:3px; padding:.36rem .55rem; font-size:.93rem; }
+    #store-promises .pm-submit { background:#223c32; color:white; border-color:#223c32; }
+    #store-promises .pm-link { padding:.15rem 0; background:none; border:0; color:#205740; text-align:left; text-decoration:underline; text-underline-offset:.2em; }
+    #store-promises .pm-mode { margin-left:auto; }
+    #store-promises .pm-baseline { display:flex; align-items:baseline; gap:.4rem .7rem; flex-wrap:wrap; margin-top:.25rem; padding:.7rem 1rem; background:#e9eee3; border-left:3px solid #38654e; }
+    #store-promises .pm-baseline strong { font:500 2rem/1.05 Georgia,serif; }
+    #store-promises .pm-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.95fr); background:#fffef7; border-block:1px solid #223c32; margin-top:.8rem; }
+    #store-promises .pm-main,#store-promises .pm-side,#store-promises .pm-register { padding:1.05rem clamp(.75rem,2vw,1.3rem); min-width:0; }
+    #store-promises .pm-main {border-right:1px solid #bec9b9;}
+    #store-promises .pm-main > p,#store-promises .pm-side > p,#store-promises .pm-register > p { margin:.4rem 0; }
+    #store-promises .pm-side label,#store-promises .pm-register label { margin-top:.7rem; }
+    #store-promises .pm-side select,#store-promises .pm-register select { width:100%; }
+    #store-promises .pm-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin:.7rem 0; }
+    #store-promises .pm-table :is(th,td) { text-align:right; padding:.4rem .3rem; border-bottom:1px solid #d0d7c9; }
+    #store-promises .pm-table th { font-size:.8rem; color:#435849; }
+    #store-promises .pm-table :is(th,td):first-child { text-align:left; }
+    #store-promises .pm-table tr:has([aria-pressed="true"]) { background:#edf1e7; }
+    #store-promises .pm-table button { padding:.35rem; color:#205740; border:0; background:none; text-decoration:underline; text-align:left; font-weight:600; }
+    #store-promises .pm-table td:nth-child(2) { font-weight:650; }
+    #store-promises details { margin:.55rem 0; }
+    #store-promises summary { cursor:pointer; color:#205740; font-weight:650; }
+    #store-promises .pm-changes { padding-left:1.2rem; max-height:15rem; overflow:auto; }
+    #store-promises .pm-changes li { margin:.35rem 0 .5rem; }
+    #store-promises #pm-switch { padding:.55rem .8rem; margin:.6rem 0; border-left:3px solid #57745b; background:#edf1e7; }
+    #store-promises #pm-switch details { margin:0; }
+    #store-promises small { display:block; color:#4e6156; }
+    #store-promises .pm-register { border-bottom:1px solid #acbbab; }
+    #store-promises .pm-register-grid { display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:.8rem 1.5rem; }
+    #store-promises #pm-assessment {padding-top:.65rem;}
+    #store-promises #pm-assessment p,#store-promises .pm-actions {margin:.4rem 0;}
+    #store-promises .pm-actions {display:flex;align-items:center;gap:.5rem 1.1rem;flex-wrap:wrap;}
+    #store-promises :is(#pm-status,#pm-feedback):not(:empty) { padding:.4rem 0; font-weight:600; }
+    #store-promises .pm-risk {color:#844721;}
+    #store-promises #pm-shortages { padding-left:1.25rem; }
+    #store-promises .pm-find { margin-left:.65rem; }
+    #store-promises #pm-recovery { padding:1rem clamp(.75rem,2vw,1.3rem); border-bottom:2px solid #57745b; background:#f3f5eb; }
+    #store-promises .pm-recovery-head { display:flex; justify-content:space-between; align-items:baseline; gap:.7rem; }
+    #store-promises #pm-recovery p { margin:.4rem 0; }
+    #store-promises #pm-pair-option { width:100%; }
+    #store-promises .pm-pair-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1rem 2rem; margin-top:.8rem; }
+    #store-promises #pm-pair-receiving ul { padding-left:1.2rem; margin:.3rem 0 .75rem; }
+    #store-promises #pm-pair-receiving li { margin:.2rem 0; }
+    #store-promises #pm-pair-table th:last-child,#store-promises #pm-pair-table td:last-child { text-align:left; }
+    #store-promises #pm-targets { margin:.9rem 0; padding:.8rem clamp(.65rem,2vw,1.2rem); border:1px solid #a4b6a6; background:#fffef7; }
+    #store-promises #pm-target-title { font:500 1.35rem/1.2 Georgia,serif; }
+    #store-promises #pm-targets h5 { font:650 .95rem/1.4 "Work Sans","Segoe UI",sans-serif; margin:1rem 0 .3rem; }
+    #store-promises .pm-target-row { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:.4rem 1rem;align-items:baseline;padding:.6rem .15rem;border-top:1px solid #d0d7c9; }
+    #store-promises .pm-target-row details {margin:0;}
+    #store-promises .pm-target-row summary {font-size:.95rem;}
+    #store-promises .pm-target-qty {font-variant-numeric:tabular-nums;}
+    @media(max-width:720px) {
+      #store-promises .pm-layout,#store-promises .pm-register-grid,#store-promises .pm-pair-grid {grid-template-columns:minmax(0,1fr);}
+      #store-promises .pm-main {border-right:0;border-bottom:1px solid #bec9b9;}
+      #store-promises .pm-mode {margin-left:0;}
+      #store-promises .pm-tools > div {min-width:0;max-width:100%;}
+      #store-promises .pm-target-row {grid-template-columns:minmax(0,1fr);gap:.22rem;}
+    }
+  </style>
+  <div class="pm-head">
+    <h2 id="pm-title" tabindex="-1">Store promises</h2>
+    <p>Which stores can Sam commit to before the next delivery?</p>
+  </div>
+  <div class="pm-tools">
+    <div><label for="pm-window">Ship by</label><select id="pm-window">
+      <option value="extended">Through Dec 28</option><option value="week">Dec 14–20</option>
+    </select></div>
+    <div><label for="pm-shipment">Incoming shipment to compare</label><select id="pm-shipment"></select></div>
+    <button type="button" id="pm-refresh" class="pm-link">Refresh promises</button>
+    <p id="pm-mode" class="pm-mode pm-muted"></p>
+  </div>
+  <p id="pm-status" role="status"></p>
+  <div id="pm-body" hidden>
+    <div class="pm-baseline"><strong id="pm-baseline"></strong><span id="pm-baseline-label">orders covered by recorded stock</span></div>
+    <div class="pm-layout">
+      <div class="pm-main">
+        <h3>Compare allocations</h3>
+        <p id="pm-forecast" class="pm-muted"></p>
+        <button type="button" class="pm-link" id="pm-inbound">Open this delivery in receiving</button>
+        <table class="pm-table" aria-label="Shipment plans compared with current coverage">
+          <thead><tr><th scope="col">Use of stock</th><th scope="col">Covered</th><th scope="col">Gained</th><th scope="col">Lost</th></tr></thead>
+          <tbody id="pm-policies"></tbody>
+        </table>
+        <p id="pm-explanation" class="pm-muted"></p>
+        <div id="pm-switch" hidden></div>
+        <div id="pm-changes"></div>
+      </div>
+      <div class="pm-side">
+        <h3>Make a store promise</h3>
+        <label for="pm-order">Store order</label><select id="pm-order"></select>
+        <p id="pm-basis"></p>
+        <button type="button" id="pm-save" class="pm-btn pm-submit">Save promise</button>
+        <p id="pm-feedback" role="status"></p>
+      </div>
+    </div>
+    <section id="pm-recovery" aria-labelledby="pm-recovery-title" hidden>
+      <div class="pm-recovery-head"><h3 id="pm-recovery-title" tabindex="-1">Order recovery</h3>
+        <button type="button" id="pm-pair-close" class="pm-link">Close recovery</button></div>
+      <p id="pm-pair-status" role="status"></p>
+      <div id="pm-pair-result" hidden>
+        <p id="pm-pair-order"></p><p id="pm-pair-shortage"></p>
+        <div class="pm-pair-grid">
+          <div>
+            <div id="pm-pair-options"><label for="pm-pair-option">Additional shipment</label><select id="pm-pair-option"></select></div>
+            <table id="pm-pair-table" class="pm-table" aria-label="Recovery scenarios for this store and the warehouse">
+              <thead><tr><th scope="col">Stock used</th><th scope="col">All orders</th><th scope="col">This order</th></tr></thead>
+              <tbody id="pm-pair-counts"></tbody>
+            </table>
+            <div id="pm-pair-impact"></div>
+          </div>
+          <div><div id="pm-pair-receiving"></div><p id="pm-pair-assumptions" class="pm-muted"></p></div>
+        </div>
+        <button type="button" id="pm-pair-ticket" class="pm-link" hidden>Open current physical pick ticket</button>
+        <div class="pm-actions"><button type="button" id="pm-target-open" class="pm-btn" aria-controls="pm-targets" aria-expanded="false" hidden>How much must arrive?</button></div>
+        <section id="pm-targets" aria-labelledby="pm-target-title" hidden>
+          <div class="pm-recovery-head"><h4 id="pm-target-title" tabindex="-1">Receiving targets</h4>
+            <button type="button" id="pm-target-close" class="pm-link">Close checklist</button></div>
+          <p id="pm-target-status" role="status"></p>
+          <div id="pm-target-result" hidden>
+            <p id="pm-target-summary"></p><p id="pm-target-outcome"></p>
+            <div id="pm-target-lines"></div><p class="pm-muted" id="pm-target-assumptions"></p>
+          </div>
+          <button type="button" id="pm-target-retry" class="pm-link" hidden>Retry checklist</button>
+        </section>
+      </div>
+      <button type="button" id="pm-pair-retry" class="pm-link" hidden>Retry recovery</button>
+    </section>
+    <div class="pm-register" id="pm-register">
+      <h3>Saved promises</h3>
+      <p id="pm-register-status" class="pm-muted"></p>
+      <div class="pm-register-grid" id="pm-records" hidden>
+        <div><label for="pm-saved">Promised store order</label><select id="pm-saved"></select></div>
+        <div id="pm-assessment">
+          <h4 id="pm-outcome"></h4><p id="pm-provenance" class="pm-muted"></p>
+          <ul id="pm-shortages"></ul>
+          <div class="pm-actions"><button type="button" class="pm-link" id="pm-ticket" hidden>Open physical pick ticket</button></div>
+          <div id="pm-rescue"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to compare allocations and review store promises.</noscript>
+  <script>
+  (() => {
+    function start() {
+      const ui = id => document.getElementById('pm-' + id);
+      const fixture = document.getElementById('recovery-source');
+      const source = fixture ? JSON.parse(fixture.textContent) : null;
+      const inbound = fixture ? JSON.parse(document.getElementById('receiving-source').textContent) : null;
+      const route = '/csp/holiday/receiving/promises';
+      const labels = {dispatch:'Dispatch order',holdAll:'Keep all current picks',saved:'Keep saved promises'};
+      const fields = {dispatch:'dispatch',holdAll:'keepAll',saved:'keepSaved'};
+      const explanations = {
+        dispatch:'Rebuild by dispatch date from scratch. Earlier orders can use lots previously assigned to later stores, including stores with a saved promise.',
+        holdAll:'Keep the lot assignments for every currently covered order. Use the remaining stock and the projected delivery to cover additional orders.',
+        saved:'Give saved store commitments first claim. Allocate the remaining stock in dispatch order.'
+      };
+      const calendar = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+      const date = value => value ? calendar.format(new Date(value+'T00:00:00Z')) : 'unspecified';
+      const short = id => id.slice(-8);
+      const orderName = o => o.customer+' · '+date(o.shipDate)+' · '+short(o.id || o.orderId);
+      const orderCount = n => n+' '+(n===1?'order':'orders');
+      const emit = (name,detail) => window.dispatchEvent(new CustomEvent(name,{detail}));
+      let data, shipmentId='', windowName='extended', policy='dispatch', current=false, saving=false, version=0;
+      let registerId='', orderId='';
+      let recoveryTarget=null, recoveryResult=null, recoveryVersion=0, optionId='';
+      let unloadPair=null, unloadVersion=0;
+      function node(tag, value, className) {
+        const el=document.createElement(tag);
+        if (value!==undefined) el.textContent=value;
+        if (className) el.className=className;
+        return el;
+      }
+      function option(select,value,label) {
+        const item=node('option',label);item.value=value;select.append(item);
+      }
+      function link(text, action) {
+        const el=node('button',text,'pm-link');el.type='button';el.onclick=action;return el;
+      }
+      function controls() {
+        ui('window').disabled=saving;
+        ui('shipment').disabled=saving || !current || !data?.shipments.length;
+        ui('refresh').disabled=saving;
+        ui('order').disabled=saving || !current || !ui('order').options.length;
+        ui('save').disabled=saving || !current || !orderId;
+        ui('inbound').disabled=saving || !current || !pending(data?.shipmentId);
+        for (const b of ui('changes').querySelectorAll('button')) b.disabled=saving || !current;
+        for (const b of ui('switch').querySelectorAll('button')) b.disabled=saving || !current;
+        for (const b of ui('policies').querySelectorAll('button')) b.disabled=saving || !current;
+        for (const b of ui('register').querySelectorAll('button,select')) b.disabled=saving || !current;
+      }
+      function pending(id) {
+        const item=data?.shipments.find(row=>row.id===id);
+        return Boolean(item && item.pending!==false && (id!==data.shipmentId || data.availableOn));
+      }
+      function selectedOrder() {
+        return data.eligible.physical.find(o=>o.id===orderId) || data.eligible.conditional.find(o=>o.id===orderId);
+      }
+      function basis() {
+        const saved=data.promises.find(p=>p.orderId===orderId);
+        if (saved) {
+          ui('basis').textContent='This order already has a saved promise. Check its current coverage in the register.';
+          ui('save').textContent='View saved promise';return;
+        }
+        const order=selectedOrder();
+        if (!order) {ui('basis').textContent='No orders are eligible for a new promise in this window.';return;}
+        const physical=data.eligible.physical.some(o=>o.id===orderId);
+        ui('basis').textContent=physical ? 'Recorded stock covers this order. Saving it holds its component quantities for '+order.customer+' on '+date(order.shipDate)+'.' :
+          'This commitment depends on the selected shipment. Receiving must confirm enough eligible stock by '+date(order.shipDate)+' before a pick ticket is available.';
+        ui('save').textContent=physical ? 'Save promise from stock' : 'Save conditional promise';
+      }
+      function chooseOrder(id, focus=true) {
+        const match=Array.from(ui('order').options).some(o=>o.value===id);
+        if (!match) return false;
+        orderId=id;ui('order').value=id;basis();controls();
+        if (focus) ui('order').focus();
+        return true;
+      }
+      function orders() {
+        const select=ui('order');select.replaceChildren();
+        const promised=data.promises.filter(row=>inWindow(row.shipDate)).map(row=>({...row,id:row.orderId}));
+        const choices=[['Covered from recorded stock',data.eligible.physical],['Depends on this shipment',data.eligible.conditional],['Already promised',promised]];
+        const used=new Set();
+        for (const [label,rows] of choices) {
+          const group=node('optgroup');group.label=label;
+          for (const row of rows) {
+            if (used.has(row.id)) continue;
+            used.add(row.id);option(group,row.id,orderName(row));
+          }
+          if (group.children.length) select.append(group);
+        }
+        const firstLoss=data.dispatch.lost.find(o=>used.has(o.id));
+        orderId=used.has(orderId)?orderId:firstLoss?.id || select.options[0]?.value || '';
+        select.value=orderId;basis();
+      }
+      function addRecoveryAction(item,row) {
+        const action=link('Find a recovery',()=>{
+          closeTargets();
+          recoveryTarget={window:windowName,shipmentId,order:row};
+          optionId='';loadRecovery(true);
+        });
+        action.classList.add('pm-find');action.dataset.pmFindRecovery=row.id;
+        action.setAttribute('aria-label','Find a recovery for '+orderName(row));
+        item.append(action);
+      }
+      function showChanges() {
+        const model=data[fields[policy]], area=ui('changes');
+        for (const b of ui('policies').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.pmPolicy===policy));
+        ui('explanation').textContent=explanations[policy];area.replaceChildren();
+        const trade=ui('switch');trade.replaceChildren();trade.hidden=true;
+        const actionable=new Set();
+        if (policy==='saved') {
+          const dispatch=new Set(data.dispatch.covered.map(o=>o.id)),held=new Set(model.covered.map(o=>o.id));
+          const kept=model.covered.filter(o=>!dispatch.has(o.id));
+          const displaced=data.dispatch.covered.filter(o=>!held.has(o.id));
+          if (kept.length || displaced.length) {
+            trade.hidden=false;
+            const multiple=kept.length+displaced.length>4;
+            const block=node(multiple?'details':'div');
+            block.append(node(multiple?'summary':'h4','Compared with dispatch order'));
+            const changes=node('ul',undefined,'pm-changes');
+            for (const [label,rows] of [['Keeps coverage',kept],['Loses coverage',displaced]]) {
+              for (const row of rows) {
+                const item=node('li',label+' · '+orderName(row));
+                if (rows===displaced) { addRecoveryAction(item,row);actionable.add(row.id); }
+                changes.append(item);
+              }
+            }
+            block.append(changes);trade.append(block);
+          }
+        }
+        for (const [name,rows] of [['Would lose coverage',model.lost],['Would gain coverage',model.gained]]) {
+          if (!rows.length) continue;
+          const details=node('details'),list=node('ul',undefined,'pm-changes');
+          details.open=name==='Would lose coverage';
+          details.append(node('summary',name+' · '+orderCount(rows.length)),list);
+          const eligible=new Set([...data.eligible.physical,...data.eligible.conditional].map(row=>row.id));
+          for (const p of data.promises) if (inWindow(p.shipDate)) eligible.add(p.orderId);
+          for (const row of rows) {
+            const li=node('li');
+            if (eligible.has(row.id)) {
+              const b=link(orderName(row),()=>chooseOrder(row.id));b.dataset.pmOrder=row.id;li.append(b);
+            } else li.append(node('span',orderName(row)));
+            if (policy==='saved' && name==='Would lose coverage' && !actionable.has(row.id)) addRecoveryAction(li,row);
+            if (row.shortages?.length) li.append(node('small','Short '+row.shortages.map(s=>s.qty+' × '+s.name).join(', ')));
+            list.append(li);
+          }
+          area.append(details);
+        }
+        if (!area.children.length) area.append(node('p','The same stores keep coverage.','pm-muted'));
+      }
+      function table() {
+        const body=ui('policies');body.replaceChildren();
+        for (const key of Object.keys(fields)) {
+          const row=node('tr'),name=node('td'),b=node('button',labels[key]),report=data[fields[key]];
+          b.type='button';b.dataset.pmPolicy=key;
+          b.onclick=()=>{if (policy!==key) closeRecovery();policy=key;showChanges();};
+          name.append(b);const tally=node('td',report.ready);tally.dataset.pmCount=key;
+          row.append(name,tally,node('td',report.gained.length),node('td',report.lost.length));body.append(row);
+        }
+        showChanges();
+      }
+      function closeRecovery(returnFocus=false) {
+        const id=recoveryTarget?.order.id;
+        closeTargets();
+        recoveryTarget=null;recoveryResult=null;optionId='';++recoveryVersion;
+        ui('recovery').hidden=true;
+        emit('holiday-recovery-closed');
+        if (returnFocus) {
+          const origin=Array.from(document.querySelectorAll('[data-pm-find-recovery]')).find(el=>el.dataset.pmFindRecovery===id);
+          (origin || ui('title')).focus();
+        }
+      }
+      function receiptLines(shipment) {
+        const area=ui('pair-receiving'),lines=shipment.lines;
+        area.append(node('h4',shipment.supplier+' · '+short(shipment.id)));
+        if (!lines.length) {
+          area.append(node('p','No units remain open on this shipment.','pm-muted'));return;
+        }
+        area.append(node('p','Available '+date(shipment.availableOn)+' if received in full.','pm-muted'));
+        const list=node('ul');
+        for (const line of lines) {
+          const li=node('li');
+          const action=link(line.remaining+' × '+line.name,()=>emit('holiday-open-inbound',{
+            window:recoveryTarget.window,shipmentId:shipment.id,lineId:line.id,part:line.part,recoveryOrder:recoveryTarget.order.customer
+          }));
+          action.dataset.pmLine=line.id;
+          action.setAttribute('aria-label','Open '+shipment.supplier+' in receiving for '+line.remaining+' × '+line.name);
+          li.append(action);list.append(li);
+        }
+        area.append(list);
+      }
+      function closeTargets() {
+        if (unloadPair) emit('holiday-targets-closed');
+        unloadPair=null;++unloadVersion;
+        ui('targets').hidden=true;
+        ui('target-open').setAttribute('aria-expanded','false');
+      }
+      function renderTargets(report) {
+        const extra=report.targetReady-report.fullReady;
+        ui('target-summary').textContent='Recorded stock covers '+report.stockReady+' of '+report.total+' orders. '+
+          (extra?'These quantities retain all '+orderCount(report.fullReady)+' covered by the full deliveries and cover '+extra+' more.':
+            'These quantities cover the same '+orderCount(report.fullReady)+' as the two full deliveries.');
+        const store=report.order.customer;
+        if (report.targetCovered) {
+          ui('target-outcome').textContent=report.stockCovered?store+' is covered now and would stay covered.':
+            store+' is short now. These quantities would cover its order.';
+        } else {
+          ui('target-outcome').textContent=store+(report.stockCovered?' is covered now but would lose coverage.':' is short now and would remain short.')+
+            (report.fullCovered?'':' Even both full deliveries leave this order short.');
+        }
+        ui('target-outcome').className=report.targetCovered?'':'pm-risk';
+        const area=ui('target-lines');area.replaceChildren();
+        if (!report.lines.some(line=>line.required>0)) {
+          area.append(node('p','The current warehouse plan needs no additional units from these shipments to match their full-receipt coverage.'));
+        }
+        const shipments=new Map();
+        for (const line of report.lines) {
+          if (!shipments.has(line.shipmentId)) {
+            const group=node('div');
+            group.append(node('h5',line.supplier+' · '+short(line.shipmentId)+' · available '+date(line.availableOn)));
+            shipments.set(line.shipmentId,group);area.append(group);
+          }
+          const row=node('div',undefined,'pm-target-row');
+          row.append(node('strong',line.name));
+          const qty=node('div',undefined,'pm-target-qty');
+          if (line.required>0) {
+            const action=link('Receive '+line.required,()=>emit('holiday-open-inbound',{
+              window:recoveryTarget.window,shipmentId:line.shipmentId,lineId:line.id,part:line.part,
+              recoveryOrder:report.order.customer,proposedQty:line.required,expectedRemaining:line.remaining,
+              expiryChecklist:{primaryId:recoveryTarget.shipmentId,additionalId:unloadPair.id,orderId:report.order.id}
+            }));
+            action.dataset.pmTargetLine=line.id;
+            action.setAttribute('aria-label','Receive '+line.required+' × '+line.name+' from '+line.supplier);
+            qty.append(action);
+          } else qty.append(node('span','0 needed'));
+          qty.append(node('small',line.remaining+' outstanding'));
+          row.append(qty);
+          if (line.required>0) {
+            const effect='At '+(line.required-1)+(line.required===2?' unit':' units')+' · '+line.oneLessReady+' / '+report.total+' covered';
+            if (line.oneLessLost.length || line.oneLessAffectedPromises?.length) {
+              const details=node('details');
+              details.append(node('summary',effect));
+              for (const [label,orders] of [['Orders losing coverage',line.oneLessLost],['Saved promises with larger shortages',line.oneLessAffectedPromises || []]]) {
+                if (!orders.length) continue;
+                const list=node('ul',undefined,'pm-changes');
+                for (const order of orders) list.append(node('li',orderName(order)));
+                details.append(node('small',label),list);
+              }
+              row.append(details);
+            } else row.append(node('span',effect,'pm-muted'));
+          }
+          shipments.get(line.shipmentId).append(row);
+        }
+        ui('target-assumptions').textContent=report.lines.some(line=>line.required>0)?
+          'Each line assumes the arrival shown and expiry '+date(report.assumedExpiry)+'. Each one-unit reduction keeps the other lines at their targets.':'';
+        ui('target-result').hidden=false;
+      }
+      function nextPaint() {
+        return new Promise(resolve=>{
+          if (document.hidden) setTimeout(resolve,0);
+          else requestAnimationFrame(()=>setTimeout(resolve,0));
+        });
+      }
+      async function loadTargets(focus=false) {
+        if (!unloadPair || !recoveryTarget) return;
+        const target=recoveryTarget,additionalId=unloadPair.id,request=++unloadVersion;
+        ui('targets').hidden=false;ui('target-result').hidden=true;ui('target-retry').hidden=true;
+        ui('target-open').setAttribute('aria-expanded','true');
+        ui('target-title').textContent='Receiving targets · '+unloadPair.primarySupplier+' and '+unloadPair.supplier;
+        ui('target-status').textContent='Checking the outstanding quantities…';
+        if (focus) ui('target-title').focus();
+        try {
+          let report;
+          if (source) {
+            await nextPaint();
+            if (request!==unloadVersion) return;
+            report=findDeliveryTargets(inspectionAdjustedStock(source),inbound,readOfflineReceipts(),readOfflinePromises(),target.window,target.shipmentId,additionalId,target.order.id);
+          } else {
+            const query=new URLSearchParams({window:target.window,shipmentId:target.shipmentId,additionalId,orderId:target.order.id});
+            const response=await fetch('/csp/holiday/receiving/targets?'+query,{cache:'no-store'});
+            if (!response.ok) throw new Error();
+            report=await response.json();
+          }
+          if (request!==unloadVersion) return;
+          renderTargets(report);ui('target-status').textContent='';
+        } catch {
+          if (request!==unloadVersion) return;
+          ui('target-status').textContent='Could not load the receiving targets.';
+          ui('target-retry').hidden=false;
+        }
+      }
+      function recoveryScenarios() {
+        const r=recoveryResult,choice=r.options.find(row=>row.id===optionId);
+        ui('target-open').hidden=Boolean(unloadPair) || !choice;
+        const body=ui('pair-counts'),impact=ui('pair-impact');
+        body.replaceChildren();impact.replaceChildren();ui('pair-receiving').replaceChildren();
+        const shipmentName=s=>choice?.supplier===r.primary.supplier?s.supplier+' · '+short(s.id):s.supplier;
+        const rows=[['Recorded stock',r.stockReady,r.stockCovered]];
+        if (r.primary.pending) rows.push([shipmentName(r.primary)+' only',r.primaryReady,r.primaryCovered]);
+        if (choice) {
+          rows.push([shipmentName(choice)+(r.primary.pending?' only':''),choice.aloneReady,choice.aloneCovered]);
+          if (r.primary.pending) rows.push(['Both shipments',choice.combinedReady,true]);
+        }
+        for (const [label,count,covered] of rows) {
+          const tr=node('tr');
+          tr.append(node('td',label),node('td',count+' / '+r.total),node('td',covered?'Covered':'Short'));body.append(tr);
+        }
+        if (choice) {
+          const comparison=r.primary.pending?shipmentName(r.primary)+' alone':'recorded stock';
+          impact.append(node('p','Compared with '+comparison+', '+orderCount(choice.gained.length)+' gain coverage and '+choice.lost.length+' lose coverage.'));
+          for (const [title,orders] of [['Orders losing coverage',choice.lost],['Orders gaining coverage',choice.gained]]) {
+            if (!orders.length) continue;
+            const details=node('details'),list=node('ul',undefined,'pm-changes');
+            details.open=orders===choice.lost;
+            for (const order of orders) list.append(node('li',orderName(order)));
+            details.append(node('summary',title+' · '+orders.length),list);impact.append(details);
+          }
+        } else if (!r.primaryCovered && !unloadPair) {
+          impact.append(node('p','No single additional open shipment covers this order under the current delivery assumptions.'));
+        }
+        if (r.primary.pending || choice) {
+          ui('pair-receiving').append(node('h4','Check a line in receiving'));
+          if (r.primary.pending) receiptLines(r.primary);
+          if (choice) receiptLines(choice);
+          ui('pair-assumptions').textContent='Projected units assume lot expiry '+date(r.assumedExpiry)+'. Receiving records the actual date, quantity and lot expiry.';
+        } else ui('pair-assumptions').textContent='';
+      }
+      function renderRecovery(r,focusTargets=false) {
+        ui('pair-order').textContent='Ship '+date(r.order.shipDate)+' · Order '+short(r.order.id)+'. Saved store promises keep their assigned stock.';
+        const shortage=ui('pair-shortage');
+        if (r.primaryCovered) {
+          shortage.textContent=r.primary.pending?'The selected shipment already covers this order in the projection.':'Recorded stock now covers this order.';
+        } else {
+          const parts=r.shortages.map(s=>s.qty+' × '+s.name).join(', ');
+          shortage.textContent=(r.primary.pending?'With '+r.primary.supplier+' projected, this order is short ':'Recorded stock leaves this order short ')+parts+'.'+
+            (r.stockCovered?' The recorded-stock plan currently covers this order.':'');
+        }
+        if (!r.primary.pending) shortage.append(' '+r.primary.supplier+' has no remaining units in the projection.');
+        const select=ui('pair-option');select.replaceChildren();
+        for (const c of r.options) option(select,c.id,c.supplier+' · '+date(c.availableOn)+' · '+short(c.id));
+        if (unloadPair && !r.options.some(c=>c.id===unloadPair.id)) {
+          option(select,unloadPair.id,unloadPair.supplier+' · '+short(unloadPair.id)+' · current checklist');
+        }
+        if (unloadPair) optionId=unloadPair.id;
+        else if (!r.options.some(c=>c.id===optionId)) optionId=r.options[0]?.id || '';
+        select.value=optionId;ui('pair-options').hidden=!r.options.length;
+        ui('pair-ticket').hidden=!r.stockCovered;
+        recoveryScenarios();ui('pair-result').hidden=false;
+        if (unloadPair) loadTargets(focusTargets);
+      }
+      async function loadRecovery(navigate=false,focusTargets=false) {
+        const target=recoveryTarget;
+        if (!target) return;
+        const request=++recoveryVersion;++unloadVersion;
+        recoveryResult=null;ui('pair-result').hidden=true;ui('pair-retry').hidden=true;
+        ui('recovery').hidden=false;ui('recovery-title').textContent='Recovery for '+target.order.customer;
+        ui('pair-status').textContent='Comparing incoming shipments…';
+        if (navigate) ui('recovery-title').focus();
+        try {
+          let result;
+          if (source) {
+            // Allow the progress text to paint before evaluating the offline scenarios.
+            await nextPaint();
+            if (request!==recoveryVersion) return;
+            result=findOrderRecovery(inspectionAdjustedStock(source),inbound,readOfflineReceipts(),readOfflinePromises(),target.window,target.shipmentId,target.order.id);
+          } else {
+            const query=new URLSearchParams({window:target.window,shipmentId:target.shipmentId,orderId:target.order.id});
+            const response=await fetch('/csp/holiday/receiving/recovery?'+query,{cache:'no-store'});
+            if (!response.ok) throw new Error();
+            result=await response.json();
+          }
+          if (request!==recoveryVersion) return;
+          recoveryResult=result;renderRecovery(result,focusTargets && document.activeElement===ui('recovery-title'));ui('pair-status').textContent='';
+        } catch {
+          if (request!==recoveryVersion) return;
+          recoveryResult=null;ui('pair-status').textContent='Could not load the recovery comparison.';
+          ui('pair-retry').hidden=false;
+        }
+      }
+      function showAssessment() {
+        const record=data.promises.find(p=>p.orderId===registerId);
+        if (!record) return;
+        const ready=record.status==='covered';
+        ui('outcome').textContent=ready ? 'Covered by recorded stock' :
+          record.status==='awaiting' ? 'Awaiting eligible stock' : 'Promise at risk';
+        ui('outcome').className=ready?'':'pm-risk';
+        ui('provenance').textContent=(record.reason || '')+(record.shipmentId ? ' Shipment '+record.shipmentId+'.' : '');
+        const list=ui('shortages');list.replaceChildren();
+        for (const s of record.shortages) list.append(node('li',s.qty+' × '+s.name+' still needed'));
+        ui('ticket').hidden=!ready;
+        const area=ui('rescue');area.replaceChildren();
+        if (ready) return;
+        const detail=(id,part='')=>({window:inWindow(record.shipDate)?windowName:'extended',shipmentId:id,part});
+        if (pending(record.shipmentId)) {
+          area.append(link('Check original shipment in receiving',()=>emit('holiday-open-inbound',detail(record.shipmentId,record.shortages[0]?.part))));
+        }
+        if (record.alternatives.length) {
+          area.append(node('h4','Other shipments to check'));
+          const ul=node('ul');
+          for (const s of record.alternatives) {
+            const li=node('li');
+            li.append(link(s.supplier+' · available '+date(s.availableOn || s.eta)+' · '+short(s.id),
+              ()=>emit('holiday-open-inbound',detail(s.id,record.shortages[0]?.part))));
+            ul.append(li);
+          }
+          area.append(ul);
+        } else area.append(node('p','No other pending shipment covers the full shortage under the current arrival and expiry assumptions.','pm-muted'));
+      }
+      function inWindow(shipDate) { return windowName==='extended' || (shipDate>='2026-12-14' && shipDate<='2026-12-20'); }
+      function register() {
+        const select=ui('saved');select.replaceChildren();
+        ui('records').hidden=!data.promises.length;
+        ui('register-status').textContent=data.promises.length ? orderCount(data.promises.length)+' promised across planning windows.' : 'No store promises saved.';
+        for (const record of data.promises) option(select,record.orderId,orderName(record));
+        if (!data.promises.some(p=>p.orderId===registerId)) registerId=data.promises[0]?.orderId || '';
+        select.value=registerId;showAssessment();
+      }
+      function render() {
+        const shipment=data.shipments.find(s=>s.id===data.shipmentId);
+        ui('shipment').replaceChildren();
+        for (const s of data.shipments) {
+          const details=pending(s.id)?'ETA '+date(s.eta):'closed';
+          option(ui('shipment'),s.id,s.supplier+' · '+details+' · '+short(s.id));
+        }
+        if (!data.shipments.length) option(ui('shipment'),'','No pending shipments');
+        ui('shipment').value=data.shipmentId;
+        ui('inbound').hidden=!pending(data.shipmentId);
+        ui('baseline').textContent=data.baselineReady+' / '+data.total;
+        const windowLabel=ui('window').selectedOptions[0].textContent;
+        ui('baseline-label').textContent='orders covered by recorded stock · Ship dates: '+windowLabel;
+        ui('forecast').textContent=data.availableOn && shipment ? 'Assumes the remaining '+shipment.supplier+' delivery arrives '+date(data.availableOn)+
+          ' and expires '+date(data.assumedExpiry)+'. Gains and losses are measured against the recorded-stock plan.' :
+          (shipment?'This delivery has no remaining quantity. These plans use recorded stock.':'There are no open deliveries. These plans use recorded stock.');
+        table();orders();register();ui('body').hidden=false;
+      }
+      async function refresh(navigate=false,returnToTargets=false,background=false) {
+        const request=++version;
+        current=false;controls();
+        if (recoveryTarget) {
+          ++recoveryVersion;++unloadVersion;recoveryResult=null;ui('pair-result').hidden=true;ui('pair-retry').hidden=true;
+          ui('pair-status').textContent='Refreshing recorded stock…';
+        }
+        ui('window').value=windowName;
+        if (!background) ui('status').textContent='Reading promises and stock…';
+        try {
+          let result, fallback=false;
+          if (source) {
+            if (shipmentId && !inbound.some(row=>row.id===shipmentId)) { shipmentId=''; fallback=true; }
+            result=comparePromises(inspectionAdjustedStock(source),inbound,readOfflineReceipts(),readOfflinePromises(),windowName,shipmentId);
+          } else {
+            const query=new URLSearchParams({window:windowName});
+            if (shipmentId) query.set('shipmentId',shipmentId);
+            let resp=await fetch(route+'?'+query,{cache:'no-store'});
+            if (resp.status===400 && shipmentId && version===request) {
+              query.delete('shipmentId');fallback=true;
+              resp=await fetch(route+'?'+query,{cache:'no-store'});
+            }
+            if (!resp.ok) throw new Error('Could not read the promise comparison.');
+            result=await resp.json();
+          }
+          if (version!==request) return;
+          data=result;shipmentId=result.shipmentId;current=true;
+          render();ui('status').textContent=fallback?'The selected shipment is no longer available. The comparison has been refreshed.':'';
+          if (navigate) ui('title').focus();
+          if (recoveryTarget) {
+            if (recoveryTarget.shipmentId===shipmentId && recoveryTarget.window===windowName) loadRecovery(false,returnToTargets);
+            else closeRecovery();
+          }
+        } catch {
+          if (version!==request) return;
+          current=false;ui('status').textContent='Could not refresh store promises.'+(data?' The previous comparison is displayed.':'')+' Use Refresh promises to retry.';
+          if (recoveryTarget) {ui('pair-status').textContent='Could not refresh recorded stock.';ui('pair-retry').hidden=false;}
+        } finally { if (version===request) controls(); }
+      }
+      async function save() {
+        if (!current || saving || !orderId) return;
+        if (data.promises.some(r=>r.orderId===orderId)) {
+          registerId=orderId;register();ui('saved').focus();return;
+        }
+        const order=selectedOrder();
+        if (!order) return;
+        const payload={orderId,window:windowName,shipmentId:data.eligible.physical.some(o=>o.id===orderId)?'':data.shipmentId};
+        saving=true;controls();ui('feedback').textContent='Saving promise…';
+        try {
+          let result;
+          if (source) {
+            const saved=readOfflinePromises();
+            result=saveOrderPromise(inspectionAdjustedStock(source),inbound,readOfflineReceipts(),saved,payload);
+            if (!result.duplicate) writeOfflinePromises([...saved,result.promise]);
+          } else {
+            const resp=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json','X-Holiday-Receiving':'1'},body:JSON.stringify(payload)});
+            const record=await resp.json();
+            if (!resp.ok) throw new Error(record.message || 'Could not save this commitment. Refresh promises to review current stock.');
+            result=record;
+          }
+          registerId=result.promise.orderId;policy='saved';
+          ui('feedback').textContent=(result.duplicate?'Promise already saved for ':'Promise saved for ')+order.customer+' · '+date(order.shipDate)+'.';
+          emit('holiday-promise-saved',{window:windowName,orderId});
+          await refresh();
+        } catch (e) {
+          ui('feedback').textContent=(!source && e instanceof TypeError)?'Could not verify the save. Retry the same order and shipment to check the result.':e.message;
+        } finally {saving=false;controls();}
+      }
+      ui('mode').textContent=source?(offlineReceivingStore()?'Offline rehearsal · promises stay in this browser tab.':'Offline rehearsal · promises last until this page reloads.'):'Live SCO · promises are saved for the warehouse.';
+      ui('window').onchange=()=>{closeRecovery();windowName=ui('window').value;shipmentId='';orderId='';ui('feedback').textContent='';refresh();};
+      ui('shipment').onchange=()=>{closeRecovery();shipmentId=ui('shipment').value;orderId='';ui('feedback').textContent='';refresh();};
+      ui('pair-option').onchange=()=>{closeTargets();optionId=ui('pair-option').value;renderRecovery(recoveryResult);};
+      ui('target-open').onclick=()=>{
+        const choice=recoveryResult?.options.find(row=>row.id===optionId);
+        if (!choice) return;
+        unloadPair={id:choice.id,supplier:choice.supplier,primarySupplier:recoveryResult.primary.supplier};
+        ui('target-open').hidden=true;loadTargets(true);
+      };
+      ui('target-close').onclick=()=>{
+        closeTargets();renderRecovery(recoveryResult);
+        (ui('target-open').hidden?ui('recovery-title'):ui('target-open')).focus();
+      };
+      ui('target-retry').onclick=()=>loadTargets(true);
+      ui('pair-close').onclick=()=>closeRecovery(true);
+      ui('pair-retry').onclick=()=>{if (current) loadRecovery();else refresh();};
+      ui('pair-ticket').onclick=()=>{
+        if (recoveryResult?.stockCovered) emit('holiday-open-stock-order',{window:recoveryTarget.window,orderId:recoveryTarget.order.id});
+      };
+      window.addEventListener('holiday-return-recovery',()=>{
+        if (!recoveryTarget) return;
+        ui('recovery-title').focus();
+        refresh(false,Boolean(unloadPair));
+      });
+      ui('order').onchange=()=>{orderId=ui('order').value;ui('feedback').textContent='';basis();};
+      ui('saved').onchange=()=>{registerId=ui('saved').value;showAssessment();};
+      ui('save').onclick=save;
+      ui('inbound').onclick=()=>{
+        if (current && pending(data.shipmentId)) emit('holiday-open-inbound',{window:windowName,shipmentId:data.shipmentId});
+      };
+      ui('refresh').onclick=()=>refresh();
+      document.addEventListener('inspection-availability-changed',()=>{closeRecovery();refresh(false,false,true);});
+      ui('ticket').onclick=()=>{
+        const record=data.promises.find(p=>p.orderId===registerId);
+        if (current && record?.status==='covered') emit('holiday-open-stock-order',{window:inWindow(record.shipDate)?windowName:'extended',orderId:registerId});
+      };
+      window.addEventListener('holiday-review-promise',async event=>{
+        if (saving) return;
+        closeRecovery();
+        const target=event.detail;
+        if (target.window!==windowName || target.shipmentId) shipmentId=target.shipmentId || '';
+        windowName=target.window;orderId=target.orderId || '';
+        ui('feedback').textContent='';
+        await refresh(true);
+        if (current && target.orderId) {
+          const existing=data.promises.some(r=>r.orderId===target.orderId);
+          if (existing) {registerId=target.orderId;register();ui('saved').focus();}
+          else if (!chooseOrder(target.orderId)) ui('feedback').textContent='This order no longer qualifies for a promise from the selected stock.';
+        }
+      });
+      window.addEventListener('holiday-receipt-recorded',()=>refresh());
+      refresh();
+    }
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
+  })();
+  </script>
+</section>
