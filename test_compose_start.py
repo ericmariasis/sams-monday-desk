@@ -11,7 +11,7 @@ from compose import start
 class ComposeStartupTest(unittest.TestCase):
     def test_fresh_install_uses_only_release_packages_before_browser(self):
         with patch.object(start, "session", side_effect=[
-                "HILLTOP|0|0\n", "", "LOOKUPS|1\n", "crunchco-hilltop    1.0.2\n", start.DATA_READY]) as run, \
+                "HILLTOP|0|0\n", "", "LOOKUPS|1\n", "crunchco-hilltop    1.0.3\n", start.DATA_READY]) as run, \
                 patch.object(start, "Path"), patch.object(start.subprocess, "Popen") as launch:
             start.main()
         calls = run.call_args_list
@@ -24,7 +24,7 @@ class ComposeStartupTest(unittest.TestCase):
 
     def test_restart_skips_install_and_rechecks_version(self):
         with patch.object(start, "session", side_effect=[
-                "HILLTOP|1|1\n", "crunchco-hilltop    1.0.2\n", start.DATA_READY]) as run, \
+                "HILLTOP|1|1\n", "crunchco-hilltop    1.0.3\n", start.DATA_READY]) as run, \
                 patch.object(start, "Path"), patch.object(start.subprocess, "Popen") as launch:
             start.main()
         self.assertEqual(run.call_count, 3)
@@ -40,7 +40,7 @@ class ComposeStartupTest(unittest.TestCase):
             launch.assert_not_called()
 
     def test_failed_snapshot_does_not_start_browser(self):
-        with patch.object(start, "session", side_effect=["HILLTOP|1|1\n","crunchco-hilltop    1.0.2\n",
+        with patch.object(start, "session", side_effect=["HILLTOP|1|1\n","crunchco-hilltop    1.0.3\n",
                                                        "Invalid source hash"]), \
                 patch.object(start.subprocess,"Popen") as launch:
             with self.assertRaisesRegex(RuntimeError,"data setup failed"):
@@ -49,7 +49,7 @@ class ComposeStartupTest(unittest.TestCase):
 
     def test_existing_warehouse_gets_both_lookups_without_reinstalling_ipm(self):
         with patch.object(start, "session", side_effect=[
-                "HILLTOP|1|0\n", "LOOKUPS|1\n", "crunchco-hilltop    1.0.2\n", start.DATA_READY]) as run, \
+                "HILLTOP|1|0\n", "LOOKUPS|1\n", "crunchco-hilltop    1.0.3\n", start.DATA_READY]) as run, \
                 patch.object(start, "Path"), patch.object(start.subprocess, "Popen") as launch:
             start.main()
         self.assertEqual([c.args[0] for c in run.call_args_list], ["SC"] * 4)

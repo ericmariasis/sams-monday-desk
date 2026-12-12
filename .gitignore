@@ -10,3 +10,5 @@ __pycache__/
 *.pyc
 *.log
 output/
+# Project-local subnet chosen by start_hilltop_network.py
+/compose.override.yaml

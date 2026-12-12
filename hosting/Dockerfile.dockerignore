@@ -8,6 +8,6 @@
 !compose/*.py
 !demo/Hilltop-judge.html
 !ipm/src/cls/CrunchCo/Hilltop.cls
-!packages/crunchco-hilltop-1.0.0.tgz
-!packages/crunchco-hilltop-1.0.0.tgz.sha256
+!packages/crunchco-hilltop-1.0.3.tgz
+!packages/crunchco-hilltop-1.0.3.tgz.sha256
 !packages/ipm-client/zpm-0.10.7.xml

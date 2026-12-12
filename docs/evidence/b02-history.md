@@ -22,7 +22,7 @@ One broken seal kept one pack on hold. The dry packs moved availability from zer
 
 ## What the record establishes
 
-The crew’s observations belong to the December 14 practice shift. IRIS records the actual save time separately. Practice desk labels distinguish browser sessions. They do not identify individual employees. A terminal save is labeled **IRIS terminal**. Older reports without attribution stay unassigned. The first hold leaves the already unavailable lot unavailable, so only the applied report changes then.
+The crew’s observations belong to the December 14 practice shift. IRIS records the actual save time separately. Compose gives each practice browser its own desk label. Private invitations use one label per inspection, including after a restart. These labels do not identify individual employees. A terminal save is labeled **IRIS terminal**. Older reports without attribution stay unassigned. The first hold leaves the already unavailable lot unavailable, so only the applied report changes then.
 
 This covers the three B02 fields above in the Compose exercise. The original idea concerns HealthShare. Here the record lives in the SCO warehouse, and no HealthShare installation is needed. The saved impact describes the moment of release. Linked tickets and dispatch records show their current state.
 

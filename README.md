@@ -4,10 +4,10 @@
 
 Sam runs CrunchCo’s holiday basket warehouse. Compare December 17 with December 18 in InterSystems IRIS. Predict which orders need a call, then open their dated pick tickets. On the separate Hilltop shift, use a crew count to decide which peppermint bark can leave the hold bin.
 
-**First visit?** [Get the project](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.2/Sams-Monday-Desk.zip) and extract the ZIP. [Try an early delivery without Docker](#what-if-golden-oven-can-send-part-of-the-load-early). [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on the full warehouse desk, or [take the Hilltop inspection shift](#start-with-hilltop) with Docker Compose. [See the technology bonus evidence](#technology-bonus-table).
+**First visit?** [Try an early delivery without Docker](#what-if-golden-oven-can-send-part-of-the-load-early). [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on the full warehouse desk, or [take the Hilltop inspection shift](#start-with-hilltop) with Docker Compose. [See the technology bonus evidence](#technology-bonus-table).
 
 **Prefer to watch first?**\
-[Watch with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). [Read the transcript](demo/Sams-Monday-transcript.md).
+[Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). [Read the transcript](demo/Sams-Monday-transcript.md).
 
 The [full warehouse desk](#run-locally-with-iris) covers all four contest tasks in InterSystems IRIS for Supply Chain Orchestrator (SCO). The films play immediately without Docker. To explore a browser replay without Docker, run `python -B prepare_replay.py` once from the extracted folder with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html`. The full-desk launcher also prepares the replays.
 
@@ -50,7 +50,7 @@ The desk compares plans using the recorded stock. The same terminal prints the *
 
 ### What if Golden Oven can send part of the load early?
 
-From the [project ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.2/Sams-Monday-Desk.zip), extract and open `demo/Golden-Oven.html` in a browser. No setup is needed. Try to protect Evergreen’s two December 17 orders. Follow the early packs, then see which Christmas orders lose coverage. Can you help another store without costing any store a ready ticket?
+[Open the recorded Golden Oven exercise](demo/Golden-Oven.html) from the extracted ZIP in a browser. No setup is needed. Try to protect Evergreen’s two December 17 orders. Follow the early packs, then see which Christmas orders lose coverage. Can you help another store without costing any store a ready ticket?
 
 This exercise replays 431 quantities with one B02 pack held. It cannot change your live warehouse. To reproduce every result after setup, run `python -B verify_evergreen_offer.py`. If you have not launched the full desk, run `python -B contest_fixtures.py` first to fetch the pinned data.
 
@@ -67,7 +67,7 @@ This exercise replays 431 quantities with one B02 pack held. It cannot change yo
 
    **Earlier Compose timings.** On an Ubuntu VM with 2 CPUs, 4 GiB of RAM and an empty Docker image cache, Hilltop’s ticket opened **6 min 54 sec** after the command above. Docker spent 4 min 34 sec downloading and unpacking the image. Once the container started, the warehouse took 2 min 11 sec to report healthy. Another cold run took 8 min 42 sec to open the ticket, including 6 min 57 sec for the image. Your network and disk speed will affect the wait.
 
-   If Docker reports **all predefined address pools have been fully subnetted** before it creates the warehouse, run `python -B start_hilltop_network.py` from the same folder. With Python 3.10 or newer, this selects an unused Docker subnet for a new practice project. It leaves other projects and Docker settings alone.
+   If Docker reports **all predefined address pools have been fully subnetted** before it creates the warehouse, run `python -B start_hilltop_network.py` from the same folder. With Python 3.10 or newer, this selects an unused Docker subnet for a new practice project. Keep the generated `compose.override.yaml` in this folder. Compose reuses that network when the warehouse reopens. Other projects and Docker settings stay unchanged.
 
    **If startup fails**, run this in the same folder to see the last 80 lines of the warehouse log.
 
@@ -81,10 +81,10 @@ This exercise replays 431 quantities with one B02 pack held. It cannot change yo
 4. Choose **Back to dated store ticket**, then **Review the wet carton in B02**. On Hilltop’s shift, read the crew report and record the precautionary hold. After the crew counts the packs, make your prediction and save how many must stay on hold.
 5. Before choosing a label for Hilltop, use **Find a store ticket** again. Reopen Riverbend’s same order. Which lot can Sam pick, and how many days will it have left on December 20? Check the dispatch record again. Only a recorded departure can confirm shipment here. To review the shift, follow **Open warehouse dashboard** and **Open A3 inspection** beside the outdoor humidity gauge.
 6. Return to the B02 inspection shift and choose between the January 9 and January 27 labels. Open **See dated pick ticket** to compare the date calculation with the assignment. After **Pack choice saved in IRIS** appears, choose **View saved B02 decision**. Check the two crew reports and expand **IRIS inspection ID**. The practice shift uses December 14. IRIS also records the actual time you saved each report.
-7. In **Who changed the hold?**, select **Packs held** and **Report applied**. The desk label identifies a practice browser. Open the affected orders and check Riverbend’s ticket. [See the field history and two-desk example](docs/evidence/b02-history.md).
+7. In **Who changed the hold?**, select **Packs held** and **Report applied**. In Compose, the desk label identifies a practice browser. On a private invitation, it follows the saved inspection. Open the affected orders and check Riverbend’s ticket. [See the field history and two-desk example](docs/evidence/b02-history.md).
 8. From the dashboard in this shift, select **Compare promises and estimates** beside the supplier gauge. Does the same supplier lead on both measures? Expand the split delivery to trace the November 27 promise to the last receipt.
 
-All tabs share one practice warehouse on this computer. Use `docker compose stop` to pause it and the launch command to resume. Use `docker compose down --volumes` when you want to discard the case. If port 8765 is busy, set `$env:HILLTOP_PORT = '8766'` in PowerShell before launching and open `http://127.0.0.1:8766/`.
+All tabs share one practice warehouse on this computer. Use `docker compose stop` to pause it and `docker compose start --wait` to reopen the saved shift in the same folder. If your Compose version lacks that option, use `docker compose start warehouse` and wait for `docker compose ps` to show healthy. Use `docker compose down --volumes` when you want to discard the case. If port 8765 is busy, set `$env:HILLTOP_PORT = '8766'` in PowerShell before launching and open `http://127.0.0.1:8766/`.
 
 If you host private invitations or have an existing practice shift, see [preserving saved shifts during an upgrade](hosting/README.md).
 
@@ -133,12 +133,12 @@ To check the count, open **Inspect aisle A3** on the same running full desk whos
 | Embedded Python | In IRIS, [`EvaluateMainStreet`](src/Holiday/LotAPI.cls#L70-L74) runs as Embedded Python. It calls [`receiving_iris.main_street`](receiving_iris.py#L87-L104) to read stock and shipments, then [`challenge_report`](main_street_challenge.py#L87-L100) checks whether the replacement pack recovers Main Street’s order. | + |
 | Docker Container Usage | The [Compose configuration](compose.yaml) starts the contest SCO image. [Start with Hilltop](README.md#start-with-hilltop) gives the launch command and shows how to check the store’s ticket after the crew counts the wet carton. | + |
 | Find a Bug in Supply Chain Orchestrator | [SCO issue #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) reproduces a shipment update that requires `lineItems` even when the shipment has no lines. The published API schema marks the field optional. | + |
-| IPM Package Deployment | [Install and verify the Hilltop component](docs/evidence/ipm-registry.md) with `zpm "install crunchco-hilltop 1.0.2"` in a fresh SCO `SC` namespace. Verified from the public registry on December 12, 2026. After restart, B02 stayed selected and 92 of 200 orders were ready, up from 82. | + |
+| IPM Package Deployment | [Install the Hilltop component](docs/evidence/ipm-registry.md) in a fresh SCO `SC` namespace. Save the B02 count and pick, then reopen the ticket and check whether 82 ready orders become 92. | + |
 | Implement an InterSystems Community Idea | [DPI-I-978](https://ideas.intersystems.com/ideas/DPI-I-978) · [See the B02 field changes, two practice desks and affected orders](docs/evidence/b02-history.md). | + |
 | Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
 | First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
 | Second Article on Developer Community | [What a wet carton means for Hilltop’s pick ticket](https://community.intersystems.com/post/what-wet-carton-means-hilltop%E2%80%99s-pick-ticket-intersystems-iris) Predict the outcome, then open the B02 handoff to see which orders became ready and check dispatch. | + |
-| Video | [Watch Sam’s Monday at CrunchCo with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
+| Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 ## Run locally with IRIS
 
@@ -180,15 +180,15 @@ On a fresh SCO practice instance with IPM in `SC` and a registry serving this ve
 
 ```objectscript
 zn "SC"
-zpm "install crunchco-hilltop 1.0.2"
+zpm "install crunchco-hilltop 1.0.3"
 zpm "list"
 write ##class(CrunchCo.Hilltop).PrepareData(),!
 do ##class(CrunchCo.HilltopCheck).Show()
 ```
 
-Look for version 1.0.2 and Hilltop’s one-pack shortage with 82 of 200 orders ready. [Save the crew count and verify the reopened ticket](docs/evidence/ipm-registry.md). The IPM installation provides the terminal component. For the full browser experience use [Compose](#start-with-hilltop) or the [warehouse desk](#run-locally-with-iris).
+Look for version 1.0.3 and Hilltop’s one-pack shortage with 82 of 200 orders ready. [Save the crew count and verify the reopened ticket](docs/evidence/ipm-registry.md). The IPM installation provides the terminal component. For the full browser experience use [Compose](#start-with-hilltop) or the [warehouse desk](#run-locally-with-iris).
 
-With Python and Docker available, run `python -B install_hilltop.py` for the terminal exercise. It loads the bundled `crunchco-hilltop` 1.0.2 archive into namespace `SC`. To save the result from a fresh instance, run `python -B install_hilltop.py --verify --evidence hilltop-proof.json`. See the [package installation guide](ipm/README.md).
+With Python and Docker available, run `python -B install_hilltop.py` for the terminal exercise. It loads the bundled `crunchco-hilltop` 1.0.3 archive into namespace `SC`. To save the result from a fresh instance, run `python -B install_hilltop.py --verify --evidence hilltop-proof.json`. See the [package installation guide](ipm/README.md).
 
 ## Check Hilltop’s ticket
 

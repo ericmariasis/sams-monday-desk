@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 IMAGE = "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3"
 MODULE = "crunchco-hilltop"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 ARCHIVE = f"{MODULE}-{VERSION}.tgz"
 DATA_READY = "HILLTOP-DATA-READY|80aa4cd60c4f0222887388cdbb1b2215d54637a943a1b1dd34b0d3c9d09787b4"
 
@@ -68,7 +68,7 @@ def install(container, archive):
     print(output.strip(), flush=True)
     registry = output.partition("REGISTERED MODULES")[2]
     if (code or "INSTALLED|1" not in registry.splitlines()
-            or not re.search(r"\bcrunchco-hilltop\s+1\.0\.2\b", registry, re.I)):
+            or not re.search(r"\bcrunchco-hilltop\s+1\.0\.3\b", registry, re.I)):
         raise RuntimeError("IPM did not confirm the installed package, version and Hilltop class.")
     print("Preparing Hilltop from the pinned contest data...",flush=True)
     code, output = session(container, 'write !,##class(CrunchCo.Hilltop).PrepareData(),!', timeout=630)

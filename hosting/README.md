@@ -10,10 +10,12 @@ At startup the launcher compares the module checksum and required methods. It lo
 
 ## One persistent database per invitation
 
+Under **Who changed the hold?**, two saves on the same invitation show the same practice desk label. A different inspection gets its own label. Existing history keeps its original labels. A desk label cannot identify an employee or grant access to the warehouse.
+
 Build the image from the root of a newly extracted ZIP. Docker uses the pinned SCO base and downloads the checksum-verified contest data while building. Keep all invitation material outside the extracted folder and build context.
 
 ```console
-docker build -f hosting/Dockerfile -t hilltop-rc31:private .
+docker build -f hosting/Dockerfile -t hilltop-1.0.3:private .
 ```
 
 Serve the private entrance on container port 52773. Attach a persistent volume at `/data`. Use a dedicated HTTPS origin, or bind the host port to `127.0.0.1` for local rehearsal. Configure these settings privately.
@@ -34,14 +36,14 @@ These examples assume the stopped source is named `hilltop-original`. Substitute
 
 ```console
 docker volume create hilltop-backup
-docker run --rm --network none --user root --mount type=volume,source=hilltop-original,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-backup,target=/data,volume-nocopy --entrypoint python3 hilltop-rc31:private -B /opt/crunchco-cloud/snapshot.py copy
+docker run --rm --network none --user root --mount type=volume,source=hilltop-original,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-backup,target=/data,volume-nocopy --entrypoint python3 hilltop-1.0.3:private -B /opt/crunchco-cloud/snapshot.py copy
 ```
 
 Record the returned SHA-256 value. Replace `SNAPSHOT_SHA256` in each following command. Keep the backup offline. Run the upgrade on its verified copy.
 
 ```console
 docker volume create hilltop-candidate
-docker run --rm --network none --user root --mount type=volume,source=hilltop-backup,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-candidate,target=/data,volume-nocopy --entrypoint python3 hilltop-rc31:private -B /opt/crunchco-cloud/snapshot.py copy --expected SNAPSHOT_SHA256
+docker run --rm --network none --user root --mount type=volume,source=hilltop-backup,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-candidate,target=/data,volume-nocopy --entrypoint python3 hilltop-1.0.3:private -B /opt/crunchco-cloud/snapshot.py copy --expected SNAPSHOT_SHA256
 ```
 
 Start the new image with `hilltop-candidate` mounted at `/data` and the same private settings. Before the invitation gateway opens, the upgrade verifies the judge, inspection, order and saved count. It updates existing warehouse classes, imports each first choice into IRIS and checks the result against the original ticket. It archives the original label files after all checks pass. Unknown or conflicting records stop the upgrade. Keep the backup and investigate any mismatch before resuming.
@@ -54,7 +56,7 @@ Stop the candidate cleanly. Restore a fresh copy of the offline backup and start
 
 ```console
 docker volume create hilltop-restored
-docker run --rm --network none --user root --mount type=volume,source=hilltop-backup,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-restored,target=/data,volume-nocopy --entrypoint python3 hilltop-rc31:private -B /opt/crunchco-cloud/snapshot.py copy --expected SNAPSHOT_SHA256
+docker run --rm --network none --user root --mount type=volume,source=hilltop-backup,target=/source,readonly,volume-nocopy --mount type=volume,source=hilltop-restored,target=/data,volume-nocopy --entrypoint python3 hilltop-1.0.3:private -B /opt/crunchco-cloud/snapshot.py copy --expected SNAPSHOT_SHA256
 ```
 
 Check each original ticket and follow the dispatch record to the dashboard and A3 inspection. Confirm the original IDs, predictions, reports and counts. This restores the snapshot point. If any judge saved new work after that point, preserve the newer volume and reconcile those changes before switching back.

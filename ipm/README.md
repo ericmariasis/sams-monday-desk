@@ -21,7 +21,7 @@ The ZIP includes the [official IPM 0.10.7 client](https://github.com/intersystem
 python -B install_hilltop.py
 ```
 
-The installer checks the archive’s SHA-256, starts the official contest image, and confirms the Hilltop application is absent from its `SC` namespace. It then loads the archive with InterSystems Package Manager. Look for `crunchco-hilltop` version `1.0.2` in IPM’s installed module list. The local IPM shell command is `load /tmp/crunchco-hilltop-1.0.2.tgz`. The installer takes care of the file copy and namespace. The exercise uses no public port.
+The installer checks the archive’s SHA-256, starts the official contest image, and confirms the Hilltop application is absent from its `SC` namespace. It then loads the archive with InterSystems Package Manager. Look for `crunchco-hilltop` version `1.0.3` in IPM’s installed module list. The local IPM shell command is `load /tmp/crunchco-hilltop-1.0.3.tgz`. The installer takes care of the file copy and namespace. The exercise uses no public port.
 
 1. Read Hilltop General Store’s December 19 pick ticket. One 8 oz peppermint bark pack is missing.
 2. Follow the prompts to record the precautionary hold and read the second crew report. Enter the number of packs that still need to be held.

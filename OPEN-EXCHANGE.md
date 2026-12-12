@@ -39,7 +39,7 @@ Hilltop General Store is one peppermint bark pack short. A wet outer carton has 
 5. Before choosing a label for Hilltop, use **Find a store ticket** again. Reopen Riverbend’s same order. Which lot can Sam pick, and how many days will it have left on December 20? Check the dispatch record again. Only a recorded departure can confirm shipment here. To review the shift, follow **Open warehouse dashboard** and **Open A3 inspection** beside the outdoor humidity gauge.
 6. Return to Hilltop’s shift and choose between the January 9 and January 27 labels. Open **See dated pick ticket** to compare the date calculation with the assignment. After **Pack choice saved in IRIS** appears, choose **View saved B02 decision**. Check the two crew reports and expand **IRIS inspection ID**. The practice shift uses December 14. IRIS also records the actual time you saved each report.
 
-Use `docker compose stop` to pause and keep the case, or `docker compose down --volumes` to discard it.
+Use `docker compose stop` to pause, `docker compose start --wait` to resume the saved case, and `docker compose down --volumes` to discard it.
 
 ## Four warehouse tasks
 
@@ -60,7 +60,12 @@ To see the **full warehouse desk and Supply Chain Orchestrator (SCO) Workbench**
 | Business Intelligence Visualization | [Compare Cocoa Ridge’s past estimates with the December 12 trucks in Power BI](analytics/supplier-calls/README.md). Trace a supplier’s historical on-time rate to a dated receipt. | + |
 | Embedded Python | In IRIS, [`EvaluateMainStreet`](src/Holiday/LotAPI.cls#L70-L74) runs as Embedded Python. It calls [`receiving_iris.main_street`](receiving_iris.py#L87-L104) to read stock and shipments, then [`challenge_report`](main_street_challenge.py#L87-L100) checks whether the replacement pack recovers Main Street’s order. | + |
 | Docker Container Usage | The [Compose configuration](compose.yaml) starts the contest SCO image. [Start with Hilltop](README.md#start-with-hilltop) gives the launch command and shows how to check the store’s ticket after the crew counts the wet carton. | + |
-| Find a Bug in Supply Chain Orchestrator | [SCO issue #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) documents how to reproduce a shipment update rejected when the line array is omitted. | + |
+| Find a Bug in Supply Chain Orchestrator | [SCO issue #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) reproduces a shipment update that requires `lineItems` even when the shipment has no lines. The published API schema marks the field optional. | + |
+| IPM Package Deployment | [Install the Hilltop component](docs/evidence/ipm-registry.md) in a fresh SCO `SC` namespace. Save the B02 count and pick, then reopen the ticket and check whether 82 ready orders become 92. | + |
+| Implement an InterSystems Community Idea | [DPI-I-978](https://ideas.intersystems.com/ideas/DPI-I-978) · [See the B02 field changes, two practice desks and affected orders](docs/evidence/b02-history.md). | + |
+| Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
+| First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
+| Second Article on Developer Community | [What a wet carton means for Hilltop’s pick ticket](https://community.intersystems.com/post/what-wet-carton-means-hilltop%E2%80%99s-pick-ticket-intersystems-iris) Predict the outcome, then open the B02 handoff to see which orders became ready and check dispatch. | + |
 | Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 The warehouse, supplier and order records come from the December 11, 2026 contest snapshot. The bins and indoor crew findings are practice data. For a terminal-only review, the [local IPM exercise](README.md#install-hilltop-with-ipm) lets you verify Hilltop’s allocation in a fresh contest IRIS database.

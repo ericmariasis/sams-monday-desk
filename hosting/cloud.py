@@ -87,6 +87,13 @@ def native(namespace, expression):
     return rows[0]
 
 
+class InvitationDeskHandler(web.Handler):
+    def station(self):
+        # One invitation owns this IRIS inspection. Never use the label for access.
+        issue = self.server.warehouse.issue
+        return hashlib.sha256(("invitation-desk:" + issue).encode("ascii")).hexdigest()[:8].upper()
+
+
 class PrivateWarehouses:
     def __init__(self, grants):
         self.locks = {seat: threading.Lock() for seat in grants}
@@ -103,7 +110,7 @@ class PrivateWarehouses:
                     warehouse = web.Warehouse(run=functools.partial(native, seat))
                 except (web.Problem, KeyError, ValueError, OSError, subprocess.SubprocessError):
                     raise gateway.Denied(503, "The warehouse is starting. Please try again.") from None
-                server = ThreadingHTTPServer(("127.0.0.1", 0), web.Handler)
+                server = ThreadingHTTPServer(("127.0.0.1", 0), InvitationDeskHandler)
                 server.page, server.warehouse = self.template, warehouse
                 threading.Thread(target=server.serve_forever, daemon=True).start()
                 self.servers[seat] = server

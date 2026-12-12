@@ -1,6 +1,6 @@
 # What the IPM installation proves
 
-The bundled module `crunchco-hilltop` version `1.0.2` installs the Hilltop inspection exercise into the contest SCO namespace `SC`. The judge kit contains a terminal walkthrough, a verifier, the package, and the matching IPM client. It needs no copy of the source checkout. The full warehouse desk and Workbench have their own launch path.
+The bundled module `crunchco-hilltop` version `1.0.3` installs the Hilltop inspection exercise into the contest SCO namespace `SC`. The judge kit contains a terminal walkthrough, a verifier, the package, and the matching IPM client. It needs no copy of the source checkout. The full warehouse desk and Workbench have their own launch path.
 
 On December 8 a scripted reviewer followed the kit’s README from an empty folder. Docker reused the official contest image. The installer created a new database with no Hilltop class, no host mount and no published port. IPM loaded the local archive and listed the installed version. That earlier package supplied the allocation code and the 200-order practice snapshot. The current package supplies the code, and setup rebuilds the same snapshot from the verified organizer inputs. This was a local independent-install rehearsal. An unaided human review remains open.
 

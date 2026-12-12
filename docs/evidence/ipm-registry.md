@@ -2,19 +2,19 @@
 
 Use a fresh **Supply Chain Orchestrator** practice instance with IPM available in namespace `SC`. The component installs the inspection logic, field history and pick ticket there. The [browser desk](../../README.md#start-with-hilltop) is a separate option. Use practice data only.
 
-## Install from a registry carrying version 1.0.2
+## Install from a registry carrying version 1.0.3
 
 Run these commands in an IRIS terminal. Data setup needs internet access to download and verify the pinned organizer inputs.
 
 ```objectscript
 zn "SC"
-zpm "install crunchco-hilltop 1.0.2"
+zpm "install crunchco-hilltop 1.0.3"
 zpm "list"
 write ##class(CrunchCo.Hilltop).PrepareData(),!
 do ##class(CrunchCo.HilltopCheck).Show()
 ```
 
-Find `crunchco-hilltop 1.0.2` in the list. After the data-ready message, look for Hilltop’s December 19 ticket. It should be one peppermint bark pack short, with 1,530 B02 packs held, zero available, 82 of 200 orders ready and no recorded departure.
+Find `crunchco-hilltop 1.0.3` in the list. After the data-ready message, look for Hilltop’s December 19 ticket. It should be one peppermint bark pack short, with 1,530 B02 packs held, zero available, 82 of 200 orders ready and no recorded departure.
 
 If your registry does not carry this version, the [bundled package walkthrough](../../ipm/README.md) provides a separate local installation.
 

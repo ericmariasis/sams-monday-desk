@@ -3,7 +3,7 @@
   <Document name="crunchco-hilltop.ZPM">
     <Module>
       <Name>crunchco-hilltop</Name>
-      <Version>1.0.2</Version>
+      <Version>1.0.3</Version>
       <Packaging>module</Packaging>
       <SourcesRoot>ipm/registry/src</SourcesRoot>
       <Resource Name="Holiday.HumidityIssue.CLS"/>

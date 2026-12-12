@@ -13,7 +13,7 @@ from xml.etree import ElementTree
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 NAME="crunchco-hilltop"
-VERSION="1.0.2"
+VERSION="1.0.3"
 PY="python/crunchco_hilltop_v1/"
 
 
