@@ -1,23 +1,60 @@
 # Sam’s Monday Desk
 
-**Evergreen can fill 11 of 19 orders either way. If Golden Oven’s truck comes a day later, does Sam still need to call the store?**
+**Hilltop is one peppermint bark pack short. The carton in bin B02 is wet. How much can Sam release?**
 
-Sam runs CrunchCo’s holiday basket warehouse. Compare December 17 with December 18 in InterSystems IRIS. Predict which orders need a call, then open their dated pick tickets. On the separate Hilltop shift, use a crew count to decide which peppermint bark can leave the hold bin.
+Run the incoming shift at CrunchCo’s holiday warehouse. Read two crew reports, record the hold in InterSystems IRIS and check Hilltop’s December 19 pick ticket. Then see which store needs a call if Friday’s backlog waits until Monday.
 
-**First visit?** [Get the project](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.3/Sams-Monday-Desk.zip) and extract the ZIP. [Try an early delivery without Docker](#what-if-golden-oven-can-send-part-of-the-load-early). [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on the full warehouse desk, or [take the Hilltop inspection shift](#start-with-hilltop) with Docker Compose. [See the technology bonus evidence](#technology-bonus-table).
+**A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and a date such as `Dec 21`, or choose **Ship date**. Match the baskets, quantities and last eight characters of the order ID. **Check dispatch record** reads the shipment lines for that order in IRIS. After the crew count, reopen the same ticket and compare the two plans.
 
-**Prefer to watch first?**\
-[Watch with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). [Read the transcript](demo/Sams-Monday-transcript.md).
+**[Start the incoming shift](#get-the-project)** · [Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
 
-The [full warehouse desk](#run-locally-with-iris) covers all four contest tasks in InterSystems IRIS for Supply Chain Orchestrator (SCO). The films play immediately without Docker. To explore a browser replay without Docker, run `python -B prepare_replay.py` once from the extracted folder with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html`. The full-desk launcher also prepares the replays.
+![Sam’s Monday desk before the count. With Friday’s backlog still waiting, 82 of 200 orders are ready across ten stores. The crew needs to inspect aisle A3.](docs/evidence/incoming-desk.png)
 
 ## Get the project
 
-From the Open Exchange listing, select **Get the project** and extract the downloaded ZIP. From the repository on GitHub, use **Code → Download ZIP** or clone the repository. If you opened this README from the extracted project, you already have the files. Open a terminal in the folder containing `start_warehouse.py` to begin the walkthrough.
+Select **Get the project** on Open Exchange or download the project ZIP from GitHub. Extract the ZIP to a writable folder. Start Docker with Linux containers. With Python 3.10 or newer, run this command from the folder containing `start_warehouse.py`. First setup needs internet access.
+
+```powershell
+python -B start_warehouse.py --reader-review
+```
+
+Open the **Warehouse desk** address as soon as it appears. Leave the terminal open while SCO Workbench builds. This practice shift starts with B01 cleared and B02 on hold. [Setup, timings and recovery](#run-locally-with-iris)
+
+1. Under **Inspect aisle A3**, choose **Open inspection and shift handoff**. Open **Stores to call** and select **View pick ticket** for Hilltop General Store on December 19. What is missing?
+2. Choose **How much of this lot should Sam hold?** Read the first report and save the precautionary hold. Read the indoor count, make your prediction and save the counted hold.
+3. Select **Recheck for Monday**. Compare the B02 count with the whole lot held. Open the gained orders and find Hilltop. Which order loses a pack, and which earlier tickets explain why?
+
+**Handing over the shift** · If Friday’s backlog is still waiting, use Monday’s total and call list. The Friday comparison applies the same stock count to an earlier shipping date. Match the last eight characters of the lot on the crew report and pick ticket.
+
+The outdoor station recorded the weather in November. The indoor crew reports follow the December 14 practice shift. IRIS records the actual time you saved each decision, which can fall on a different date.
+
+<details>
+<summary>Check the count and the call</summary>
+
+One of 1,530 packs has a broken seal. Leave it on hold and clear the other 1,529. Hilltop can pick the January 27 B02 lot. Its 39 days on December 19 clear the 22-day minimum. Ready to pick tells Sam what can be packed. Check dispatch before confirming shipment.
+
+**Why are there two totals?** Use **91 ready** for Monday. The 92 ready in Friday’s comparison is what the same count would allow if the backlog could still ship on December 11. On December 14 some lots have too little shelf life. Earlier orders take replacement stock, leaving one more order short. The commitments, receipts and priority rules stay the same.
+
+| Earliest dispatch | All B02 held | After the count | Newly ready | No longer ready |
+| --- | ---: | ---: | ---: | ---: |
+| Monday, December 14 | 82 | 91 | 10 | 1 |
+| Friday, December 11 | 82 | 92 | 10 | 0 |
+
+After the count, 22 tickets need a shelf-life recheck. They are part of the 54 tickets that change picks between those dates. For example, a January 2 bark lot has 22 days left on Friday and just 19 on Monday. The January 9 replacement has 26.
+
+**Call Evergreen Grocers about December 27.** On Monday, releasing the dry B02 packs lets nine earlier orders use 19 more eligible gingerbread packs than when all of B02 was held. That leaves two when Evergreen’s tray needs three. Check ticket `78b20833` and expand the nine earlier orders. The December 25 ticket `7f837de8` is ready. [See the saved-count comparison](docs/evidence/evergreen-recheck.png)
+
+</details>
+
+**Next case** · [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on a separate fresh desk. Evergreen can fill 11 of 19 orders either way. See which four tickets change.
+
+**Without Docker** · Watch the three-minute narrated film above or open [Golden Oven’s early delivery](demo/Golden-Oven.html) directly from the extracted ZIP. For the other browser replays, run `python -B prepare_replay.py` with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html` or `demo/Save-Main-Street.html`.
+
+[Four warehouse tasks](#four-warehouse-tasks) · [Technology bonus evidence](#technology-bonus-table) · [Separate Hilltop shift with Docker Compose](#start-with-hilltop)
 
 ## Compare Golden Oven’s truck dates
 
-Golden Oven can unload on December 17 or December 18. Sam has one call to make. With the later truck, whom would you call, and what changes for a store?
+Use a fresh full desk without the incoming shift’s B02 hold. Golden Oven can unload on December 17 or December 18. Sam has one call to make. With the later truck, whom would you call, and what changes for a store?
 
 1. Extract the complete project ZIP or clone the repository. Start Docker in Linux container mode. With Python 3.10 or newer, run the following command from the folder containing `start_warehouse.py`. The first setup needs internet access for the contest data and images.
 
@@ -50,11 +87,13 @@ The desk compares plans using the recorded stock. The same terminal prints the *
 
 ### What if Golden Oven can send part of the load early?
 
-From the [project ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.3/Sams-Monday-Desk.zip), extract and open `demo/Golden-Oven.html` in a browser. No setup is needed. Try to protect Evergreen’s two December 17 orders. Follow the early packs, then see which Christmas orders lose coverage. Can you help another store without costing any store a ready ticket?
+[Open the recorded Golden Oven exercise](demo/Golden-Oven.html) from the extracted ZIP in a browser. No setup is needed. Try to protect Evergreen’s two December 17 orders. Follow the early packs, then see which Christmas orders lose coverage. Can you help another store without costing any store a ready ticket?
 
 This exercise replays 431 quantities with one B02 pack held. It cannot change your live warehouse. To reproduce every result after setup, run `python -B verify_evergreen_offer.py`. If you have not launched the full desk, run `python -B contest_fixtures.py` first to fetch the pinned data.
 
 ## Start with Hilltop
+
+This shorter Compose exercise has its own database and a guided pack choice. It applies the crew count to Friday’s December 11 shipping plan. To check the backlog on Monday, December 14 and see all three gauges, use the [incoming shift](#get-the-project).
 
 **Joining by invitation?** Open the invitation in your browser. Choose **Find a store ticket** before the crew count and follow steps 3–6 below. Your practice shift is separate from other invitees. After choosing a pack for Hilltop, look for **Pack choice saved in IRIS** and **View saved B02 decision**. The installation steps are for running a local copy.
 
@@ -90,6 +129,8 @@ If you host private invitations or have an existing practice shift, see [preserv
 
 ## Four warehouse tasks
 
+The full desk uses InterSystems IRIS for Supply Chain Orchestrator (SCO). The overview covers all stores through December 28. In **Recheck for Monday**, expand **Compare all stores and shortages** to see each store’s ready count and the items missing across the warehouse. A single order can lack more than one item.
+
 | Sam’s question | Where to look on the full desk | A result to check |
 | --- | --- | --- |
 | Who should I call? | On Sam’s desk, compare peppermint-bark shipments by estimated arrival. [Check the two supplier calls](#check-the-two-supplier-calls). | To trace a shipment already expected by December 11, call **Cocoa Ridge** (700 units). To confirm the December 12 trucks, call **Prairie Crunch** (340 units) before Harvest Hollow (280). |
@@ -112,17 +153,17 @@ To check the ten lines in your own IRIS warehouse, replace `/warehouse` in the p
 
 ## Look up a peppermint bark lot
 
-Open [Peppermint bark lot lookups](docs/bark-lot-lookups.html) from the extracted project. Paste the full **Warehouse desk** address printed by `start_warehouse.py`, including its port and `/warehouse`. Select **Show lookup links**, then open any of the three links to read the live IRIS response. Each looks up item `PART002` (8 oz peppermint bark). IRIS selects the earliest expiry with at least 22 days left on the ship date and reports how many packs are available from that lot.
+Open [Peppermint bark lot lookups](docs/bark-lot-lookups.html) from the extracted folder in a browser. All three live links are on this one page. The table shows a fresh desk without inspection holds. On the incoming shift, B02 is unavailable until the crew clears packs. Paste the full **Warehouse desk** address printed by `start_warehouse.py`, including its port and `/warehouse`. Select **Show lookup links**, then open any of the three links to read the live IRIS response. Each looks up item `PART002` (8 oz peppermint bark). IRIS selects the earliest expiry with at least 22 days left on the ship date and reports how many packs are available from that lot.
 
 | Lookup | Ship date in 2026 | First eligible expiry in 2027 | Days left | Packs available on a fresh full desk |
 | --- | --- | --- | ---: | ---: |
-| [Item alone](docs/bark-lot-lookups.html#snapshot) (omit `shipDate`) | December 11, the contest snapshot date | January 2 | 22 | 1,560 |
-| [Corner Pantry](docs/bark-lot-lookups.html#corner-pantry) | December 14 | January 9 | 26 | 880 |
-| [Hilltop](docs/bark-lot-lookups.html#hilltop) | December 19 | January 27 | 39 | 1,530 |
+| **Item alone** (omit `shipDate`) | December 11, the contest snapshot date | January 2 | 22 | 1,560 |
+| **Corner Pantry** | December 14 | January 9 | 26 | 880 |
+| **Hilltop** | December 19 | January 27 | 39 | 1,530 |
 
 You can also open the responses directly in your browser. In the printed desk address, replace `/warehouse` with `/csp/holiday/items/PART002/next-lot` for the item alone. Append `?shipDate=2026-12-14` for Corner Pantry or `?shipDate=2026-12-19` for Hilltop.
 
-To check the count, open **Inspect aisle A3** on the same running full desk whose address you pasted into the lookup helper. Save the precautionary hold and the crew’s final count there, then reopen Hilltop’s lookup. The January 27 lot still has 1,530 packs on hand. One pack has a broken seal and stays on hold, so the lookup returns **1,529** available. The separate Hilltop Compose exercise saves decisions in its own database. [REST endpoints](docs/warehouse-workflows.md#rest-endpoints) · [Verified Hilltop ticket](docs/evidence/ipm-hilltop.md)
+To check the count on the incoming shift, open **Inspect aisle A3** on the same running full desk whose address you pasted into the lookup helper. On a desk with no prior decisions, first mark B01 **Can ship** and B02 **Hold**. Save the precautionary hold and the crew’s final count there, then reopen Hilltop’s lookup. The January 27 lot still has 1,530 packs on hand. One pack has a broken seal and stays on hold, so the lookup returns **1,529** available. The separate Hilltop Compose exercise saves decisions in its own database. [REST endpoints](docs/warehouse-workflows.md#rest-endpoints) · [Verified Hilltop ticket](docs/evidence/ipm-hilltop.md)
 
 ## Technology bonus table
 
@@ -133,12 +174,12 @@ To check the count, open **Inspect aisle A3** on the same running full desk whos
 | Embedded Python | In IRIS, [`EvaluateMainStreet`](src/Holiday/LotAPI.cls#L70-L74) runs as Embedded Python. It calls [`receiving_iris.main_street`](receiving_iris.py#L87-L104) to read stock and shipments, then [`challenge_report`](main_street_challenge.py#L87-L100) checks whether the replacement pack recovers Main Street’s order. | + |
 | Docker Container Usage | The [Compose configuration](compose.yaml) starts the contest SCO image. [Start with Hilltop](README.md#start-with-hilltop) gives the launch command and shows how to check the store’s ticket after the crew counts the wet carton. | + |
 | Find a Bug in Supply Chain Orchestrator | [SCO #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) · Updating a shipment with no lines requires an empty `lineItems` array. [SCO #60](https://github.com/intersystems-community/sco-bug-reports/issues/60) · Looking up one shipment returns an object where the API specification promises an array. Both reports include steps to reproduce. | + |
-| IPM Package Deployment | [Install the Hilltop component](docs/evidence/ipm-registry.md) in a fresh SCO `SC` namespace. Save the B02 count and pick, then reopen the ticket and check whether 82 ready orders become 92. | + |
+| IPM Package Deployment | [Install the Hilltop component](docs/evidence/ipm-registry.md) in a fresh SCO `SC` namespace. Save the B02 count and pick, then reopen the ticket. This guided exercise uses Friday’s shipping plan (82 → 92 ready). The full desk also checks Monday’s backlog (82 → 91). | + |
 | Implement an InterSystems Community Idea | [DPI-I-978](https://ideas.intersystems.com/ideas/DPI-I-978) · [See the B02 field changes, two practice desks and affected orders](docs/evidence/b02-history.md). | + |
 | Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
 | First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
 | Second Article on Developer Community | [What a wet carton means for Hilltop’s pick ticket](https://community.intersystems.com/post/what-wet-carton-means-hilltop%E2%80%99s-pick-ticket-intersystems-iris) Predict the outcome, then open the B02 handoff to see which orders became ready and check dispatch. | + |
-| Video | [Watch Sam’s Monday at CrunchCo with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.0/demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
+| Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 ## Run locally with IRIS
 
@@ -146,7 +187,7 @@ For the **full desk and Workbench**, use Docker with Linux containers and Python
 
 **One ZIP is enough.** This release builds Workbench from upstream revision `552b3cc1b62d53aa243974c37907c635479b2d9f`. The full desk and the shorter Hilltop Compose exercise start separate warehouses. Their saved shifts are independent.
 
-From the writable project folder, run the following command.
+For the first visit, follow [the incoming shift](#get-the-project). For the **separate Golden Oven forecast**, run the following command from the writable project folder.
 
 ```powershell
 python -B start_warehouse.py
@@ -156,13 +197,13 @@ Use the command above on a fresh desk for the Evergreen comparison. The incoming
 
 For a separate run of the incoming inspection shift with the outgoing crew’s B01 release and B02 hold already saved, use `python -B start_warehouse.py --reader-review`.
 
-**How long should I allow?** In a ZIP-only rehearsal of the previous release (RC32), the incoming-shift command above opened Hilltop’s short ticket in **10 min 8 sec** and all three Workbench gauges in **21 min 27 sec**. This was one cold run on an Ubuntu VM with 2 CPUs and 4 GiB of RAM. Image downloads and the source build are included. Your connection and disk affect the times.
+**How long should I allow?** In an earlier cold install of RC33 on a two-CPU Ubuntu VM with 4 GiB of RAM and no Docker images, the incoming shift opened Hilltop in **7 min 8 sec**, the supplier forecast in **7 min 24 sec** and all three Workbench gauges in **22 min 16 sec**. That run included downloads and the Workbench source build. Your network and disk speed will affect the wait.
 
 At the desk, open **Stores to call** once. If IRIS is busy reading the inspection, leave the list open while it retries. When Hilltop appears, choose **View pick ticket** to see what the December 19 order still needs.
 
 Open the **Warehouse desk** address as soon as the terminal prints it. You can use Hilltop and the supplier forecast while Workbench starts. Use the separate **SCO Workbench** address once it appears. Keep the terminal open during the review. When you’re finished, press **Enter** at the ready prompt to remove this practice session. If Workbench fails, the desk stays available. Type `retry` at the prompt to try Workbench again, or `stop` to close the session.
 
-**If the terminal closed or the launcher stopped unexpectedly.** Keep Docker running and run the same launch command again from the project folder: `python -B start_warehouse.py`. Before it starts a new warehouse, it removes the containers and network that an earlier, exited launcher on this computer left behind, and prints one **Recovered an interrupted desk session** line for each. It recognizes them by the `org.crunchco.desk.*` labels it gives everything it creates. It leaves desks whose launcher is still running, other Docker projects, and unlabeled resources. To recover without starting a new desk, run `python -B start_warehouse.py --cleanup`. It reports any older unlabeled `holiday-rest-*` networks it left in place.
+**If the terminal closed or the launcher stopped unexpectedly.** Keep Docker running and repeat the original command from the project folder. Use `python -B start_warehouse.py --reader-review` for the incoming shift or `python -B start_warehouse.py` for the truck forecast. Before it starts a new warehouse, it removes the containers and network that an earlier, exited launcher on this computer left behind, and prints one **Recovered an interrupted desk session** line for each. It recognizes them by the `org.crunchco.desk.*` labels it gives everything it creates. It leaves desks whose launcher is still running, other Docker projects, and unlabeled resources. To recover without starting a new desk, run `python -B start_warehouse.py --cleanup`. It reports any older unlabeled `holiday-rest-*` networks it left in place.
 
 **If Docker reports that its address pools are full.** No extra step is needed. When Docker answers `all predefined address pools have been fully subnetted`, the launcher prints **Docker's default address pools are fully allocated** and creates this session's network on the first unused `/28` in the reserved `198.18.0.0/15` test range. It checks the subnets of every existing Docker network each time, so it never relies on a subnet from an earlier run. Docker's settings and other networks are unchanged.
 
@@ -194,7 +235,7 @@ With Python and Docker available, run `python -B install_hilltop.py` for the ter
 
 The [verified pick ticket](docs/evidence/ipm-hilltop.md) records both reports. The first puts all 1,530 B02 packs on hold. The count leaves one damaged pack on hold and releases 1,529. On December 19 the January 9 B01 pack has 21 days left. The January 27 B02 pack has 39, so Hilltop can pick one. Both reports stay on file. Hilltop is ready to ship, and no shipment has been recorded.
 
-Choose **Which 10 orders became ready?** beside the warehouse totals after you choose a pack. The count takes readiness from **82 to 92 of 200** in the extended order window through December 28, including earlier backlog. The separate weekly forecast covers **77 orders** originally committed for December 14–20. Open a dated ticket to see what it lacked before the count and which pack IRIS assigned afterward. Two of the ten newly ready orders belong to Riverbend Pharmacy, one scheduled for December 19 and one for December 20. The finder lists three Riverbend orders scheduled for December 20.
+Choose **Which 10 orders became ready?** beside the warehouse totals after you choose a pack. In the guided exercise, Friday’s plan goes from **82 to 92 of 200** ready through December 28. If the backlog is still waiting on Monday, use **91**. [Recheck for Monday on the full desk](#get-the-project) to see why Evergreen needs a call. The December 14 crew report establishes how much stock is usable. The shipping date determines which lots have enough shelf life. The separate weekly forecast covers **77 orders** originally committed for December 14–20. Open a dated ticket to see what it lacked before the count and which pack IRIS assigned afterward. Two of the ten newly ready orders belong to Riverbend Pharmacy, one scheduled for December 19 and one for December 20. The finder lists three Riverbend orders scheduled for December 20.
 
 The warehouse uses the [December 11, 2026 contest snapshot](data/incoming/README.md) and [archived outdoor weather](data/weather/README.md). The bins and crew findings are practice data. For a second case, open `demo/Save-Main-Street.html` from the extracted project and [follow Main Street to its signed delivery](docs/warehouse-workflows.md#save-main-street).
 

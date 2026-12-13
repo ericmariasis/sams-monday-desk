@@ -48,6 +48,7 @@
     <noscript>Enable JavaScript to read the live inspection records.</noscript>
     <section class="panel" id="weather" hidden>
       <h2>Outdoor humidity</h2>
+      <p class="detail">The station reading prompted the check. The crew inspected the packs indoors during the practice shift.</p>
       <p id="trigger"></p>
       <p id="latest" class="detail"></p>
     </section>
@@ -94,6 +95,7 @@
       hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
     });
     const date = stamp => eastern.format(new Date(stamp));
+    const lotLabel = uid => 'Lot …' + uid.slice(-8);
     const hilltopOrder = '3760cbee-dbec-426d-b4cf-cfc5b3079987';
     const hilltopShipDate = '2026-12-19';
     const calendarDay = new Intl.DateTimeFormat('en-US', {
@@ -139,7 +141,7 @@
       const affected = lots.find(lot => lot.lotId === crew.lotId);
       if (!affected) throw Error('Inspection lot unavailable');
       id('crew-title').textContent = 'Indoor crew reports · Bin ' + affected.bin;
-      id('crew-lot').textContent = affected.productName + ' · Lot ' + affected.lotId;
+      id('crew-lot').textContent = affected.productName + ' · ' + lotLabel(affected.lotId);
       // Reveal the count only after Sam saved it for this inspection. A Hold decision or
       // matching stock is not enough: a fresh shift can already hold the whole lot.
       const saved = crew.history.filter(event => (event.lotId ?? affected.lotId) === affected.lotId);
@@ -151,7 +153,7 @@
         if (report.reportId === 'counted' && !savedCount) continue;
         const item = append(id('reports'), 'li', '');
         append(item, 'h3', report.reportId === 'precaution' ? 'First inspection' : 'Crew count');
-        append(item, 'time', date(report.inspectedAt)).dateTime = report.inspectedAt;
+        append(item, 'time', 'Practice shift · ' + date(report.inspectedAt)).dateTime = report.inspectedAt;
         append(item, 'p', report.finding);
         append(item, 'p', report.source).className = 'detail';
       }
@@ -199,7 +201,8 @@
             const record = append(item, 'div', '');
             record.className = 'saved-count';
             append(record, 'strong', 'Count saved in IRIS');
-            append(record, 'p', 'Saved ' + date(event.recordedAt) + ' · ' + packs(lot.effectiveHeldUnits) + ' on hold · ' +
+            append(record, 'p', 'Actual IRIS save time · ' + date(event.recordedAt));
+            append(record, 'p', packs(lot.effectiveHeldUnits) + ' on hold · ' +
               count(lot.availableUnits) + ' available to pick.');
           }
           const link = append(append(item, 'p', ''), 'a', 'View Hilltop’s December 19 pick ticket');
@@ -231,7 +234,7 @@
         if (pick.part === 'PART002') {
           const label = impact.packLabels.find(row => row.lotId === pick.lotId);
           append(id('bark-picks'), 'p', 'Pick ' + pick.qty + ' × ' + pick.name +
-            (label ? ' · Bin ' + label.bin : '') + ' · expires ' + formatDay(pick.expiry));
+            (label ? ' · Bin ' + label.bin : '') + ' · ' + lotLabel(pick.lotId) + ' · expires ' + formatDay(pick.expiry));
           append(id('bark-picks'), 'code', pick.lotId);
           const days = (Date.parse(pick.expiry) - Date.parse(order.shipDate)) / 86400000;
           append(id('bark-picks'), 'p', days + ' days of shelf life on the ship date · ' +

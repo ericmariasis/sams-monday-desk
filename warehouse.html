@@ -285,6 +285,12 @@
     #inspection-quantity-challenge h4 { margin:.65rem 0 .35rem; font:600 1.14rem/1.3 Georgia,serif; }
     #inspection-quantity-challenge .crew-evidence { padding:.7rem; margin:.65rem 0; border-inline-start:3px solid #688675; background:#f1f3e9; }
     #inspection-handoff .saved-count { margin:.6rem 0; padding:.45rem .75rem; border:1px solid #a0ada0; border-inline-start:4px solid #355a44; background:#fffdf5; }
+    #inspection-handoff .saved-count h4 { margin:.25rem 0 .5rem; }
+    #inspection-handoff .saved-count .md-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:.6rem 1rem; margin:.4rem 0; }
+    #inspection-handoff .md-times > div { border-top:1px solid var(--md-rule); padding-top:.4rem; }
+    #inspection-handoff .md-times :is(strong,time,small) { display:block; }
+    #inspection-handoff .md-times time { font-variant-numeric:tabular-nums; font-size:.94rem; }
+    #inspection-handoff .md-times small { color:var(--md-muted); font-size:.86rem; }
     #inspection-quantity-challenge label { display:block; margin:.45rem 0; font-weight:650; }
     #inspection-quantity-challenge input { width:6.5rem; max-width:100%; padding:.5rem; font:inherit; border:1px solid #71867a; }
     #inspection-quantity-challenge .crew-actions { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
@@ -303,12 +309,28 @@
     #inspection-handoff .md-hold-sources { margin:.25rem 0; padding-left:1.2rem; list-style:disc; }
     #inspection-handoff .md-hold-sources li { font-size:.84rem; overflow-wrap:anywhere; }
     @media(min-width:721px) {
-      #monday-desk .md-grid:has(#monday-inspect > details[open]) { grid-template-columns:minmax(0,.78fr) minmax(0,.78fr) minmax(0,1.44fr); }
       #monday-desk .md-grid:has(#monday-call-entry:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media(min-width:72rem) {
       #monday-desk .md-grid:has(#monday-call-entry:not([hidden])) { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      #monday-desk .md-grid:has(#monday-call-entry:not([hidden])):has(#monday-inspect > details[open]) { grid-template-columns:repeat(3,minmax(0,.84fr)) minmax(0,1.48fr); }
+    }
+    @media(min-width:721px) {
+      #monday-desk .md-grid:has(#monday-inspect > details[open]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #monday-desk .md-grid:has(#monday-call-entry:not([hidden])):has(#monday-inspect > details[open]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #monday-desk #monday-inspect:has(> details[open]) { grid-column:1 / -1; margin-top:.35rem; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-slip { min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem 1rem; align-items:center; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-slip > :not(.md-reading) { grid-column:1; margin:0; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-reading { grid-column:2; grid-row:1/4; padding:0; margin:0; max-width:14rem; }
+      #inspection-handoff [data-lots], #inspection-quantity-challenge [data-crew-history] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem 1.5rem; }
+      #inspection-handoff [data-inspection-lot] { min-width:0; }
+      #inspection-handoff .md-lot-actions { flex-shrink:0; }
+      #inspection-handoff .md-lot-number code { flex-basis:13rem; }
+      #inspection-quantity-challenge [data-crew-history] { gap:1rem 2rem; }
+      #inspection-quantity-challenge [data-crew-impact] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem 1rem; }
+      #inspection-quantity-challenge [data-crew-impact] > :not([data-crew-ticket]) { grid-column:1/-1; }
+      #inspection-quantity-challenge .crew-evidence p { max-width:82ch; }
+      #inspection-quantity-challenge .crew-evidence { font-size:1rem; }
+      #inspection-handoff [data-call-groups] ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.25rem 1.2rem; }
     }
     @media(max-width:720px) {
       #monday-desk .md-head { margin-bottom:.8rem; gap:.35rem; }
@@ -324,7 +346,7 @@
       #monday-desk [data-note] { font-size:.91rem; line-height:1.38; }
       #monday-desk article > details > summary { padding:.48rem .9rem; }
     }
-    @media(max-width:24rem) {
+    @media(max-width:30rem) {
       #monday-desk .md-index, #monday-desk .md-reading { grid-column:1/-1; }
       #monday-desk .md-reading { grid-row:auto; justify-content:flex-start; margin-top:.35rem; }
     }
@@ -332,6 +354,841 @@
   <div class="md-head"><div><p class="md-eyebrow">Warehouse shift brief</p><h1 id="monday-title">Sam’s Monday desk</h1>
     <p class="md-deck">Decisions before the crew starts packing.</p></div>
     <p class="md-edition"><time datetime="2026-12-14">Monday, December 14, 2026</time></p></div>
+  <style>
+    #mr-overview { display:flex; align-items:center; justify-content:space-between; gap:.55rem 1.5rem; background:#e8ecdf; padding:.82rem 1rem; margin-bottom:1rem; border-block:1px solid #a5b29c; }
+    #mr-overview p,#mr-panel p { margin:0; }
+    #mr-overview small,#mr-panel small { display:block; color:#44574a; font-size:.82rem; line-height:1.4; }
+    #mr-ready { font:500 clamp(1.3rem,2.1vw,1.65rem)/1.3 Georgia,serif; letter-spacing:-.025em; }
+    #mr-gaps { flex:1; border-inline-start:1px solid #afbaa6; padding-left:1.35rem; font-size:.92rem; }
+    #mr-open,#mr-panel button,#monday-desk #mr-from-count { display:inline-block; min-height:2.75rem; padding:.5rem .85rem; border-radius:2px; font:650 .92rem/1.3 "Segoe UI",sans-serif; border:1px solid var(--md-ink); color:var(--md-ink); background:var(--md-paper); }
+    #mr-open,#mr-panel button[aria-pressed=true],#monday-desk #mr-from-count { background:var(--md-ink); color:#fffdf6; }
+    #mr-open { flex:none; }
+    #mr-open::after { content:" →"; }
+    #mr-open:hover,#mr-panel button:hover,#monday-desk #mr-from-count:hover { background:#335e4c; color:white; }
+    #mr-panel { --space:clamp(.95rem,2.6vw,1.75rem); width:min(61rem,96vw); max-width:96vw; max-height:91vh; max-height:91dvh; color:var(--md-ink); background:var(--md-paper); border:none; padding:0; overflow:auto; overscroll-behavior:contain; box-shadow:0 1.5rem 4rem #0f211a46; font-size:.95rem; overflow-wrap:anywhere; }
+    #mr-panel::backdrop { background:#0e241dc2; }
+    html:has(#mr-panel[open]) { overflow:hidden; }
+    #mr-panel .mr-title { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.5rem; background:#193d31; color:#fffdf6; padding:.7rem var(--space); }
+    #mr-panel h2 { font:500 clamp(1.4rem,3vw,2rem)/1.15 Georgia,serif; letter-spacing:-.025em; }
+    #mr-panel .mr-body { padding:1rem var(--space) var(--space); }
+    #mr-panel .mr-note { color:var(--md-muted); max-width:88ch; font-size:.9rem; }
+    #mr-panel .mr-group { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; margin:.9rem 0; }
+    #mr-panel .mr-group .mr-total { margin-right:auto; flex:1 1 18rem; }
+    #mr-panel .mr-group strong { font:600 1.27rem/1.25 Georgia,serif; }
+    #mr-panel #mr-dates .mr-total { font-size:.93rem; font-weight:600; color:#435448; }
+    #mr-panel #mr-dates { margin-bottom:.5rem; }
+    #mr-panel #mr-count { border-block:1px solid #a5b29c; background:#e8ecdf; margin:.6rem calc(-1 * var(--space)); padding:.85rem var(--space); }
+    #mr-panel .mr-find { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:.7rem; align-items:end; margin:.8rem 0; }
+    #mr-panel :is(input,select) { display:block; min-width:0; width:100%; height:2.75rem; margin-top:.25rem; padding:.4rem .55rem; border-radius:2px; border:1px solid #8b988c; color:inherit; background:#fff; font:400 1rem/1.3 "Segoe UI",sans-serif; }
+    #mr-panel :focus { scroll-margin-top:6rem; }
+    #mr-panel h3 { font:500 clamp(1.5rem,3vw,2rem)/1.2 Georgia,serif; letter-spacing:-.025em; margin:.65rem 0 .15rem; }
+    #mr-panel .mr-copy { background:#f6eddf; border-left:4px solid #984b24; padding:.7rem 1rem; margin:.8rem 0; }
+    #mr-panel .mr-copy.ok { border-color:#21634a; background:#edf2ea; }
+    #mr-panel .mr-trace { margin:.65rem 0; }
+    #mr-panel .mr-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem; margin-top:.8rem; }
+    #mr-panel .mr-pair h4 { margin:0; padding:.55rem 0; border-block:2px solid currentColor; font-size:.95rem; }
+    #mr-panel .mr-line { padding:.48rem 0; border-bottom:1px solid var(--md-rule); font-size:.9rem; }
+    #mr-panel .mr-alert { color:#873b1f; font-weight:700; }
+    #mr-panel .mr-jump { display:block; border:0; border-bottom:1px solid var(--md-rule); background:transparent; text-decoration:underline; text-align:left; width:100%; }
+    #mr-panel .mr-jump:hover { background:#edf2ea; color:var(--md-ink); }
+    #mr-panel .mr-reset { border:0; background:transparent; text-decoration:underline; padding:.2rem; }
+    @media(max-width:810px) {
+      #mr-overview { flex-wrap:wrap; gap:.4rem .75rem; padding:.65rem .8rem; margin-bottom:.65rem; }
+      #mr-gaps { order:3; flex-basis:100%; border:none; padding:0; font-size:.83rem; }
+      #mr-gaps small { display:block; }
+      #mr-panel .mr-pair,#mr-panel .mr-find { grid-template-columns:minmax(0,1fr); }
+      #mr-panel .mr-group strong { width:100%; }
+      #mr-panel .mr-group button { padding:.48rem .6rem; font-size:.86rem; }
+    }
+    @media(max-width:480px) {
+      #mr-open { order:4; width:100%; }
+      #mr-ready { display:inline; }
+      #mr-panel .mr-title { padding-block:.5rem; }
+    }
+  </style>
+  <section id="mr-overview" aria-label="Warehouse order book">
+    <div><small id="mr-scope">Warehouse order book</small><p id="mr-ready">Reading orders…</p></div>
+    <div id="mr-gaps"></div>
+    <div class="tf-actions">
+      <button type="button" id="tf-open" aria-haspopup="dialog" aria-controls="tf-dialog">Find a store ticket</button>
+      <button type="button" id="mr-open" aria-haspopup="dialog" aria-controls="mr-panel">Recheck for Monday</button>
+    </div>
+  </section>
+  <dialog id="mr-panel" aria-labelledby="mr-heading">
+    <div class="mr-title"><h2 id="mr-heading">Recheck for Monday</h2><button type="button" id="mr-back" hidden>Back to results</button><button type="button" id="mr-close" autofocus>Close</button></div>
+    <div class="mr-body">
+      <p id="mr-status" role="status"></p>
+      <button type="button" id="mr-retry" hidden>Try again</button>
+      <div id="mr-plan" hidden>
+        <div class="mr-group" id="mr-count"></div>
+        <div class="mr-group" id="mr-dates"></div>
+        <p class="mr-note" id="mr-rule"></p>
+        <details id="mr-stores">
+          <summary>Compare all stores and shortages</summary>
+          <p id="mr-assumptions" class="mr-note"></p>
+          <div id="mr-by-store"></div>
+        </details>
+        <p id="mr-context"></p>
+        <div class="mr-find">
+          <label>Search all orders<input id="mr-query" type="search" placeholder="Store, item or ticket ID" autocomplete="off"></label>
+          <label><span id="mr-total" aria-live="polite"></span><select id="mr-tickets"></select></label>
+        </div>
+        <div id="mr-detail"></div>
+        <button type="button" class="mr-reset" id="mr-refresh">Read the latest decisions from IRIS</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const get = id => document.getElementById('mr-'+id);
+    const panel = get('panel'), tickets = get('tickets'), query = get('query');
+    const day = iso => new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    const life = (end,start) => (Date.parse(end)-Date.parse(start))/86400000;
+    const label = row => row.store+' · '+day(row.committed)+' · …'+row.id.slice(-8);
+    const shortage = side => side.missing.map(g=>g.qty+' × '+g.name).join(', ');
+    const items = row => row.lines.map(p=>p.qty+' × '+p.name).join(', ');
+    let data, summary, byId, revision=0, selected, issue, sourceButton, requested;
+    function add(parent,tag,text,cls) {
+      const child=document.createElement(tag);
+      if (text) child.textContent=text;
+      if (cls) child.className=cls;
+      parent.append(child);
+      return child;
+    }
+    function button(parent,title,handler,cls) {
+      const el=add(parent,'button',title,cls);
+      el.type='button';
+      el.onclick=handler;
+      return el;
+    }
+    function breakdown(parent, title, side, other, original) {
+      const column=add(parent,'div');
+      add(column,'h4',title+' · '+day(side.day)+' · '+(side.ready?'Ready to pick':'Short'));
+      if (!side.ready) add(column,'p','Missing '+shortage(side),'mr-line mr-alert');
+      for (const p of side.picks) {
+        const line=add(column,'div','','mr-line');
+        const changed=!other.picks.some(q=>q.lot===p.lot && q.qty===p.qty);
+        add(line,changed?'strong':'span',p.qty+' × '+p.name);
+        add(line,'small',(p.bin?'A3, '+p.bin+' · ':'')+'Lot …'+p.lot.slice(-8)+' · Expires '+day(p.expires)+' · '+life(p.expires,side.day)+' days');
+        if (original && life(p.expires,other.day)<data.minimum) {
+          add(line,'p','Only '+life(p.expires,other.day)+' days on '+day(other.day)+' · replace this pick','mr-alert');
+        }
+      }
+    }
+    function trace(parent,gap,count) {
+      const box=add(parent,'div','','mr-trace');
+      add(box,'strong','Why the shortage? ');
+      add(box,'span','This order needs '+gap.need+' × '+gap.name+'. '+(count?'With all B02 stock held, ':'In the Friday plan, ')+gap.beforeLeft+
+        ' eligible units remained at its turn. The Monday plan leaves '+gap.afterLeft+'.');
+      if (!gap.changes.length) return;
+      const net=gap.changes.reduce((sum,r)=>sum+r.change,0);
+      const details=add(box,'details');
+      add(details,'summary','Trace '+gap.changes.length+' earlier orders · '+Math.abs(net)+(net<0?' fewer':' more')+' units assigned');
+      add(details,'p','Eligible units after reservations, before the queue · '+gap.beforeStock+' → '+gap.afterStock+'. Each line shows the change in eligible units used.','mr-note');
+      for (const diff of gap.changes) {
+        const row=byId.get(diff.id);
+        button(details,(diff.change>0?'+':'')+diff.change+' · '+label(row),()=>{
+          choose(count?'allCount':'all',row.id);
+          tickets.focus();
+        },'mr-jump');
+      }
+    }
+    const counting = () => ['lost','gained','allCount'].includes(selected);
+    function showTicket() {
+      const box=get('detail'), row=byId.get(tickets.value);
+      box.replaceChildren();
+      if (!row) { add(box,'p','No matching ticket. Try a store name or the last eight characters of the order ID.'); return; }
+      const count=counting(), earlier=count?(row.held||row.monday):row.friday, now=row.monday;
+      const summary=add(box,'div','','tf-dates');
+      for (const [title,side] of [['Friday, '+day(data.snapshot),row.friday],['Monday, '+day(data.monday),now]]) {
+        const stamp=add(summary,'div','',side.ready?'tf-ok':'tf-short');
+        add(stamp,'small',title+' plan');
+        add(stamp,'strong',side.ready?'Ready to pick':'Short · '+shortage(side));
+      }
+      add(box,'h3',label(row));
+      add(box,'p',items(row)+(row.promised?' · Saved promise':'')+' · Due '+day(row.committed),'mr-note');
+      const status=add(box,'div');
+      status.dataset.dispatchOrder=row.id;
+      status.dataset.customerReply=now.ready?'We can pack your order for '+day(now.day)+'.':
+        'We can’t pack your full order for '+day(now.day)+' yet. We’re short '+shortage(now)+'.';
+      document.dispatchEvent(new CustomEvent('holiday-show-dispatch',{detail:status}));
+      if (count && row.countResult==='gained') add(box,'p','The count cleared this shortage · '+shortage(earlier)+'.');
+      if (!count && row.atRisk.length) add(box,'p','The old pick falls below the '+data.minimum+'-day minimum. '+(now.ready?'Check the replacement before packing.':'Check the missing items before packing.'),'mr-alert');
+      if (!count && !row.atRisk.length && row.changed) add(box,'p','Earlier orders changed the stock available at this ticket’s turn.');
+      for (const gap of (count?row.countTrace:row.dateTrace)||[]) trace(box,gap,count);
+      const pair=add(box,'div','','mr-pair');
+      breakdown(pair,count?'Monday · All B02 held':'Friday plan',earlier,now,!count);
+      breakdown(pair,count?'Monday · After count':'Monday plan',now,earlier,false);
+      const ids=add(box,'details');
+      add(ids,'summary','Full order and lot IDs');
+      add(ids,'small','Order '+row.id);
+      const unique = new Map([...earlier.picks,...now.picks].map(p=>[p.lot,p.name]));
+      for (const [lot,name] of unique) add(ids,'small',name+' · '+lot);
+    }
+    function choose(key,preferred,search=false) {
+      selected=key;
+      if (!search) query.value='';
+      const term=query.value.trim().toLowerCase();
+      const count=counting();
+      const filters={
+        lost:r=>r.countResult==='lost', gained:r=>r.countResult==='gained',
+        risk:r=>r.atRisk.length, changed:r=>r.changed, all:()=>true, allCount:()=>true
+      };
+      const rows=data.tickets.filter(r=>filters[key](r) && (!term || [
+        label(r),items(r),r.id,r.committed,shortage(r.monday),...r.monday.picks.map(p=>p.name+' '+(p.bin||''))].join(' ').toLowerCase().includes(term)));
+      for (const b of panel.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',String(b.dataset.filter===key));
+      get('context').textContent=count
+        ? 'Monday only · Compare the full B02 hold with the saved crew count. Other stock stays fixed.'
+        : 'Same stock · Compare Friday’s plan with Monday’s. '+(key==='risk'?'These original picks would have too little shelf life.':key==='changed'?'Includes replacement lots and changes passed on to later orders.':'');
+      tickets.replaceChildren();
+      for (const row of rows) {
+        const option=add(tickets,'option',label(row)+' · '+items(row)+' · Monday '+(row.monday.ready?'ready':'short'));
+        option.value=row.id;
+      }
+      if (preferred && rows.some(r=>r.id===preferred)) tickets.value=preferred;
+      tickets.disabled=!rows.length;
+      get('total').textContent=rows.length+(rows.length===1?' matching ticket':' matching tickets')+' · Select an order';
+      showTicket();
+    }
+    function group(parent,key,text) {
+      const b=button(parent,text,()=>choose(key));
+      b.dataset.filter=key;
+      return b;
+    }
+    function stores() {
+      const box=get('by-store');
+      box.replaceChildren();
+      add(box,'p','Ready orders by store · select a store to see its tickets.','mr-note');
+      const all=new Map();
+      for (const ticket of data.tickets) {
+        if (!all.has(ticket.store)) all.set(ticket.store,[]);
+        all.get(ticket.store).push(ticket);
+      }
+      for (const name of [...all.keys()].sort()) {
+        const rows=all.get(name), ready=key=>rows.filter(r=>r[key].ready).length;
+        button(box,name+' · '+day(data.snapshot)+' '+ready('friday')+' → '+day(data.monday)+' '+ready('monday')+' of '+rows.length,()=>{
+          get('stores').open=false;
+          query.value=name;
+          choose('all',null,true);
+          tickets.focus();
+        },'mr-jump');
+      }
+      add(box,'p','Monday shortages · one order can lack several items.','mr-note');
+      const needs=new Map();
+      for (const t of data.tickets) for (const g of t.monday.missing) {
+        const gap=needs.get(g.name)||{orders:0,units:0};
+        gap.orders++;
+        gap.units+=g.qty;
+        needs.set(g.name,gap);
+      }
+      for (const [name,g] of [...needs].sort((a,b)=>b[1].orders-a[1].orders)) {
+        add(box,'p',name+' · '+g.units+(g.units===1?' unit':' units')+' short across '+g.orders+(g.orders===1?' order':' orders'));
+      }
+      if (!needs.size) add(box,'p','No shortages');
+    }
+    // Separately compare dispatch dates at the same stock and Monday before/after B02.
+    function describePlans(plan) {
+      const saved=plan.heldReady!==null;
+      return {
+        headline:'Monday, '+day(plan.monday)+' · '+plan.mondayReady+' of '+plan.total+' ready',
+        before:saved?plan.heldReady+' ready before the B02 count':'',
+        friday:'Friday, '+day(plan.snapshot)+' · '+plan.fridayReady+' ready with the same '+(saved?'B02 count':'stock'),
+        reason:'Friday’s plan allows dispatch on '+day(plan.snapshot)+'. With the backlog still here on '+day(plan.monday)+
+          ', '+(plan.risk?'some lots fall below the '+plan.minimum+'-day shelf-life minimum.':'we check each pick again against the '+plan.minimum+'-day shelf-life minimum.'),
+        gained:plan.tickets.filter(t=>t.countResult==='gained').length,
+        lost:plan.tickets.filter(t=>t.countResult==='lost')
+      };
+    }
+    function render(preserve) {
+      const prior=tickets.value;
+      const dates=get('dates'), count=get('count'), saved=data.heldReady!==null;
+      dates.replaceChildren(); count.replaceChildren();
+      const total=add(count,'div','','mr-total');
+      add(total,'strong',summary.headline);
+      add(total,'small',saved?summary.before:'Includes Friday’s waiting orders');
+      get('rule').textContent=summary.reason;
+      get('assumptions').textContent='Same orders through '+day(data.through)+', receipts and priorities. This read-only check assumes no weekend deliveries or departures.';
+      add(dates,'span',summary.friday,'mr-total');
+      group(dates,'risk',data.risk+' at risk');
+      group(dates,'changed',data.changed+' tickets change picks');
+      group(dates,'all','All '+data.total+' orders');
+      const {lost,gained}=summary;
+      let initial=data.risk?'risk':'all';
+      if (saved) {
+        group(count,'gained',gained+' gained').disabled=!gained;
+        group(count,'lost',lost.length+' lost').disabled=!lost.length;
+        group(count,'allCount','Compare all');
+        if (lost.length || gained) initial=lost.length?'lost':'gained';
+      } else {
+        add(total,'small',data.b02==='hold'?'B02 is on hold. Save the crew count to see which orders gain or lose stock.':'Using current B02 stock. No active counted hold.');
+        if (data.issueOpen) button(count,'Review B02 in A3',()=>{
+          if (byId.has(tickets.value) && (!get('back').hidden || query.value.trim() || tickets.selectedIndex>0))
+            document.dispatchEvent(new CustomEvent('holiday-keep-ticket',{detail:tickets.value}));
+          panel.close();
+          const sheet=document.querySelector('#monday-inspect > details');
+          sheet.open=true;
+          const control=sheet.querySelector('[data-open-counted-hold]');
+          (control.offsetWidth?control:sheet.querySelector('summary')).focus();
+        });
+      }
+      stores();
+      get('plan').hidden=false;
+      if (requested && !byId.has(requested)) throw Error('Order no longer in the warehouse plan');
+      if (requested) {
+        choose(saved?'allCount':'all',requested);
+        if (window.matchMedia('(max-width:810px)').matches) {
+          get('detail').scrollIntoView({block:'start'});
+        }
+      }
+      else choose(preserve && selected && (!counting() || saved)?selected:initial,preserve?prior:null,preserve);
+      requested=null;
+    }
+    function overview() {
+      get('scope').textContent='Monday with Friday’s backlog · '+data.total+' orders through '+day(data.through);
+      get('ready').textContent=data.mondayReady+' ready · '+(data.total-data.mondayReady)+' short';
+      // The API's original shortage summary describes Friday. Count affected Monday orders once per item.
+      const totals=new Map();
+      for (const t of data.tickets) {
+        for (const name of new Set(t.monday.missing.map(g=>g.name))) totals.set(name,(totals.get(name)||0)+1);
+      }
+      const gaps=get('gaps');
+      gaps.replaceChildren();
+      if (totals.size) {
+        add(gaps,'small','Most frequent shortages · orders across '+new Set(data.tickets.map(t=>t.store)).size+' stores');
+        add(gaps,'span',[...totals].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([name,n])=>name.replace(/ \(.+?\)$/,'')+' '+n).join(' · '));
+      } else add(gaps,'span','All orders covered');
+      if (sourceButton) sourceButton.hidden=data.heldReady===null;
+    }
+    async function read(url) {
+      const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error('Unavailable');
+      return response.json();
+    }
+    async function update(preserve=false) {
+      const request=++revision;
+      document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'loading'}}));
+      if (panel.open) {
+        get('retry').hidden=true;
+        get('status').textContent='Reading the order book from IRIS…';
+        get('plan').hidden=true;
+      }
+      try {
+        const uid=issue || (await read('/csp/holiday/warehouse/humidity')).issueUid;
+        if (!uid || request!==revision) throw Error('Awaiting inspection');
+        const fresh=await read('/csp/holiday/warehouse/inspections/'+encodeURIComponent(uid)+'/monday-recheck');
+        if (request!==revision) return;
+        if (fresh.issueUid!==uid || !fresh.total || fresh.total!==fresh.tickets.length) throw Error('Incomplete read');
+        issue=uid;
+        data=fresh;
+        summary=describePlans(data);
+        byId=new Map(data.tickets.map(t=>[t.id,t]));
+        overview();
+        document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'ready',data,summary}}));
+        if (panel.open) {
+          get('status').textContent='';
+          render(preserve);
+          if (preserve) tickets.focus();
+        }
+      } catch {
+        if (request!==revision) return;
+        issue=null;
+        document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'error'}}));
+        get('scope').textContent='Warehouse order book';
+        get('ready').textContent='Recheck to read the latest plan';
+        get('gaps').replaceChildren();
+        if (sourceButton) sourceButton.hidden=true;
+        if (panel.open) {
+          get('plan').hidden=true;
+          get('status').textContent='Couldn’t read the latest inspection and orders. Your saved decisions are unchanged.';
+          get('retry').hidden=false;
+          get('retry').focus();
+        }
+      }
+    }
+    function openComparison(ticket,fromFinder=false) {
+      get('back').hidden=!fromFinder;
+      requested=typeof ticket==='string'?ticket:null;
+      get('stores').open=false;
+      panel.showModal();
+      panel.scrollTop=0;
+      update();
+    }
+    tickets.onchange=showTicket;
+    query.oninput=()=>choose(counting()?'allCount':'all',null,true);
+    document.addEventListener('holiday-recheck-ticket',event=>openComparison(event.detail));
+    document.addEventListener('holiday-find-ticket',event=>openComparison(event.detail,true));
+    document.addEventListener('holiday-reread-orders',()=>update());
+    get('back').onclick=()=>{
+      panel.close();
+      document.dispatchEvent(new Event('holiday-back-to-results'));
+    };
+    get('open').onclick=openComparison;
+    get('retry').onclick=()=>update();
+    get('refresh').onclick=()=>update(true);
+    get('close').onclick=()=>panel.close();
+    document.addEventListener('DOMContentLoaded',()=>{
+      const impact=document.querySelector('#crew-sheet [data-crew-impact]');
+      if (impact) {
+        sourceButton=button(impact.parentElement,'Recheck for Monday',openComparison);
+        sourceButton.id='mr-from-count';
+        sourceButton.hidden=true;
+        impact.after(sourceButton);
+      }
+      update();
+    },{once:true});
+    document.addEventListener('inspection-availability-changed',()=>update());
+    for (const name of ['holiday-promise-saved','holiday-receipt-recorded']) window.addEventListener(name,()=>update());
+    window.addEventListener('pageshow',event=>{if (event.persisted) update();});
+  })();
+  </script>
+
+  <style>
+    #mr-overview .tf-actions { display:flex; gap:.45rem; align-items:center; flex-shrink:0; }
+    #tf-open,#tf-dialog button,#tf-resume,.tf-link { font:650 .92rem/1.3 "Segoe UI",sans-serif; padding:.55rem .82rem; border:1px solid #193d31; border-radius:2px; background:#fffdf6; color:#193d31; min-height:2.75rem; }
+    #tf-open { background:#193d31; color:#fffdf6; }
+    #mr-overview #mr-open { background:transparent; color:#193d31; }
+    #mr-overview #mr-open::after { content:none; }
+    #tf-open:hover,#mr-overview #mr-open:hover,#tf-dialog button:hover,#tf-resume:hover,.tf-link:hover { background:#335e4c; color:white; }
+    #mr-panel #mr-back { background:transparent; color:#fff; margin-left:auto; text-decoration:underline; padding-inline:.25rem; }
+    #mr-panel #mr-detail { scroll-margin-top:6rem; }
+    #mr-panel .tf-dates { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin-top:.8rem; }
+    #mr-panel .tf-dates > div { padding:.6rem .8rem; border-top:2px solid; min-width:0; }
+    #mr-panel .tf-dates small { color:inherit; }
+    #mr-panel .tf-short { background:#f9eade; color:#7d391f; }
+    #mr-panel .tf-ok { background:#e7efe5; color:#194e36; }
+    #tf-return { margin:-.2rem 0 .9rem; }
+    #tf-resume { text-align:left; background:transparent; border:none; text-decoration:underline; text-underline-offset:.22em; padding:0 .2rem; }
+    html:has(#tf-dialog[open]) { overflow:hidden; }
+    #tf-dialog { --gutter:clamp(.9rem,2.5vw,1.6rem); width:min(56rem,96vw); max-width:96vw; padding:0; border:none; max-height:92vh; height:min(49rem,92dvh); max-height:92dvh; background:#fffdf6; color:#193d31; }
+    #tf-dialog[open] { display:flex; flex-direction:column; }
+    #tf-dialog::backdrop { background:#0e241dc2; }
+    #tf-dialog .tf-top { display:flex; justify-content:space-between; align-items:center; background:#193d31; color:#fffdf6; padding:.65rem var(--gutter); gap:.5rem; }
+    #tf-dialog h2 { font:500 clamp(1.35rem,3vw,2rem)/1.2 Georgia,serif; letter-spacing:-.02em; }
+    #tf-dialog form { display:grid; grid-template-columns:minmax(0,1fr) 12rem auto; gap:.8rem; align-items:end; padding:.9rem var(--gutter) .6rem; }
+    #tf-dialog label { margin:0; font-size:.88rem; }
+    #tf-dialog :is(input,select) { width:100%; min-width:0; height:2.8rem; display:block; margin-top:.25rem; padding:.45rem .65rem; border-radius:2px; border:1px solid #74867a; background:white; color:inherit; font:400 1rem/1.3 "Segoe UI",sans-serif; }
+    #tf-total { padding:.4rem var(--gutter) .65rem; font-size:.88rem; margin:0; color:#41584b; }
+    #tf-list { overflow-y:auto; padding:0 var(--gutter); border-top:1px solid #a5b29c; overscroll-behavior:contain; scroll-padding:5px; }
+    #tf-dialog .tf-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,37%); gap:.2rem .8rem; width:100%; padding:.75rem .25rem .35rem; border:none; background:transparent; text-align:left; color:#16362b; font-weight:400; overflow-wrap:anywhere; }
+    #tf-list article { padding:0; margin:0; border:0; border-bottom:1px solid #bdc7b8; box-shadow:none; background:transparent; }
+    #tf-list article:focus-within { background:#eff2e8; }
+    #tf-date { display:block; text-align:left; width:100%; margin-top:.25rem; background:white; color:#193d31; min-height:2.8rem; border-color:#74867a; }
+    #tf-date::after { content:'▾'; float:right; }
+    #tf-date[aria-expanded=true]::after { content:'▴'; }
+    #tf-days:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.8rem,1fr)); gap:.35rem; padding:.6rem var(--gutter); background:#e8ecdf; overflow:auto; max-height:40dvh; flex-shrink:0; }
+    #tf-days button[aria-pressed=true] { background:#193d31; color:white; }
+    #tf-days button { padding:.35rem .25rem; }
+    .tf-record { display:flex; gap:0 .6rem; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:.1rem .25rem .35rem; color:#334c41; font:400 .9rem/1.35 "Segoe UI",sans-serif; }
+    #tf-list .tf-record button,#mr-panel .tf-record button,#monday-desk .tf-record button { min-height:2.65rem; background:none; border:0; padding:.25rem 0; text-align:left; text-decoration:underline; text-underline-offset:.22em; font-size:.9rem; color:#14573f; }
+    #monday-desk .tf-record button:hover { color:#843b1f; }
+    #mr-panel .mr-copy { margin:.2rem 0 .55rem; }
+    #tf-dispatch { width:min(34rem,96vw); max-width:96vw; max-height:91dvh; overflow:auto; overflow-wrap:anywhere; border:0; padding:clamp(.9rem,3vw,1.6rem); background:#fffdf6; color:#193d31; }
+    #tf-dispatch::backdrop { background:#0e241dc2; }
+    #tf-dispatch h2 { font:500 1.8rem/1.2 Georgia,serif; margin:0; }
+    #tf-dispatch h3 { font-size:1.15rem; margin:.4rem 0; }
+    #tf-dispatch p { margin:.45rem 0; }
+    #tf-dispatch .tf-proof { padding:.7rem; margin:.9rem 0; background:#e8ecdf; border-top:2px solid #315e4d; }
+    #tf-dispatch button { padding:.6rem .8rem; min-height:2.8rem; margin:.35rem .6rem 0 0; background:#193d31; color:white; border:1px solid #193d31; }
+    #tf-dispatch #tf-again { color:#193d31; background:white; }
+    #tf-dialog .tf-row:is(:hover,:focus-visible) { background:#eff2e8; color:#16362b; }
+    #tf-dialog .tf-row strong { display:block; margin-bottom:.2rem; font:600 1.08rem/1.25 Georgia,serif; }
+    #tf-dialog .tf-row small { display:block; color:#495d52; font-size:.82rem; margin:.25rem 0 0; }
+    #tf-dialog .tf-state { align-self:center; }
+    #tf-dialog .tf-state b { color:#195138; }
+    #tf-dialog .tf-state b.tf-missing { color:#833a1c; }
+    #tf-list>p { padding:1rem 0; }
+    #tf-list #tf-retry { margin-top:1rem; }
+    #inspection-handoff .tf-monday { background:#edf1e7; padding:.85rem 1rem; border-left:4px solid #315e4d; margin:.8rem 0; font-variant-numeric:tabular-nums; }
+    #inspection-handoff .tf-monday h4 { font:600 clamp(1.18rem,2vw,1.48rem)/1.25 Georgia,serif; }
+    #inspection-handoff .tf-monday .tf-reference { margin-top:.7rem; border-top:1px solid #b3c1b1; padding-top:.5rem; color:#364e40; font-size:.91rem; }
+    #inspection-handoff .tf-monday .tf-calls { margin-top:.5rem; color:#803918; font-weight:700; }
+    #inspection-handoff .tf-monday .tf-calls button { color:#703514; background:#fffbf2; border:1px solid #a65d36; max-width:100%; overflow-wrap:anywhere; }
+    #inspection-handoff .tf-monday .tf-calls button:hover { background:#7d3b1d; color:white; }
+    #inspection-handoff .tf-monday + details,#inspection-handoff #crew-sheet details.tf-friday { border-top:1px solid #aeb9ac; padding:.65rem 0; }
+    #inspection-handoff .tf-friday summary { color:#455e50; font-weight:600; }
+    #inspection-handoff .tf-monday h4 { margin:0 0 .2rem; }
+    #inspection-handoff .tf-monday button { margin-top:.4rem; display:block; text-align:left; }
+    #inspection-handoff .tf-monday p { margin:.15rem 0; }
+    #tf-crew-return:not([hidden]) { display:block; margin:.6rem 0; }
+    @media(max-width:970px) {
+      #mr-overview { flex-wrap:wrap; column-gap:.7rem; }
+      #mr-overview .tf-actions { flex-wrap:wrap; }
+      #mr-overview #mr-gaps { padding-left:.7rem; min-width:11rem; }
+    }
+    @media(max-width:810px) {
+      #mr-overview #mr-gaps { padding-left:0; }
+      #mr-overview .tf-actions { flex:1 1 100%; order:5; display:grid; grid-template-columns:1fr 1fr; }
+      #mr-overview .tf-actions button { font-size:.85rem; padding:.45rem .3rem; flex:1; min-height:2.85rem; }
+    }
+    @media(max-width:620px) {
+      #tf-dialog form { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+      #tf-dialog form label:first-child { grid-column:1/-1; }
+      #tf-dialog .tf-row { grid-template-columns:1fr; gap:.45rem; }
+      #tf-dialog .tf-row strong { font-size:1rem; }
+      #mr-panel .tf-dates { grid-template-columns:1fr; }
+      #mr-panel .mr-title { flex-wrap:wrap; gap:.35rem; }
+      #mr-panel .mr-title:has(#mr-back:not([hidden])) h2 { width:100%; }
+      #mr-panel #mr-back { margin:0; }
+      #mr-panel #mr-detail { scroll-margin-top:7.5rem; }
+    }
+    @media(max-height:500px) {
+      #tf-dialog[open] { display:block; overflow:auto; }
+      #tf-list { overflow:visible; }
+      #mr-panel .mr-title { position:static; }
+    }
+  </style>
+  <div id="tf-return" hidden><button type="button" id="tf-resume" aria-haspopup="dialog"></button></div>
+  <dialog id="tf-dialog" aria-labelledby="tf-heading">
+    <div class="tf-top"><h2 id="tf-heading">Find a store ticket</h2><button type="button" id="tf-close">Close</button></div>
+    <form id="tf-form" role="search">
+      <label>Store, basket or order ID<input id="tf-query" type="search" autocomplete="off" placeholder="Store, basket, ID or Dec 20" autofocus></label>
+      <div><label for="tf-date" id="tf-date-label">Ship date</label><button type="button" id="tf-date" aria-labelledby="tf-date-label tf-date" aria-controls="tf-days" aria-expanded="false" value="">All dates</button></div>
+      <button type="button" id="tf-clear">Clear</button>
+    </form>
+    <div id="tf-days" role="group" aria-label="Choose a ship date" hidden></div>
+    <p id="tf-total" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="tf-list" aria-label="Matching tickets" role="group"></div>
+  </dialog>
+  <dialog id="tf-dispatch" aria-labelledby="tf-dispatch-heading">
+    <h2 id="tf-dispatch-heading">Dispatch record</h2>
+    <div id="tf-identity"></div>
+    <div class="tf-proof" id="tf-evidence" role="status" aria-atomic="true"></div>
+    <p>CrunchCo Distribution Center · Outbound lines in this warehouse’s IRIS records. A pick ticket alone cannot confirm a departure.</p>
+    <button id="tf-done" type="button" autofocus>Go back</button>
+    <button id="tf-again" type="button">Check again</button>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const el=id=>document.getElementById('tf-'+id);
+    const modal=el('dialog'), query=el('query'), date=el('date'), results=el('list');
+    const day=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    const contents=t=>t.lines.map(line=>line.qty+' × '+line.name).join(' · ');
+    const gaps=side=>side.missing.map(g=>g.qty+' × '+g.name).join(' · ');
+    const ticketName=t=>t.store+' · '+day(t.committed)+' · …'+t.id.slice(-8);
+    const state=side=>side.ready?'Ready to pick':'Short '+gaps(side);
+    const send=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
+    function node(parent,tag,text,cls) {
+      const n=document.createElement(tag);
+      if (text) n.textContent=text;
+      if (cls) n.className=cls;
+      parent.append(n);
+      return n;
+    }
+    function link(parent,text,action,cls) {
+      const n=node(parent,'button',text,cls);
+      n.type='button';
+      n.onclick=action;
+      n.setAttribute('aria-haspopup','dialog');
+      return n;
+    }
+    let report=null, rows=new Map(), selected=null, last='', issue='', phase='loading', returnId='', pos=0;
+    const dispatch=el('dispatch'), evidence=el('evidence');
+    let checking=null, attempt=0;
+    const wording={
+      empty:['Shipment unconfirmed','No departure recorded for this order.','I can’t confirm shipment. We have no departure on file.'],
+      partial:['Partially shipped','Only part of the order has a recorded departure.','Part of your order has shipped. I’ll confirm what remains with dispatch.'],
+      full:['Shipped','Departure lines cover every basket on this order.','Our dispatch record confirms that your order shipped.'],
+      unreconciled:['Check quantities','The recorded departure doesn’t match the order.','I’ll check the shipment quantities with dispatch before confirming your order.'],
+      unavailable:['Dispatch unavailable','IRIS could not check this order. Try again.','I can’t verify shipment right now. I’ll check with dispatch.'],
+      unchecked:['Dispatch not checked','Open the dispatch record for this order.','I’ll check dispatch before confirming shipment.']
+    };
+    function verdict(record) {
+      if (!record) return 'unchecked';
+      if (record.status==='empty' && record.lines?.length===0) return 'empty';
+      if (['partial','full','unreconciled'].includes(record.status) && record.lines?.length) return record.status;
+      return 'unavailable';
+    }
+    function drawDispatch(parent,t=rows.get(parent.dataset.dispatchOrder)) {
+      parent.replaceChildren();
+      if (!t) return;
+      const result=verdict(t.dispatch), [title,,reply]=wording[result];
+      const line=node(parent,'div','','tf-record');
+      const caption=node(line,'span');
+      node(caption,'strong',title);
+      if (result==='empty') caption.append(' · No departure on file');
+      const view=link(line,result==='unavailable'?'Retry dispatch check':'Check dispatch record',()=>openDispatch(t));
+      view.setAttribute('aria-label',view.textContent+' for '+ticketName(t));
+      view.setAttribute('aria-controls','tf-dispatch');
+      if (parent.dataset.customerReply) {
+        const call=node(parent,'div','',t.monday.ready?'mr-copy ok':'mr-copy');
+        node(call,'strong','What to tell '+t.store).style.display='block';
+        const packing=['partial','full','unreconciled'].includes(result)?'':parent.dataset.customerReply+' ';
+        node(call,'span','“'+packing+reply+'”');
+      }
+    }
+    async function checkDispatch() {
+      const id=checking.id, current=++attempt, uid=issue;
+      evidence.textContent='Checking this order in IRIS…';
+      el('again').disabled=true;
+      let record;
+      try {
+        const r=await fetch('/csp/holiday/warehouse/inspections/'+encodeURIComponent(uid)+'/monday-recheck',
+          {cache:'no-store',signal:AbortSignal.timeout(12000)});
+        if (!r.ok) throw Error('Unavailable');
+        const data=await r.json(), found=data.tickets.filter(t=>t.id===id);
+        if (uid!==data.issueUid || found.length!==1 || !found[0].dispatch) throw Error('Wrong order');
+        record=found[0].dispatch;
+      } catch { record={status:'unavailable'}; }
+      if (current!==attempt || !dispatch.open) return;
+      if (uid!==issue) record={status:'unavailable'};
+      el('again').disabled=false;
+      const result=verdict(record), [title,explanation,reply]=wording[result];
+      evidence.replaceChildren();
+      node(evidence,'strong',title);
+      node(evidence,'p',explanation);
+      for (const entry of record.lines||[]) {
+        const product=checking.lines.find(l=>l.product===entry.product);
+        node(evidence,'p',entry.date+' · '+entry.quantity+' '+entry.unit+' · '+(product?.name||entry.product)+' · Shipment '+entry.shipment);
+      }
+      node(evidence,'p','“'+reply+'”');
+      // This refresh changes only evidence. It cannot reserve a pack or post a departure.
+      const t=rows.get(id);
+      if (t) t.dispatch=record;
+      for (const host of document.querySelectorAll('[data-dispatch-order]')) {
+        if (host.dataset.dispatchOrder===id && host.isConnected) drawDispatch(host,t||{...checking,dispatch:record});
+      }
+    }
+    let dispatchOrigin;
+    function openDispatch(t) {
+      checking=t;
+      dispatchOrigin=document.activeElement.closest('[data-dispatch-order]');
+      const head=el('identity');
+      head.replaceChildren();
+      node(head,'h3',ticketName(t));
+      node(head,'p',contents(t));
+      node(head,'small','Order '+t.id);
+      dispatch.showModal();
+      checkDispatch();
+    }
+    el('again').onclick=checkDispatch;
+    el('done').onclick=()=>dispatch.close();
+    dispatch.onclose=()=>{
+      ++attempt;
+      dispatchOrigin?.querySelector('button')?.focus({preventScroll:true});
+    };
+    document.addEventListener('holiday-show-dispatch',e=>drawDispatch(e.detail));
+    const key=()=> 'holiday-last-ticket-'+issue;
+    function remember(id) {
+      if (!rows.has(id)) return;
+      last=id;
+      try { sessionStorage.setItem(key(),id); } catch {}
+      returnLinks();
+    }
+    function open(id,fromList=false) {
+      remember(id);
+      if (fromList) {
+        returnId=id;
+        pos=results.scrollTop;
+        modal.close();
+      }
+      send(fromList?'holiday-find-ticket':'holiday-recheck-ticket',id);
+    }
+    function returnLinks() {
+      const t=rows.get(last);
+      el('return').hidden=!t;
+      const back=el('crew-return');
+      if (back) back.hidden=!t;
+      if (!t) return;
+      el('resume').textContent='Reopen '+ticketName(t)+' · Monday, Dec 14 plan · '+state(t.monday);
+      el('resume').onclick=()=>open(t.id);
+      if (back) {
+        back.textContent='Return to '+ticketName(t)+' · Monday '+(t.monday.ready?'ready':'short');
+        back.onclick=()=>open(t.id);
+      }
+    }
+    function callList(summary) {
+      const friday=document.querySelector('[data-friday-calls]');
+      if (friday && phase==='ready' && report) {
+        const section=report.heldReady===null?'initial':'counted';
+        if (friday.dataset.phase!==section) friday.open=section==='initial';
+        friday.dataset.phase=section;
+      }
+      for (const block of document.querySelectorAll('[data-monday-calls]')) {
+        block.replaceChildren();
+        block.hidden=true;
+        if (phase==='error') {
+          block.hidden=false;
+          node(block,'strong','Monday, Dec 14 · Call list unavailable');
+          link(block,'Retry Monday check',()=>send('holiday-reread-orders')).removeAttribute('aria-haspopup');
+          continue;
+        }
+        if (phase==='loading') {
+          block.hidden=false;
+          node(block,'p','Checking Monday’s call list…');
+          continue;
+        }
+        if (!report || report.heldReady===null) continue;
+        block.hidden=false;
+        const {lost,gained}=summary;
+        block.dataset.calls=String(lost.length);
+        node(block,'h4',summary.headline);
+        node(block,'p','Use Monday’s picks for the waiting backlog.');
+        node(block,'p',summary.before+' · '+gained+' gained · '+lost.length+' lost');
+        const calls=node(block,'div',null,'tf-calls');
+        if (!lost.length) node(calls,'strong','No new calls after the count');
+        else node(calls,'strong',lost.length+(lost.length===1?' new call':' new calls'));
+        for (const t of lost) link(calls,'Call '+ticketName(t)+' · '+contents(t)+' · '+state(t.monday),()=>open(t.id));
+        const ref=node(block,'div',null,'tf-reference');
+        node(ref,'strong',summary.friday);
+        node(ref,'p',summary.reason);
+        // Only attribute the date difference to a single order when the plan proves it.
+        const changes=report.tickets.filter(t=>t.dateResult);
+        if (changes.length===1 && changes[0].dateResult==='lost') {
+          const t=changes[0], gap=t.dateTrace?.[0];
+          if (gap && t.dateTrace.length===1 && gap.changes.length && gap.beforeStock===gap.afterStock &&
+              gap.beforeLeft>=gap.need && gap.afterLeft<gap.need) {
+            const packs=t.monday.missing.some(m=>m.name===gap.name && m.part==='PART004');
+            node(ref,'p','Earlier orders take more '+gap.name+' on Monday. '+t.store+' needs '+
+              gap.need+(packs?(gap.need===1?' pack':' packs'):' units')+' for '+day(t.committed)+
+              ' and only '+gap.afterLeft+(gap.afterLeft===1?' remains.':' remain.'));
+          }
+        }
+      }
+    }
+    function updateBoard() {
+      const block=document.getElementById('recovery-day-check');
+      if (!block || !selected) return;
+      block.replaceChildren();
+      const row=rows.get(selected.id);
+      block.hidden=false;
+      block.dataset.short=String(Boolean(row && !row.monday.ready));
+      const qualifier=selected.scenario?'Original orders, without this scenario. ':selected.window==='week'?'All orders through Dec 28. ':'';
+      const message=row?'Monday, Dec 14 plan · '+state(row.monday):'Monday, Dec 14 plan · '+(phase==='loading'?'Reading orders…':'Unavailable. Recheck before picking.');
+      node(block,'strong',message);
+      node(block,'p',qualifier+'If the backlog waited, use Monday’s picks.','rb-note');
+      if (row) link(block,'Recheck this ticket for Monday',()=>open(selected.id),'rb-link');
+      if (row) {
+        const proof=node(block,'div');
+        proof.dataset.dispatchOrder=row.id;
+        drawDispatch(proof,row);
+      }
+      const printed=document.querySelector('#recovery-sheet .rb-print-recheck');
+      if (printed) printed.textContent=message+' · '+qualifier+'If the backlog waited, do not pick from this Friday sheet.';
+    }
+    const days=el('days');
+    function hideDays(focus=false) {
+      days.hidden=true;
+      date.setAttribute('aria-expanded','false');
+      if (focus) date.focus();
+    }
+    function setDate(value) {
+      date.value=value;
+      date.textContent=value?day(value)+', '+value.slice(0,4):'All dates';
+      hideDays(true);
+      render();
+    }
+    date.onclick=()=>{
+      if (!days.hidden) return hideDays(true);
+      days.replaceChildren();
+      const options=[...new Set((report?.tickets||[]).map(t=>t.committed))].sort();
+      for (const d of ['',...options]) {
+        const pick=node(days,'button',d?day(d):'All dates');
+        pick.type='button'; pick.value=d;
+        pick.setAttribute('aria-pressed',String(d===date.value));
+        pick.onclick=()=>setDate(d);
+      }
+      days.hidden=false;
+      date.setAttribute('aria-expanded','true');
+      days.querySelector('[aria-pressed=true]')?.focus();
+    };
+    days.onkeydown=e=>{
+      const ix=Array.from(days.children).indexOf(e.target);
+      const target={ArrowLeft:ix-1,ArrowRight:ix+1,Home:0,End:days.children.length-1}[e.key];
+      if (target!==undefined) { e.preventDefault(); days.children[target]?.focus(); }
+    };
+    modal.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && !days.hidden) { e.preventDefault(); e.stopPropagation(); hideDays(true); }
+    });
+    modal.addEventListener('cancel',e=>{if (!days.hidden) {e.preventDefault();hideDays(true);}});
+    modal.addEventListener('close',()=>hideDays());
+    modal.addEventListener('focusin',e=>{if (!days.contains(e.target) && e.target!==date) hideDays();});
+    function render() {
+      results.replaceChildren();
+      results.scrollTop=0;
+      const total=el('total');
+      if (phase!=='ready' || !report) {
+        total.textContent=phase==='loading'?'Reading the latest orders…':'Couldn’t read the orders. Your decisions are unchanged.';
+        if (phase==='error') link(results,'Try again',()=>{ query.focus(); send('holiday-reread-orders'); }).removeAttribute('aria-haspopup');
+        return;
+      }
+      const words=query.value.toLowerCase().replace(/\b(?:dec(?:ember)?\s+|12\/)(\d{1,2})(?:,?\s+2026|\/2026)?\b/g,
+        (_,d)=>'2026-12-'+d.padStart(2,'0')).replace(/…|\.\.\./g,'').trim().split(/\s+/).filter(Boolean);
+      const matches=report.tickets.filter(t=>{
+        if (date.value && t.committed!==date.value) return false;
+        const haystack=[t.store,contents(t),t.id,t.committed,day(t.committed)].join(' ').toLowerCase();
+        return words.every(w=>haystack.includes(w));
+      }).sort((a,b)=>a.committed.localeCompare(b.committed)||a.store.localeCompare(b.store)||a.id.localeCompare(b.id));
+      total.textContent=matches.length+(matches.length===1?' ticket':' tickets')+' · Monday assumes Friday’s backlog is still waiting. A shortage cannot tell you whether a truck left.';
+      if (!matches.length) node(results,'p','No matching orders. Check the name and ship date, or clear the filters.');
+      for (const t of matches) {
+        const item=node(results,'article');
+        const row=link(item,'',()=>open(t.id,true),'tf-row');
+        row.dataset.order=t.id;
+        const label=node(row,'span');
+        node(label,'strong',t.store+' · Ship by '+day(t.committed));
+        node(label,'span',contents(t));
+        node(label,'small','Order …'+t.id.slice(-8)+' · Fri '+day(report.snapshot)+' · '+state(t.friday));
+        const status=node(row,'span','','tf-state');
+        node(status,'b','Mon '+day(report.monday)+' · '+state(t.monday),t.monday.ready?'':'tf-missing');
+        const record=node(item,'div');
+        record.dataset.dispatchOrder=t.id;
+        drawDispatch(record,t);
+      }
+    }
+    function showFinder(back=false) {
+      modal.showModal();
+      if (back) {
+        render();
+        results.scrollTop=pos;
+        const prior=Array.from(results.querySelectorAll('.tf-row')).find(row=>row.dataset.order===returnId);
+        (prior||query).focus({preventScroll:true});
+      } else {
+        query.focus();
+        query.select();
+        send('holiday-reread-orders');
+      }
+    }
+    el('form').onsubmit=e=>{
+      e.preventDefault();
+      const first=results.querySelector('.tf-row');
+      if (first) first.focus();
+    };
+    query.oninput=render;
+    el('clear').onclick=()=>{ query.value=''; setDate(''); query.focus(); };
+    el('close').onclick=()=>modal.close();
+    el('open').onclick=()=>showFinder();
+    document.addEventListener('holiday-back-to-results',()=>showFinder(true));
+    document.addEventListener('holiday-board-ticket',event=>{ selected=event.detail; updateBoard(); });
+    document.addEventListener('holiday-keep-ticket',event=>remember(event.detail));
+    document.addEventListener('holiday-comparison',event=>{
+      phase=event.detail.status;
+      report=event.detail.data||null;
+      rows=new Map(report?report.tickets.map(t=>[t.id,t]):[]);
+      if (report && issue!==report.issueUid) {
+        issue=report.issueUid;
+        last='';
+        try { last=sessionStorage.getItem(key())||''; } catch {}
+      }
+      returnLinks(); callList(event.detail.summary); updateBoard();
+      for (const box of document.querySelectorAll('#crew-sheet [data-dispatch-order]')) drawDispatch(box);
+      if (modal.open) render();
+    });
+    document.addEventListener('DOMContentLoaded',()=>{
+      const source=document.getElementById('recovery-find');
+      const calls=document.querySelector('[data-show-stores-to-call]');
+      if (calls) calls.addEventListener('click',()=>{
+        if (calls.getAttribute('aria-expanded')==='true') send('holiday-reread-orders');
+      });
+      if (source) {
+        source.hidden=false;
+        source.onclick=()=>showFinder();
+      }
+    },{once:true});
+  })();
+  </script>
+
   <div class="md-grid">
     <article id="monday-call" aria-labelledby="monday-who">
       <div class="md-slip"><p class="md-index"><b aria-hidden="true"></b> Peppermint bark · Dec 11 snapshot</p>
@@ -373,10 +1230,11 @@
           <section id="inspection-quantity-challenge" aria-label="Practice inspection challenge">
             <button type="button" data-open-counted-hold aria-expanded="false" aria-controls="crew-sheet">How much of this lot should Sam hold?</button>
             <div id="crew-sheet" data-crew-challenge hidden>
-              <p>Practice case · Aisle A3, bin B02. A weather alert sent the crew to inspect the bark. Use their two indoor reports to decide how many units the next shift can pick.</p>
+              <p data-crew-intro>Practice shift · Aisle A3, bin B02. An earlier outdoor reading prompted this inspection. Use the two indoor reports to decide how many packs the next shift can pick.</p>
               <p data-crew-status role="status" aria-live="polite"></p>
-              <p data-crew-current-summary></p>
               <div data-crew-work></div>
+              <button id="tf-crew-return" aria-haspopup="dialog" type="button" hidden></button>
+              <div class="tf-monday" data-monday-calls hidden></div>
               <div data-crew-impact></div>
               <h4>Saved crew reports</h4><ol data-crew-history></ol>
             </div>
@@ -389,9 +1247,12 @@
             <p data-ticket-status role="status" aria-live="polite"></p>
             <button type="button" data-retry-ticket-read hidden>Retry ticket lookup</button>
             <section id="inspection-store-calls" data-store-calls aria-labelledby="inspection-calls-title" hidden>
-              <h4 id="inspection-calls-title">Stores to call</h4>
-              <p>Call customers whose orders could ship before this inspection’s holds and are now short. Start with the earliest ship date.</p>
+              <div class="tf-monday" data-monday-calls hidden></div>
+              <details class="tf-friday" data-friday-calls open>
+              <summary id="inspection-calls-title">Friday, December 11 plan · Compare calls using the current holds</summary>
+              <p>Compare orders before this inspection’s holds with orders under the saved holds. Start with the earliest ship date.</p>
               <div data-call-results><p data-call-count></p><div data-call-groups></div></div>
+              </details>
             </section>
             <div id="inspection-impact-content" data-ticket-content hidden>
               <div data-corner-ticket></div>
@@ -545,7 +1406,8 @@
         ['Expires',date(lot.expirationDate)],['Shelf life at shipment',lot.daysRemaining+' days · minimum 22']
       ],[lot.quantity.toLocaleString('en-US'),'units available']);
     }
-    function attachInspection(panel,issueUid,high) {
+    function attachInspection(panel,weather,high) {
+      const issueUid=weather.issueUid;
       const details=panel.querySelector('details'), sheet=panel.querySelector('#inspection-handoff');
       const list=sheet.querySelector('[data-lots]'), status=sheet.querySelector('#inspection-feedback'), retry=sheet.querySelector('[data-retry]');
       const labels={pending:'Awaiting inspection',can_ship:'Can ship',hold:'Hold'};
@@ -696,11 +1558,30 @@
       function crewBalance(lot) {
         return amount(lot.physicalUnits)+' physically in B02 · '+amount(lot.effectiveHeldUnits)+' held · '+amount(lot.availableUnits)+' available to pick.';
       }
+      function lotLabel(id) { return 'Lot …'+id.slice(-8); }
+      function savedTimes(record,entry) {
+        const when=element('div',undefined,'md-times');
+        const events=[
+          ['Outdoor weather record',weather.observedAt,weather.stationId+' · '+weather.relativeHumidityPct+'% humidity outdoors'],
+          ['Practice shift',entry.inspectedAt,'Crew counted the packs indoors.'],
+          ['Actual IRIS save time',entry.recordedAt,'The real save date can differ from the practice date.']
+        ];
+        for (const [title,iso,note] of events) {
+          const cell=element('div'), time=element('time',timestamp(iso));
+          time.dateTime=iso;
+          cell.append(element('strong',title),time,element('small',note));
+          when.append(cell);
+        }
+        record.append(when);
+      }
       function drawCrew(data) {
         crewWork.replaceChildren(); crewHistory.replaceChildren();
+        crewPanel.querySelector('[data-crew-intro]').hidden=data.activeReport==='counted';
         for (const entry of data.history) {
-          const li=element('li'); li.append(element('strong',reportName(entry.reportId)+' · '+amount(entry.heldUnits)+' held'),
-            element('p','Crew observation · '+timestamp(entry.inspectedAt)),element('p',entry.finding)); crewHistory.append(li);
+          const li=element('li'); li.append(element('strong',reportName(entry.reportId)+' · '+amount(entry.heldUnits)+' held · '+lotLabel(data.lotId)),
+            element('p','Practice shift · Crew observation indoors · '+timestamp(entry.inspectedAt)),element('p',entry.finding));
+          if (!offline && entry.recordedAt) li.append(element('p','Actual IRIS save time · '+timestamp(entry.recordedAt)));
+          crewHistory.append(li);
         }
         if (!data.history.length) crewHistory.append(element('li','No crew report saved yet.'));
         const lot=currentRows.find(r=>r.lotId===data.lotId);
@@ -719,19 +1600,19 @@
             Number.isInteger(entry.eventId) && entry.eventId>0 && entry.recordedAt && entry.heldUnits===data.heldUnits;
           if (savedInIris) {
             const record=element('section',undefined,'saved-count');
-            record.append(element('h4','Count saved in IRIS'),element('p','Saved '+timestamp(entry.recordedAt)));
+            record.append(element('h4','Count saved in IRIS · A3, B02 · '+lotLabel(entry.lotId)));
+            savedTimes(record,entry);
             crewWork.append(record);
           } else if (offline) {
             crewWork.append(element('h4','Count saved in this browser'));
           }
-          crewWork.append(element('p','The broken-seal pack stays on hold. The precautionary report stays in the history below.'),
-            element('p','For a new whole-lot hold, choose Hold whole lot beside B02. Previous reports stay on file.'));
+          crewWork.append(element('p','The pack with the broken seal stays on hold. Both reports stay on file if you choose Hold whole lot beside B02.'));
           return;
         }
         const target=data.activeReport==='precaution'?'counted':'precaution', r=data.reports.find(row=>row.reportId===target);
         const evidence=element('section',undefined,'crew-evidence'); evidence.dataset.crewReportId=target;
         evidence.append(element('h4',target==='precaution'?'First report · Outer carton wet':'Second report · Pack count complete'),
-          element('p','Simulated indoor inspection · '+timestamp(r.inspectedAt)),element('p','Aisle '+r.aisle+' · Bin '+r.bin+' · Lot '+r.lotId.slice(-8)),element('p',r.finding));
+          element('p','Practice shift · Indoor inspection · '+timestamp(r.inspectedAt)),element('p','Aisle '+r.aisle+' · Bin '+r.bin+' · '+lotLabel(r.lotId)),element('p',r.finding));
         crewWork.append(evidence);
         if (target==='counted') {
           const predict=element('div',undefined,'crew-actions'); predict.setAttribute('role','group');
@@ -772,17 +1653,19 @@
         });
       }
       function drawCrewImpact(data,report) {
-        crewImpact.replaceChildren(); crew.querySelector('[data-crew-current-summary]').textContent='';
+        crewImpact.replaceChildren();
         if (!data.activeReport || !report) return;
         const tickets=report.inspectionTickets;
         if (!Array.isArray(tickets) || tickets.length!==2) throw Error('Incomplete store tickets');
         const calls=report.changes.filter(t=>t.before.ready && !t.after.ready);
-        crew.querySelector('[data-crew-current-summary]').textContent='With the '+(data.activeReport==='counted'?'counted':'whole-lot')+
-          ' hold, '+report.afterReady+' of '+report.total+' orders can ship and '+calls.length+' newly short orders need a call.';
-        crewImpact.append(element('h4','What can ship now?'),element('p',report.afterReady+' of '+report.total+' orders ready · '+calls.length+' newly short orders need a call.'));
+        const fri=element('details',undefined,'tf-friday');
+        fri.open=data.activeReport!=='counted' || !document.getElementById('tf-dialog');
+        fri.append(element('summary',fri.open?'Friday, Dec 11 · '+report.afterReady+' of '+report.total+' ready':'Compare Friday’s call list for Dec 11'),
+          element('p','Friday plan only · '+report.afterReady+' of '+report.total+' ready · '+calls.length+' newly short orders after this inspection. The Monday plan includes the waiting backlog.'));
+        crewImpact.append(fri,element('h4','December 19 pick tickets · Friday plan'));
         if (data.activeReport==='counted' && prediction) {
           const stillCall=tickets.filter(t=>calls.some(c=>c.orderId===t.orderId)).length;
-          const observed=stillCall===2?'Both stores still need calls.':stillCall===0?'Neither store needs a call.':stillCall+' store still needs a call.';
+          const observed=stillCall===2?'Both stores still need calls.':stillCall===0?'Neither store needs a call for these December 19 tickets.':stillCall+' store still needs a call.';
           crewImpact.append(element('p',(prediction==='yes'?'You predicted both stores would need calls. ':'You predicted both could ship. ')+observed));
         }
         for (const t of tickets) {
@@ -790,8 +1673,13 @@
           const content=element('div'); content.id='crew-ticket-'+t.orderId; content.hidden=true;
           const view=button('View '+t.customer+' pick ticket',()=>{content.hidden=!content.hidden;view.setAttribute('aria-expanded',String(!content.hidden));});
           view.dataset.crewToggleTicket=''; view.setAttribute('aria-controls',content.id); view.setAttribute('aria-expanded','false');
-          section.append(element('h4',t.customer+' · '+shortDate(t.shipDate)),element('p',t.after.ready?'Can ship':'Order short'),view,content);
-          content.append(element('p','Order '+t.orderId,'md-ticket-id'),element('p',t.lines.map(x=>x.qty+' × '+x.name).join(' · ')));
+          section.append(element('h4',t.customer+' · '+shortDate(t.shipDate)+' · …'+t.orderId.slice(-8)),element('p',t.after.ready?'Ready to pick':'Order short'),view,content);
+          if (document.getElementById('tf-dialog')) {
+            const proof=element('div'); proof.dataset.dispatchOrder=t.orderId;
+            section.append(proof);
+            document.dispatchEvent(new CustomEvent('holiday-show-dispatch',{detail:proof}));
+          }
+          content.append(element('p','December 11 plan · Order '+t.orderId,'md-ticket-id'),element('p',t.lines.map(x=>x.qty+' × '+x.name).join(' · ')));
           for (const [state,label] of [[t.before,'Without this inspection’s hold'],[t.after,'Current ticket']]) {
             content.append(element('strong',label+' · '+(state.ready?'Can ship':'Order short')));
             for (const pick of state.picks.filter(p=>p.part==='PART002')) content.append(element('p',pick.qty+' × '+pick.name+' · '+(pick.lotId===data.lotId?'B02 · ':'')+'expires '+shortDate(pick.expiry)+' · lot '+pick.lotId));
@@ -854,7 +1742,7 @@
           a.shipDate.localeCompare(b.shipDate) || a.customer.localeCompare(b.customer,'en') || a.orderId.localeCompare(b.orderId));
         callContent.querySelector('[data-call-count]').textContent=calls.length
           ? calls.length+(calls.length===1?' order needs':' orders need')+' a call.'
-          : 'No orders became short because of this inspection’s saved holds.';
+          : 'No orders became short on the Friday plan because of this inspection’s saved holds.';
         const groups=document.createDocumentFragment();
         let lastDay=null, orders;
         for (const ticket of calls) {
@@ -867,7 +1755,8 @@
           }
           const row=element('li'), link=element('a','View pick ticket');
           row.dataset.callOrder=orderId; row.id='inspection-call-'+orderId;
-          row.append(element('strong',customer),element('p','Order ending '+orderId.slice(-8),'md-ticket-id'));
+          row.append(element('strong',customer),element('p',ticket.lines.map(line=>line.qty+' × '+line.name).join(' · ')),
+            element('p','Order ending '+orderId.slice(-8),'md-ticket-id'));
           for (const short of ticket.after.shortages) row.append(element('p','Short '+short.qty+' × '+short.name));
           link.href='#inspection-selected-ticket'; link.dataset.callTicket=orderId;
           link.setAttribute('aria-label','View pick ticket for '+customer+', '+date(shipDate)+', order ending '+orderId.slice(-8));
@@ -918,7 +1807,11 @@
             });
             selected.append(back);
           }
-          selected.append(ticketPair(ticket,loc,false));
+          selected.append(element('p','December 11 plan'),ticketPair(ticket,loc,false));
+          if (!offline) {
+            const recheck=button('Recheck for Monday',()=>document.dispatchEvent(new CustomEvent('holiday-recheck-ticket',{detail:ticket.orderId})));
+            selected.append(recheck);
+          }
         }
         select.addEventListener('change',()=>showSelected()); list.append(label,select,selected); showSelected();
         renderCalls(report.changes,(orderId,callLink)=>{
@@ -962,7 +1855,6 @@
         ++crewRead;
         if (crewOpen) {
           crewWork.replaceChildren(); crewImpact.replaceChildren(); crewHistory.replaceChildren();
-          crew.querySelector('[data-crew-current-summary]').textContent='';
           crewStatus.textContent='Reading the saved inspection…';
         }
         impactStatus.textContent=impactOpen||callsOpen?'Waiting for saved inspection decisions…':'';
@@ -1138,7 +2030,11 @@
           if (recheck) { recheck=false; refresh(); }
         }
       }
-      details.addEventListener('toggle',()=>{ if (details.open) refresh(); else ++revision; });
+      details.addEventListener('toggle',()=>{
+        if (!details.open) { ++revision; return; }
+        refresh();
+        if (document.activeElement===details.querySelector('summary')) panel.scrollIntoView({block:'start'});
+      });
       retry.addEventListener('click',refresh);
       if (details.open) refresh();
       else {
@@ -1184,7 +2080,7 @@
       if (weather.issueUid && document.body?.hasAttribute('data-call-review')) {
         panel.querySelector('#inspection-handoff-label').textContent='Read the inspection issue';
         panel.querySelector('#inspection-handoff-hint').textContent='Review the station reading and the open inspection.';
-      } else if (weather.issueUid) attachInspection(panel,weather.issueUid,high);
+      } else if (weather.issueUid) attachInspection(panel,weather,high);
     }
     call().catch(()=>failed('call')); pack(); inspect().catch(()=>failed('inspect'));
   }
@@ -1997,6 +2893,13 @@
     #recovery-board .rb-sheet :is(td,th):last-child { text-align:right; width:14%; }
     #recovery-board .rb-sheet td small { display:block; color:var(--rb-muted); }
     #recovery-board .rb-sheet .rb-sim { color:var(--rb-short); font-weight:650; }
+    #recovery-board .rb-baskets { display:block; margin-top:.15rem; overflow-wrap:anywhere; color:#3e564a; font-size:.83rem; font-weight:500; }
+    #recovery-board .rb-register-head h2 { display:inline; margin-right:.8rem; }
+    #recovery-board #recovery-find { text-decoration:underline; text-underline-offset:.2em; min-height:2.75rem; }
+    #recovery-board #recovery-day-check { margin:.4rem 0 .65rem; padding:.6rem .75rem; background:#e8efe6; border-inline-start:3px solid #286749; line-height:1.42; }
+    #recovery-board #recovery-day-check[data-short="true"] { background:#f9eddf; border-color:#8c4225; }
+    #recovery-board #recovery-day-check button { display:block; margin:.2rem 0 0; min-height:2.75rem; text-decoration:underline; text-underline-offset:.2em; }
+    #recovery-board .rb-print-plan,#recovery-printout .rb-print-plan { font-size:1rem; font-weight:700; padding:.55rem 0; border-block:1px solid currentColor; }
     #recovery-printout { display:none; }
     @media (max-width:680px) {
       #recovery-board .rb-split { grid-template-columns:minmax(0,1fr); }
@@ -2018,7 +2921,7 @@
     }
   </style>
   <div class="rb-head">
-    <div><h2 id="recovery-title">Shipping plan</h2><p>Planned shipments from the December 11 warehouse snapshot</p></div>
+    <div><h2 id="recovery-title">Shipping plan</h2><p><strong>Friday, December 11</strong> · Original warehouse snapshot</p></div>
     <div class="rb-total"><strong><span id="recovery-ready">–</span> / <span id="recovery-total">–</span></strong> <span id="recovery-total-label">orders ready</span></div>
   </div>
   <div class="rb-tools">
@@ -2041,6 +2944,8 @@
   <div class="rb-split" id="recovery-results" hidden>
     <section class="rb-register" aria-labelledby="recovery-orders-title">
       <div class="rb-register-head"><h2 id="recovery-orders-title" tabindex="-1">Store orders</h2>
+        <button id="recovery-find" class="rb-link" type="button" aria-haspopup="dialog" hidden>Find a store ticket</button>
+        <p class="rb-note">Friday, Dec 11 plan · Select a store to check the date before picking.</p>
         <div class="rb-buttons" role="group" aria-label="Filter store orders">
           <button type="button" data-recovery-filter="all" aria-pressed="true">All</button>
           <button type="button" data-recovery-filter="short" aria-pressed="false">Short</button>
@@ -2053,6 +2958,7 @@
       <p class="rb-state" id="recovery-order-status"></p>
       <h2 id="recovery-store" tabindex="-1">Select a store order</h2>
       <p class="rb-meta" id="recovery-order-id"></p>
+      <div id="recovery-day-check" hidden></div>
       <div id="recovery-order-body" hidden>
         <dl class="rb-dates">
           <div><dt>Requested</dt><dd id="recovery-requested"></dd></div>
@@ -2170,7 +3076,8 @@
             button.dataset.order = order.id;
             if (order.id === selected) button.setAttribute('aria-current','true');
             const info = document.createElement('span');
-            info.append(make('span',order.customer,'rb-store'),make('small',briefDate(order.shipDate) + ' · ' + shortId(order.id),'rb-meta'));
+            info.append(make('span',order.customer,'rb-store'),make('small',briefDate(order.shipDate) + ' · ' + shortId(order.id),'rb-meta'),
+                        make('span',order.lines.map(row=>number.format(row.qty)+' × '+row.name).join(' · '),'rb-baskets'));
             const state = make('span',coverage(order),'rb-state');
             state.dataset.ready = String(order.ready);
             button.append(info,state);
@@ -2197,7 +3104,9 @@
           byId('ticket-label').textContent = title + ' · ' + order.picks.length + (order.picks.length === 1 ? ' lot' : ' lots');
           byId('print').textContent = 'Print ' + title.toLowerCase();
           sheet.replaceChildren(make('h3',title + ' · ' + order.customer),
+            make('p','Friday, December 11 · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
             make('p','Order ' + order.id + ' · Ship ' + dateLabel(order.shipDate),'rb-meta'));
+          if (!sourceNode) sheet.append(make('p','Recheck Monday availability before using these lots.','rb-print-recheck'));
           if (scenario || simulated) {
             sheet.append(make('p','Planning only. ' + scenario + (simulated ? '. Includes a hypothetical receipt.' : '.'),'rb-sim'));
           } else {
@@ -2234,7 +3143,8 @@
           byId('store').textContent = order ? order.customer : 'Select a store order';
           byId('order-id').textContent = order ? 'Order ' + order.id : '';
           const state = byId('order-status');
-          state.textContent = order ? (order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          state.textContent = order ? 'Friday, Dec 11 · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          byId('day-check').hidden=true;
           if (!order) return;
           state.dataset.ready = String(order.ready);
           byId('promise').hidden = !order.promised && (!order.ready || Boolean(report.packs || report.protect || report.earlier));
@@ -2271,6 +3181,9 @@
           byId('ticket').hidden = !order.ready || !order.picks.length;
           byId('sheet').replaceChildren();
           if (!byId('ticket').hidden) pickSheet(order);
+          if (!sourceNode) document.dispatchEvent(new CustomEvent('holiday-board-ticket',{detail:{
+            id:order.id, window:report.window, scenario:Boolean(report.packs||report.earlier||report.protect)
+          }}));
           byId('handoff').hidden = !shortages.length;
           const request = byId('request');
           request.textContent = '';

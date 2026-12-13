@@ -16,7 +16,7 @@ The [field history idea, DPI-I-978](https://ideas.intersystems.com/ideas/DPI-I-9
 <details>
 <summary>What should Sam find?</summary>
 
-One broken seal kept one pack on hold. The dry packs moved availability from zero to 1,529. A second report replaced the precaution. IRIS could assign all required packs to 92 orders, up from 82. Riverbend’s January 27 B02 pack has 38 days remaining on December 20. No departure is recorded for this order, so Sam can confirm that it can be packed and cannot confirm shipment.
+One broken seal kept one pack on hold. The dry packs moved availability from zero to 1,529. A second report replaced the precaution. On Friday’s December 11 shipping plan, IRIS could assign all required packs to 92 orders, up from 82. In the [incoming shift](../../README.md#get-the-project), the same count leaves 91 ready if Friday’s backlog waits until Monday. Evergreen’s December 27 tray comes up one pack of gingerbread short. Riverbend’s January 27 B02 pack has 38 days remaining on December 20. No departure is recorded for this order, so Sam can confirm that it can be packed and cannot confirm shipment.
 
 </details>
 

@@ -95,6 +95,12 @@
     #inspection-quantity-challenge h4 { margin:.65rem 0 .35rem; font:600 1.14rem/1.3 Georgia,serif; }
     #inspection-quantity-challenge .crew-evidence { padding:.7rem; margin:.65rem 0; border-inline-start:3px solid #688675; background:#f1f3e9; }
     #inspection-handoff .saved-count { margin:.6rem 0; padding:.45rem .75rem; border:1px solid #a0ada0; border-inline-start:4px solid #355a44; background:#fffdf5; }
+    #inspection-handoff .saved-count h4 { margin:.25rem 0 .5rem; }
+    #inspection-handoff .saved-count .md-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:.6rem 1rem; margin:.4rem 0; }
+    #inspection-handoff .md-times > div { border-top:1px solid var(--md-rule); padding-top:.4rem; }
+    #inspection-handoff .md-times :is(strong,time,small) { display:block; }
+    #inspection-handoff .md-times time { font-variant-numeric:tabular-nums; font-size:.94rem; }
+    #inspection-handoff .md-times small { color:var(--md-muted); font-size:.86rem; }
     #inspection-quantity-challenge label { display:block; margin:.45rem 0; font-weight:650; }
     #inspection-quantity-challenge input { width:6.5rem; max-width:100%; padding:.5rem; font:inherit; border:1px solid #71867a; }
     #inspection-quantity-challenge .crew-actions { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
@@ -113,12 +119,28 @@
     #inspection-handoff .md-hold-sources { margin:.25rem 0; padding-left:1.2rem; list-style:disc; }
     #inspection-handoff .md-hold-sources li { font-size:.84rem; overflow-wrap:anywhere; }
     @media(min-width:721px) {
-      #monday-desk .md-grid:has(#monday-inspect > details[open]) { grid-template-columns:minmax(0,.78fr) minmax(0,.78fr) minmax(0,1.44fr); }
       #monday-desk .md-grid:has(#monday-call-entry:not([hidden])) { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media(min-width:72rem) {
       #monday-desk .md-grid:has(#monday-call-entry:not([hidden])) { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      #monday-desk .md-grid:has(#monday-call-entry:not([hidden])):has(#monday-inspect > details[open]) { grid-template-columns:repeat(3,minmax(0,.84fr)) minmax(0,1.48fr); }
+    }
+    @media(min-width:721px) {
+      #monday-desk .md-grid:has(#monday-inspect > details[open]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #monday-desk .md-grid:has(#monday-call-entry:not([hidden])):has(#monday-inspect > details[open]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #monday-desk #monday-inspect:has(> details[open]) { grid-column:1 / -1; margin-top:.35rem; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-slip { min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem 1rem; align-items:center; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-slip > :not(.md-reading) { grid-column:1; margin:0; }
+      #monday-desk #monday-inspect:has(> details[open]) .md-reading { grid-column:2; grid-row:1/4; padding:0; margin:0; max-width:14rem; }
+      #inspection-handoff [data-lots], #inspection-quantity-challenge [data-crew-history] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem 1.5rem; }
+      #inspection-handoff [data-inspection-lot] { min-width:0; }
+      #inspection-handoff .md-lot-actions { flex-shrink:0; }
+      #inspection-handoff .md-lot-number code { flex-basis:13rem; }
+      #inspection-quantity-challenge [data-crew-history] { gap:1rem 2rem; }
+      #inspection-quantity-challenge [data-crew-impact] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem 1rem; }
+      #inspection-quantity-challenge [data-crew-impact] > :not([data-crew-ticket]) { grid-column:1/-1; }
+      #inspection-quantity-challenge .crew-evidence p { max-width:82ch; }
+      #inspection-quantity-challenge .crew-evidence { font-size:1rem; }
+      #inspection-handoff [data-call-groups] ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.25rem 1.2rem; }
     }
     @media(max-width:720px) {
       #monday-desk .md-head { margin-bottom:.8rem; gap:.35rem; }
@@ -134,7 +156,7 @@
       #monday-desk [data-note] { font-size:.91rem; line-height:1.38; }
       #monday-desk article > details > summary { padding:.48rem .9rem; }
     }
-    @media(max-width:24rem) {
+    @media(max-width:30rem) {
       #monday-desk .md-index, #monday-desk .md-reading { grid-column:1/-1; }
       #monday-desk .md-reading { grid-row:auto; justify-content:flex-start; margin-top:.35rem; }
     }
@@ -183,10 +205,11 @@
           <section id="inspection-quantity-challenge" aria-label="Practice inspection challenge">
             <button type="button" data-open-counted-hold aria-expanded="false" aria-controls="crew-sheet">How much of this lot should Sam hold?</button>
             <div id="crew-sheet" data-crew-challenge hidden>
-              <p>Practice case · Aisle A3, bin B02. A weather alert sent the crew to inspect the bark. Use their two indoor reports to decide how many units the next shift can pick.</p>
+              <p data-crew-intro>Practice shift · Aisle A3, bin B02. An earlier outdoor reading prompted this inspection. Use the two indoor reports to decide how many packs the next shift can pick.</p>
               <p data-crew-status role="status" aria-live="polite"></p>
-              <p data-crew-current-summary></p>
               <div data-crew-work></div>
+              <button id="tf-crew-return" aria-haspopup="dialog" type="button" hidden></button>
+              <div class="tf-monday" data-monday-calls hidden></div>
               <div data-crew-impact></div>
               <h4>Saved crew reports</h4><ol data-crew-history></ol>
             </div>
@@ -199,9 +222,12 @@
             <p data-ticket-status role="status" aria-live="polite"></p>
             <button type="button" data-retry-ticket-read hidden>Retry ticket lookup</button>
             <section id="inspection-store-calls" data-store-calls aria-labelledby="inspection-calls-title" hidden>
-              <h4 id="inspection-calls-title">Stores to call</h4>
-              <p>Call customers whose orders could ship before this inspection’s holds and are now short. Start with the earliest ship date.</p>
+              <div class="tf-monday" data-monday-calls hidden></div>
+              <details class="tf-friday" data-friday-calls open>
+              <summary id="inspection-calls-title">Friday, December 11 plan · Compare calls using the current holds</summary>
+              <p>Compare orders before this inspection’s holds with orders under the saved holds. Start with the earliest ship date.</p>
               <div data-call-results><p data-call-count></p><div data-call-groups></div></div>
+              </details>
             </section>
             <div id="inspection-impact-content" data-ticket-content hidden>
               <div data-corner-ticket></div>
@@ -355,7 +381,8 @@
         ['Expires',date(lot.expirationDate)],['Shelf life at shipment',lot.daysRemaining+' days · minimum 22']
       ],[lot.quantity.toLocaleString('en-US'),'units available']);
     }
-    function attachInspection(panel,issueUid,high) {
+    function attachInspection(panel,weather,high) {
+      const issueUid=weather.issueUid;
       const details=panel.querySelector('details'), sheet=panel.querySelector('#inspection-handoff');
       const list=sheet.querySelector('[data-lots]'), status=sheet.querySelector('#inspection-feedback'), retry=sheet.querySelector('[data-retry]');
       const labels={pending:'Awaiting inspection',can_ship:'Can ship',hold:'Hold'};
@@ -506,11 +533,30 @@
       function crewBalance(lot) {
         return amount(lot.physicalUnits)+' physically in B02 · '+amount(lot.effectiveHeldUnits)+' held · '+amount(lot.availableUnits)+' available to pick.';
       }
+      function lotLabel(id) { return 'Lot …'+id.slice(-8); }
+      function savedTimes(record,entry) {
+        const when=element('div',undefined,'md-times');
+        const events=[
+          ['Outdoor weather record',weather.observedAt,weather.stationId+' · '+weather.relativeHumidityPct+'% humidity outdoors'],
+          ['Practice shift',entry.inspectedAt,'Crew counted the packs indoors.'],
+          ['Actual IRIS save time',entry.recordedAt,'The real save date can differ from the practice date.']
+        ];
+        for (const [title,iso,note] of events) {
+          const cell=element('div'), time=element('time',timestamp(iso));
+          time.dateTime=iso;
+          cell.append(element('strong',title),time,element('small',note));
+          when.append(cell);
+        }
+        record.append(when);
+      }
       function drawCrew(data) {
         crewWork.replaceChildren(); crewHistory.replaceChildren();
+        crewPanel.querySelector('[data-crew-intro]').hidden=data.activeReport==='counted';
         for (const entry of data.history) {
-          const li=element('li'); li.append(element('strong',reportName(entry.reportId)+' · '+amount(entry.heldUnits)+' held'),
-            element('p','Crew observation · '+timestamp(entry.inspectedAt)),element('p',entry.finding)); crewHistory.append(li);
+          const li=element('li'); li.append(element('strong',reportName(entry.reportId)+' · '+amount(entry.heldUnits)+' held · '+lotLabel(data.lotId)),
+            element('p','Practice shift · Crew observation indoors · '+timestamp(entry.inspectedAt)),element('p',entry.finding));
+          if (!offline && entry.recordedAt) li.append(element('p','Actual IRIS save time · '+timestamp(entry.recordedAt)));
+          crewHistory.append(li);
         }
         if (!data.history.length) crewHistory.append(element('li','No crew report saved yet.'));
         const lot=currentRows.find(r=>r.lotId===data.lotId);
@@ -529,19 +575,19 @@
             Number.isInteger(entry.eventId) && entry.eventId>0 && entry.recordedAt && entry.heldUnits===data.heldUnits;
           if (savedInIris) {
             const record=element('section',undefined,'saved-count');
-            record.append(element('h4','Count saved in IRIS'),element('p','Saved '+timestamp(entry.recordedAt)));
+            record.append(element('h4','Count saved in IRIS · A3, B02 · '+lotLabel(entry.lotId)));
+            savedTimes(record,entry);
             crewWork.append(record);
           } else if (offline) {
             crewWork.append(element('h4','Count saved in this browser'));
           }
-          crewWork.append(element('p','The broken-seal pack stays on hold. The precautionary report stays in the history below.'),
-            element('p','For a new whole-lot hold, choose Hold whole lot beside B02. Previous reports stay on file.'));
+          crewWork.append(element('p','The pack with the broken seal stays on hold. Both reports stay on file if you choose Hold whole lot beside B02.'));
           return;
         }
         const target=data.activeReport==='precaution'?'counted':'precaution', r=data.reports.find(row=>row.reportId===target);
         const evidence=element('section',undefined,'crew-evidence'); evidence.dataset.crewReportId=target;
         evidence.append(element('h4',target==='precaution'?'First report · Outer carton wet':'Second report · Pack count complete'),
-          element('p','Simulated indoor inspection · '+timestamp(r.inspectedAt)),element('p','Aisle '+r.aisle+' · Bin '+r.bin+' · Lot '+r.lotId.slice(-8)),element('p',r.finding));
+          element('p','Practice shift · Indoor inspection · '+timestamp(r.inspectedAt)),element('p','Aisle '+r.aisle+' · Bin '+r.bin+' · '+lotLabel(r.lotId)),element('p',r.finding));
         crewWork.append(evidence);
         if (target==='counted') {
           const predict=element('div',undefined,'crew-actions'); predict.setAttribute('role','group');
@@ -582,17 +628,19 @@
         });
       }
       function drawCrewImpact(data,report) {
-        crewImpact.replaceChildren(); crew.querySelector('[data-crew-current-summary]').textContent='';
+        crewImpact.replaceChildren();
         if (!data.activeReport || !report) return;
         const tickets=report.inspectionTickets;
         if (!Array.isArray(tickets) || tickets.length!==2) throw Error('Incomplete store tickets');
         const calls=report.changes.filter(t=>t.before.ready && !t.after.ready);
-        crew.querySelector('[data-crew-current-summary]').textContent='With the '+(data.activeReport==='counted'?'counted':'whole-lot')+
-          ' hold, '+report.afterReady+' of '+report.total+' orders can ship and '+calls.length+' newly short orders need a call.';
-        crewImpact.append(element('h4','What can ship now?'),element('p',report.afterReady+' of '+report.total+' orders ready · '+calls.length+' newly short orders need a call.'));
+        const fri=element('details',undefined,'tf-friday');
+        fri.open=data.activeReport!=='counted' || !document.getElementById('tf-dialog');
+        fri.append(element('summary',fri.open?'Friday, Dec 11 · '+report.afterReady+' of '+report.total+' ready':'Compare Friday’s call list for Dec 11'),
+          element('p','Friday plan only · '+report.afterReady+' of '+report.total+' ready · '+calls.length+' newly short orders after this inspection. The Monday plan includes the waiting backlog.'));
+        crewImpact.append(fri,element('h4','December 19 pick tickets · Friday plan'));
         if (data.activeReport==='counted' && prediction) {
           const stillCall=tickets.filter(t=>calls.some(c=>c.orderId===t.orderId)).length;
-          const observed=stillCall===2?'Both stores still need calls.':stillCall===0?'Neither store needs a call.':stillCall+' store still needs a call.';
+          const observed=stillCall===2?'Both stores still need calls.':stillCall===0?'Neither store needs a call for these December 19 tickets.':stillCall+' store still needs a call.';
           crewImpact.append(element('p',(prediction==='yes'?'You predicted both stores would need calls. ':'You predicted both could ship. ')+observed));
         }
         for (const t of tickets) {
@@ -600,8 +648,13 @@
           const content=element('div'); content.id='crew-ticket-'+t.orderId; content.hidden=true;
           const view=button('View '+t.customer+' pick ticket',()=>{content.hidden=!content.hidden;view.setAttribute('aria-expanded',String(!content.hidden));});
           view.dataset.crewToggleTicket=''; view.setAttribute('aria-controls',content.id); view.setAttribute('aria-expanded','false');
-          section.append(element('h4',t.customer+' · '+shortDate(t.shipDate)),element('p',t.after.ready?'Can ship':'Order short'),view,content);
-          content.append(element('p','Order '+t.orderId,'md-ticket-id'),element('p',t.lines.map(x=>x.qty+' × '+x.name).join(' · ')));
+          section.append(element('h4',t.customer+' · '+shortDate(t.shipDate)+' · …'+t.orderId.slice(-8)),element('p',t.after.ready?'Ready to pick':'Order short'),view,content);
+          if (document.getElementById('tf-dialog')) {
+            const proof=element('div'); proof.dataset.dispatchOrder=t.orderId;
+            section.append(proof);
+            document.dispatchEvent(new CustomEvent('holiday-show-dispatch',{detail:proof}));
+          }
+          content.append(element('p','December 11 plan · Order '+t.orderId,'md-ticket-id'),element('p',t.lines.map(x=>x.qty+' × '+x.name).join(' · ')));
           for (const [state,label] of [[t.before,'Without this inspection’s hold'],[t.after,'Current ticket']]) {
             content.append(element('strong',label+' · '+(state.ready?'Can ship':'Order short')));
             for (const pick of state.picks.filter(p=>p.part==='PART002')) content.append(element('p',pick.qty+' × '+pick.name+' · '+(pick.lotId===data.lotId?'B02 · ':'')+'expires '+shortDate(pick.expiry)+' · lot '+pick.lotId));
@@ -664,7 +717,7 @@
           a.shipDate.localeCompare(b.shipDate) || a.customer.localeCompare(b.customer,'en') || a.orderId.localeCompare(b.orderId));
         callContent.querySelector('[data-call-count]').textContent=calls.length
           ? calls.length+(calls.length===1?' order needs':' orders need')+' a call.'
-          : 'No orders became short because of this inspection’s saved holds.';
+          : 'No orders became short on the Friday plan because of this inspection’s saved holds.';
         const groups=document.createDocumentFragment();
         let lastDay=null, orders;
         for (const ticket of calls) {
@@ -677,7 +730,8 @@
           }
           const row=element('li'), link=element('a','View pick ticket');
           row.dataset.callOrder=orderId; row.id='inspection-call-'+orderId;
-          row.append(element('strong',customer),element('p','Order ending '+orderId.slice(-8),'md-ticket-id'));
+          row.append(element('strong',customer),element('p',ticket.lines.map(line=>line.qty+' × '+line.name).join(' · ')),
+            element('p','Order ending '+orderId.slice(-8),'md-ticket-id'));
           for (const short of ticket.after.shortages) row.append(element('p','Short '+short.qty+' × '+short.name));
           link.href='#inspection-selected-ticket'; link.dataset.callTicket=orderId;
           link.setAttribute('aria-label','View pick ticket for '+customer+', '+date(shipDate)+', order ending '+orderId.slice(-8));
@@ -728,7 +782,11 @@
             });
             selected.append(back);
           }
-          selected.append(ticketPair(ticket,loc,false));
+          selected.append(element('p','December 11 plan'),ticketPair(ticket,loc,false));
+          if (!offline) {
+            const recheck=button('Recheck for Monday',()=>document.dispatchEvent(new CustomEvent('holiday-recheck-ticket',{detail:ticket.orderId})));
+            selected.append(recheck);
+          }
         }
         select.addEventListener('change',()=>showSelected()); list.append(label,select,selected); showSelected();
         renderCalls(report.changes,(orderId,callLink)=>{
@@ -772,7 +830,6 @@
         ++crewRead;
         if (crewOpen) {
           crewWork.replaceChildren(); crewImpact.replaceChildren(); crewHistory.replaceChildren();
-          crew.querySelector('[data-crew-current-summary]').textContent='';
           crewStatus.textContent='Reading the saved inspection…';
         }
         impactStatus.textContent=impactOpen||callsOpen?'Waiting for saved inspection decisions…':'';
@@ -948,7 +1005,11 @@
           if (recheck) { recheck=false; refresh(); }
         }
       }
-      details.addEventListener('toggle',()=>{ if (details.open) refresh(); else ++revision; });
+      details.addEventListener('toggle',()=>{
+        if (!details.open) { ++revision; return; }
+        refresh();
+        if (document.activeElement===details.querySelector('summary')) panel.scrollIntoView({block:'start'});
+      });
       retry.addEventListener('click',refresh);
       if (details.open) refresh();
       else {
@@ -994,7 +1055,7 @@
       if (weather.issueUid && document.body?.hasAttribute('data-call-review')) {
         panel.querySelector('#inspection-handoff-label').textContent='Read the inspection issue';
         panel.querySelector('#inspection-handoff-hint').textContent='Review the station reading and the open inspection.';
-      } else if (weather.issueUid) attachInspection(panel,weather.issueUid,high);
+      } else if (weather.issueUid) attachInspection(panel,weather,high);
     }
     call().catch(()=>failed('call')); pack(); inspect().catch(()=>failed('inspect'));
   }

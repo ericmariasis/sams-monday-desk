@@ -61,6 +61,13 @@
     #recovery-board .rb-sheet :is(td,th):last-child { text-align:right; width:14%; }
     #recovery-board .rb-sheet td small { display:block; color:var(--rb-muted); }
     #recovery-board .rb-sheet .rb-sim { color:var(--rb-short); font-weight:650; }
+    #recovery-board .rb-baskets { display:block; margin-top:.15rem; overflow-wrap:anywhere; color:#3e564a; font-size:.83rem; font-weight:500; }
+    #recovery-board .rb-register-head h2 { display:inline; margin-right:.8rem; }
+    #recovery-board #recovery-find { text-decoration:underline; text-underline-offset:.2em; min-height:2.75rem; }
+    #recovery-board #recovery-day-check { margin:.4rem 0 .65rem; padding:.6rem .75rem; background:#e8efe6; border-inline-start:3px solid #286749; line-height:1.42; }
+    #recovery-board #recovery-day-check[data-short="true"] { background:#f9eddf; border-color:#8c4225; }
+    #recovery-board #recovery-day-check button { display:block; margin:.2rem 0 0; min-height:2.75rem; text-decoration:underline; text-underline-offset:.2em; }
+    #recovery-board .rb-print-plan,#recovery-printout .rb-print-plan { font-size:1rem; font-weight:700; padding:.55rem 0; border-block:1px solid currentColor; }
     #recovery-printout { display:none; }
     @media (max-width:680px) {
       #recovery-board .rb-split { grid-template-columns:minmax(0,1fr); }
@@ -82,7 +89,7 @@
     }
   </style>
   <div class="rb-head">
-    <div><h2 id="recovery-title">Shipping plan</h2><p>Planned shipments from the December 11 warehouse snapshot</p></div>
+    <div><h2 id="recovery-title">Shipping plan</h2><p><strong>Friday, December 11</strong> · Original warehouse snapshot</p></div>
     <div class="rb-total"><strong><span id="recovery-ready">–</span> / <span id="recovery-total">–</span></strong> <span id="recovery-total-label">orders ready</span></div>
   </div>
   <div class="rb-tools">
@@ -105,6 +112,8 @@
   <div class="rb-split" id="recovery-results" hidden>
     <section class="rb-register" aria-labelledby="recovery-orders-title">
       <div class="rb-register-head"><h2 id="recovery-orders-title" tabindex="-1">Store orders</h2>
+        <button id="recovery-find" class="rb-link" type="button" aria-haspopup="dialog" hidden>Find a store ticket</button>
+        <p class="rb-note">Friday, Dec 11 plan · Select a store to check the date before picking.</p>
         <div class="rb-buttons" role="group" aria-label="Filter store orders">
           <button type="button" data-recovery-filter="all" aria-pressed="true">All</button>
           <button type="button" data-recovery-filter="short" aria-pressed="false">Short</button>
@@ -117,6 +126,7 @@
       <p class="rb-state" id="recovery-order-status"></p>
       <h2 id="recovery-store" tabindex="-1">Select a store order</h2>
       <p class="rb-meta" id="recovery-order-id"></p>
+      <div id="recovery-day-check" hidden></div>
       <div id="recovery-order-body" hidden>
         <dl class="rb-dates">
           <div><dt>Requested</dt><dd id="recovery-requested"></dd></div>
@@ -234,7 +244,8 @@
             button.dataset.order = order.id;
             if (order.id === selected) button.setAttribute('aria-current','true');
             const info = document.createElement('span');
-            info.append(make('span',order.customer,'rb-store'),make('small',briefDate(order.shipDate) + ' · ' + shortId(order.id),'rb-meta'));
+            info.append(make('span',order.customer,'rb-store'),make('small',briefDate(order.shipDate) + ' · ' + shortId(order.id),'rb-meta'),
+                        make('span',order.lines.map(row=>number.format(row.qty)+' × '+row.name).join(' · '),'rb-baskets'));
             const state = make('span',coverage(order),'rb-state');
             state.dataset.ready = String(order.ready);
             button.append(info,state);
@@ -261,7 +272,9 @@
           byId('ticket-label').textContent = title + ' · ' + order.picks.length + (order.picks.length === 1 ? ' lot' : ' lots');
           byId('print').textContent = 'Print ' + title.toLowerCase();
           sheet.replaceChildren(make('h3',title + ' · ' + order.customer),
+            make('p','Friday, December 11 · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
             make('p','Order ' + order.id + ' · Ship ' + dateLabel(order.shipDate),'rb-meta'));
+          if (!sourceNode) sheet.append(make('p','Recheck Monday availability before using these lots.','rb-print-recheck'));
           if (scenario || simulated) {
             sheet.append(make('p','Planning only. ' + scenario + (simulated ? '. Includes a hypothetical receipt.' : '.'),'rb-sim'));
           } else {
@@ -298,7 +311,8 @@
           byId('store').textContent = order ? order.customer : 'Select a store order';
           byId('order-id').textContent = order ? 'Order ' + order.id : '';
           const state = byId('order-status');
-          state.textContent = order ? (order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          state.textContent = order ? 'Friday, Dec 11 · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          byId('day-check').hidden=true;
           if (!order) return;
           state.dataset.ready = String(order.ready);
           byId('promise').hidden = !order.promised && (!order.ready || Boolean(report.packs || report.protect || report.earlier));
@@ -335,6 +349,9 @@
           byId('ticket').hidden = !order.ready || !order.picks.length;
           byId('sheet').replaceChildren();
           if (!byId('ticket').hidden) pickSheet(order);
+          if (!sourceNode) document.dispatchEvent(new CustomEvent('holiday-board-ticket',{detail:{
+            id:order.id, window:report.window, scenario:Boolean(report.packs||report.earlier||report.protect)
+          }}));
           byId('handoff').hidden = !shortages.length;
           const request = byId('request');
           request.textContent = '';

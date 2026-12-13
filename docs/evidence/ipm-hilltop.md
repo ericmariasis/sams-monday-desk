@@ -4,6 +4,8 @@ The bundled module `crunchco-hilltop` version `1.0.3` installs the Hilltop inspe
 
 On December 8 a scripted reviewer followed the kit’s README from an empty folder. Docker reused the official contest image. The installer created a new database with no Hilltop class, no host mount and no published port. IPM loaded the local archive and listed the installed version. That earlier package supplied the allocation code and the 200-order practice snapshot. The current package supplies the code, and setup rebuilds the same snapshot from the verified organizer inputs. This was a local independent-install rehearsal. An unaided human review remains open.
 
+These totals use Friday’s December 11 shipping plan. For a backlog waiting until Monday, use [the incoming shift](../../README.md#get-the-project). With the same B02 count, Monday has 91 ready orders and one new call to Evergreen Grocers.
+
 | Hilltop’s December 19 order | B02 held | B02 available | Hilltop ticket | Orders ready |
 | --- | ---: | ---: | --- | ---: |
 | Wet carton, prior to the count | 1,530 | 0 | One peppermint bark short | 82 of 200 |

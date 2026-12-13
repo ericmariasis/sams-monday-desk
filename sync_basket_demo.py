@@ -68,6 +68,11 @@ def embed_board(page, board):
 def embed_desk(page, desk, *, offline=False):
     left, right = bounds(page, "<!-- Monday desk -->", "<!-- End Monday desk -->")
     if not offline:
+        grid = '  <div class="md-grid">'
+        if desk.count(grid) != 1:
+            raise ValueError("Expected one warehouse decision grid")
+        panels = ("monday_recheck.html", "ticket_finder.html")
+        desk = desk.replace(grid, "".join((ROOT / name).read_text(encoding="utf-8") + "\n" for name in panels) + grid)
         desk += "\n" + (ROOT / "supplier_call.html").read_text(encoding="utf-8")
     if offline:
         locations = json.loads((ROOT / "data/inspection/lots.json").read_text(encoding="utf-8"))

@@ -62,8 +62,12 @@ Sam records one pack on hold. Both reports stay on file. The physical count stay
 
 ## 2:37 · Reopen Hilltop’s ticket
 
-This is the same Hilltop order for December 19. Hilltop can pick one bark pack from B02, from the lot expiring January 27.
+For Hilltop, pick the January 27 pack from bin B02.
 
-Ten orders return to the ready list, bringing the warehouse total from 82 to 92.
+## 2:42 · Recheck the backlog for Monday
+
+Friday’s plan fills 92 orders. If the backlog waits until Monday, it’s 91.
+
+Call Evergreen about their tray. They need three packs of gingerbread and we only have two.
 
 Before the count, Hilltop was one bark pack short. Now it’s ready to ship.

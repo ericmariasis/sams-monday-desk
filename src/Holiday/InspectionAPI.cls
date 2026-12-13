@@ -10,9 +10,45 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
   <Route Url="/:issueUid/lots" Method="GET" Call="Sheet" />
   <Route Url="/:issueUid/lots" Method="POST" Call="Sheet" />
   <Route Url="/:issueUid/ticket-impact" Method="GET" Call="TicketImpact" />
+  <Route Url="/:issueUid/monday-recheck" Method="GET" Call="MondayRecheck" />
   <Route Url="/:issueUid/crew-report" Method="GET" Call="CrewReport" />
   <Route Url="/:issueUid/crew-report" Method="POST" Call="CrewReport" />
 </Routes>
+}
+
+/// One consistent read of decisions, receipts and promises. No shipment or hold is posted here.
+ClassMethod MondayRecheck(issueUid As %String) As %Status
+{
+    set %response.ContentType="application/json"
+    do %response.SetHeader("Cache-Control","no-store")
+    if $length(issueUid)'=36 { return ..Fail("404 Not Found","unknown_inspection_issue") }
+    set key=$zconvert(issueUid,"U")
+    lock +^Holiday.ReceivingGate("LOC-WARE-001")#"S":5
+    if '$test { return ..Fail("503 Service Unavailable","receiving_busy") }
+    lock +^Holiday.InspectionGate(key):5
+    if '$test {
+        lock -^Holiday.ReceivingGate("LOC-WARE-001")#"S"
+        return ..Fail("503 Service Unavailable","inspection_busy")
+    }
+    try {
+        set reply=..CompareMonday(issueUid,^Holiday.Config("openOrderSnapshot"))
+    } catch ex {
+        lock -^Holiday.InspectionGate(key)
+        lock -^Holiday.ReceivingGate("LOC-WARE-001")#"S"
+        do ##class(%SYS.System).WriteToConsoleLog("Monday comparison: "_$extract(ex.DisplayString(),1,1200),0,1)
+        return ..Fail("500 Internal Server Error","comparison_unavailable")
+    }
+    lock -^Holiday.InspectionGate(key)
+    lock -^Holiday.ReceivingGate("LOC-WARE-001")#"S"
+    if reply="" { return ..Fail("404 Not Found","unknown_inspection_issue") }
+    write reply
+    return 1
+}
+
+ClassMethod CompareMonday(issueUid As %String, snapshot As %String) As %String [ Language = python, Private ]
+{
+    from monday_recheck import from_iris
+    return from_iris(issueUid, snapshot)
 }
 
 ClassMethod TicketImpact(issueUid As %String) As %Status

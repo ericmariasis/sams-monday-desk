@@ -114,6 +114,8 @@ async function run() {
       for (const [,id] of stores) await list.locator('[data-call-ticket="'+id+'"]').waitFor();
       assert.equal(await list.locator('[data-call-ticket]').count(),count);
     } else {
+      const comparison=list.locator('[data-friday-calls]');
+      if (await comparison.count() && !(await comparison.evaluate(e=>e.open))) await keyClick(comparison.locator('summary'));
       await pauseForText(list,/No orders became short/);
       assert.equal(await list.locator('[data-call-ticket]').count(),0);
     }

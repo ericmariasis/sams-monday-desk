@@ -1,0 +1,445 @@
+  <style>
+    #mr-overview .tf-actions { display:flex; gap:.45rem; align-items:center; flex-shrink:0; }
+    #tf-open,#tf-dialog button,#tf-resume,.tf-link { font:650 .92rem/1.3 "Segoe UI",sans-serif; padding:.55rem .82rem; border:1px solid #193d31; border-radius:2px; background:#fffdf6; color:#193d31; min-height:2.75rem; }
+    #tf-open { background:#193d31; color:#fffdf6; }
+    #mr-overview #mr-open { background:transparent; color:#193d31; }
+    #mr-overview #mr-open::after { content:none; }
+    #tf-open:hover,#mr-overview #mr-open:hover,#tf-dialog button:hover,#tf-resume:hover,.tf-link:hover { background:#335e4c; color:white; }
+    #mr-panel #mr-back { background:transparent; color:#fff; margin-left:auto; text-decoration:underline; padding-inline:.25rem; }
+    #mr-panel #mr-detail { scroll-margin-top:6rem; }
+    #mr-panel .tf-dates { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin-top:.8rem; }
+    #mr-panel .tf-dates > div { padding:.6rem .8rem; border-top:2px solid; min-width:0; }
+    #mr-panel .tf-dates small { color:inherit; }
+    #mr-panel .tf-short { background:#f9eade; color:#7d391f; }
+    #mr-panel .tf-ok { background:#e7efe5; color:#194e36; }
+    #tf-return { margin:-.2rem 0 .9rem; }
+    #tf-resume { text-align:left; background:transparent; border:none; text-decoration:underline; text-underline-offset:.22em; padding:0 .2rem; }
+    html:has(#tf-dialog[open]) { overflow:hidden; }
+    #tf-dialog { --gutter:clamp(.9rem,2.5vw,1.6rem); width:min(56rem,96vw); max-width:96vw; padding:0; border:none; max-height:92vh; height:min(49rem,92dvh); max-height:92dvh; background:#fffdf6; color:#193d31; }
+    #tf-dialog[open] { display:flex; flex-direction:column; }
+    #tf-dialog::backdrop { background:#0e241dc2; }
+    #tf-dialog .tf-top { display:flex; justify-content:space-between; align-items:center; background:#193d31; color:#fffdf6; padding:.65rem var(--gutter); gap:.5rem; }
+    #tf-dialog h2 { font:500 clamp(1.35rem,3vw,2rem)/1.2 Georgia,serif; letter-spacing:-.02em; }
+    #tf-dialog form { display:grid; grid-template-columns:minmax(0,1fr) 12rem auto; gap:.8rem; align-items:end; padding:.9rem var(--gutter) .6rem; }
+    #tf-dialog label { margin:0; font-size:.88rem; }
+    #tf-dialog :is(input,select) { width:100%; min-width:0; height:2.8rem; display:block; margin-top:.25rem; padding:.45rem .65rem; border-radius:2px; border:1px solid #74867a; background:white; color:inherit; font:400 1rem/1.3 "Segoe UI",sans-serif; }
+    #tf-total { padding:.4rem var(--gutter) .65rem; font-size:.88rem; margin:0; color:#41584b; }
+    #tf-list { overflow-y:auto; padding:0 var(--gutter); border-top:1px solid #a5b29c; overscroll-behavior:contain; scroll-padding:5px; }
+    #tf-dialog .tf-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,37%); gap:.2rem .8rem; width:100%; padding:.75rem .25rem .35rem; border:none; background:transparent; text-align:left; color:#16362b; font-weight:400; overflow-wrap:anywhere; }
+    #tf-list article { padding:0; margin:0; border:0; border-bottom:1px solid #bdc7b8; box-shadow:none; background:transparent; }
+    #tf-list article:focus-within { background:#eff2e8; }
+    #tf-date { display:block; text-align:left; width:100%; margin-top:.25rem; background:white; color:#193d31; min-height:2.8rem; border-color:#74867a; }
+    #tf-date::after { content:'▾'; float:right; }
+    #tf-date[aria-expanded=true]::after { content:'▴'; }
+    #tf-days:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(5.8rem,1fr)); gap:.35rem; padding:.6rem var(--gutter); background:#e8ecdf; overflow:auto; max-height:40dvh; flex-shrink:0; }
+    #tf-days button[aria-pressed=true] { background:#193d31; color:white; }
+    #tf-days button { padding:.35rem .25rem; }
+    .tf-record { display:flex; gap:0 .6rem; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:.1rem .25rem .35rem; color:#334c41; font:400 .9rem/1.35 "Segoe UI",sans-serif; }
+    #tf-list .tf-record button,#mr-panel .tf-record button,#monday-desk .tf-record button { min-height:2.65rem; background:none; border:0; padding:.25rem 0; text-align:left; text-decoration:underline; text-underline-offset:.22em; font-size:.9rem; color:#14573f; }
+    #monday-desk .tf-record button:hover { color:#843b1f; }
+    #mr-panel .mr-copy { margin:.2rem 0 .55rem; }
+    #tf-dispatch { width:min(34rem,96vw); max-width:96vw; max-height:91dvh; overflow:auto; overflow-wrap:anywhere; border:0; padding:clamp(.9rem,3vw,1.6rem); background:#fffdf6; color:#193d31; }
+    #tf-dispatch::backdrop { background:#0e241dc2; }
+    #tf-dispatch h2 { font:500 1.8rem/1.2 Georgia,serif; margin:0; }
+    #tf-dispatch h3 { font-size:1.15rem; margin:.4rem 0; }
+    #tf-dispatch p { margin:.45rem 0; }
+    #tf-dispatch .tf-proof { padding:.7rem; margin:.9rem 0; background:#e8ecdf; border-top:2px solid #315e4d; }
+    #tf-dispatch button { padding:.6rem .8rem; min-height:2.8rem; margin:.35rem .6rem 0 0; background:#193d31; color:white; border:1px solid #193d31; }
+    #tf-dispatch #tf-again { color:#193d31; background:white; }
+    #tf-dialog .tf-row:is(:hover,:focus-visible) { background:#eff2e8; color:#16362b; }
+    #tf-dialog .tf-row strong { display:block; margin-bottom:.2rem; font:600 1.08rem/1.25 Georgia,serif; }
+    #tf-dialog .tf-row small { display:block; color:#495d52; font-size:.82rem; margin:.25rem 0 0; }
+    #tf-dialog .tf-state { align-self:center; }
+    #tf-dialog .tf-state b { color:#195138; }
+    #tf-dialog .tf-state b.tf-missing { color:#833a1c; }
+    #tf-list>p { padding:1rem 0; }
+    #tf-list #tf-retry { margin-top:1rem; }
+    #inspection-handoff .tf-monday { background:#edf1e7; padding:.85rem 1rem; border-left:4px solid #315e4d; margin:.8rem 0; font-variant-numeric:tabular-nums; }
+    #inspection-handoff .tf-monday h4 { font:600 clamp(1.18rem,2vw,1.48rem)/1.25 Georgia,serif; }
+    #inspection-handoff .tf-monday .tf-reference { margin-top:.7rem; border-top:1px solid #b3c1b1; padding-top:.5rem; color:#364e40; font-size:.91rem; }
+    #inspection-handoff .tf-monday .tf-calls { margin-top:.5rem; color:#803918; font-weight:700; }
+    #inspection-handoff .tf-monday .tf-calls button { color:#703514; background:#fffbf2; border:1px solid #a65d36; max-width:100%; overflow-wrap:anywhere; }
+    #inspection-handoff .tf-monday .tf-calls button:hover { background:#7d3b1d; color:white; }
+    #inspection-handoff .tf-monday + details,#inspection-handoff #crew-sheet details.tf-friday { border-top:1px solid #aeb9ac; padding:.65rem 0; }
+    #inspection-handoff .tf-friday summary { color:#455e50; font-weight:600; }
+    #inspection-handoff .tf-monday h4 { margin:0 0 .2rem; }
+    #inspection-handoff .tf-monday button { margin-top:.4rem; display:block; text-align:left; }
+    #inspection-handoff .tf-monday p { margin:.15rem 0; }
+    #tf-crew-return:not([hidden]) { display:block; margin:.6rem 0; }
+    @media(max-width:970px) {
+      #mr-overview { flex-wrap:wrap; column-gap:.7rem; }
+      #mr-overview .tf-actions { flex-wrap:wrap; }
+      #mr-overview #mr-gaps { padding-left:.7rem; min-width:11rem; }
+    }
+    @media(max-width:810px) {
+      #mr-overview #mr-gaps { padding-left:0; }
+      #mr-overview .tf-actions { flex:1 1 100%; order:5; display:grid; grid-template-columns:1fr 1fr; }
+      #mr-overview .tf-actions button { font-size:.85rem; padding:.45rem .3rem; flex:1; min-height:2.85rem; }
+    }
+    @media(max-width:620px) {
+      #tf-dialog form { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+      #tf-dialog form label:first-child { grid-column:1/-1; }
+      #tf-dialog .tf-row { grid-template-columns:1fr; gap:.45rem; }
+      #tf-dialog .tf-row strong { font-size:1rem; }
+      #mr-panel .tf-dates { grid-template-columns:1fr; }
+      #mr-panel .mr-title { flex-wrap:wrap; gap:.35rem; }
+      #mr-panel .mr-title:has(#mr-back:not([hidden])) h2 { width:100%; }
+      #mr-panel #mr-back { margin:0; }
+      #mr-panel #mr-detail { scroll-margin-top:7.5rem; }
+    }
+    @media(max-height:500px) {
+      #tf-dialog[open] { display:block; overflow:auto; }
+      #tf-list { overflow:visible; }
+      #mr-panel .mr-title { position:static; }
+    }
+  </style>
+  <div id="tf-return" hidden><button type="button" id="tf-resume" aria-haspopup="dialog"></button></div>
+  <dialog id="tf-dialog" aria-labelledby="tf-heading">
+    <div class="tf-top"><h2 id="tf-heading">Find a store ticket</h2><button type="button" id="tf-close">Close</button></div>
+    <form id="tf-form" role="search">
+      <label>Store, basket or order ID<input id="tf-query" type="search" autocomplete="off" placeholder="Store, basket, ID or Dec 20" autofocus></label>
+      <div><label for="tf-date" id="tf-date-label">Ship date</label><button type="button" id="tf-date" aria-labelledby="tf-date-label tf-date" aria-controls="tf-days" aria-expanded="false" value="">All dates</button></div>
+      <button type="button" id="tf-clear">Clear</button>
+    </form>
+    <div id="tf-days" role="group" aria-label="Choose a ship date" hidden></div>
+    <p id="tf-total" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="tf-list" aria-label="Matching tickets" role="group"></div>
+  </dialog>
+  <dialog id="tf-dispatch" aria-labelledby="tf-dispatch-heading">
+    <h2 id="tf-dispatch-heading">Dispatch record</h2>
+    <div id="tf-identity"></div>
+    <div class="tf-proof" id="tf-evidence" role="status" aria-atomic="true"></div>
+    <p>CrunchCo Distribution Center · Outbound lines in this warehouse’s IRIS records. A pick ticket alone cannot confirm a departure.</p>
+    <button id="tf-done" type="button" autofocus>Go back</button>
+    <button id="tf-again" type="button">Check again</button>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const el=id=>document.getElementById('tf-'+id);
+    const modal=el('dialog'), query=el('query'), date=el('date'), results=el('list');
+    const day=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    const contents=t=>t.lines.map(line=>line.qty+' × '+line.name).join(' · ');
+    const gaps=side=>side.missing.map(g=>g.qty+' × '+g.name).join(' · ');
+    const ticketName=t=>t.store+' · '+day(t.committed)+' · …'+t.id.slice(-8);
+    const state=side=>side.ready?'Ready to pick':'Short '+gaps(side);
+    const send=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
+    function node(parent,tag,text,cls) {
+      const n=document.createElement(tag);
+      if (text) n.textContent=text;
+      if (cls) n.className=cls;
+      parent.append(n);
+      return n;
+    }
+    function link(parent,text,action,cls) {
+      const n=node(parent,'button',text,cls);
+      n.type='button';
+      n.onclick=action;
+      n.setAttribute('aria-haspopup','dialog');
+      return n;
+    }
+    let report=null, rows=new Map(), selected=null, last='', issue='', phase='loading', returnId='', pos=0;
+    const dispatch=el('dispatch'), evidence=el('evidence');
+    let checking=null, attempt=0;
+    const wording={
+      empty:['Shipment unconfirmed','No departure recorded for this order.','I can’t confirm shipment. We have no departure on file.'],
+      partial:['Partially shipped','Only part of the order has a recorded departure.','Part of your order has shipped. I’ll confirm what remains with dispatch.'],
+      full:['Shipped','Departure lines cover every basket on this order.','Our dispatch record confirms that your order shipped.'],
+      unreconciled:['Check quantities','The recorded departure doesn’t match the order.','I’ll check the shipment quantities with dispatch before confirming your order.'],
+      unavailable:['Dispatch unavailable','IRIS could not check this order. Try again.','I can’t verify shipment right now. I’ll check with dispatch.'],
+      unchecked:['Dispatch not checked','Open the dispatch record for this order.','I’ll check dispatch before confirming shipment.']
+    };
+    function verdict(record) {
+      if (!record) return 'unchecked';
+      if (record.status==='empty' && record.lines?.length===0) return 'empty';
+      if (['partial','full','unreconciled'].includes(record.status) && record.lines?.length) return record.status;
+      return 'unavailable';
+    }
+    function drawDispatch(parent,t=rows.get(parent.dataset.dispatchOrder)) {
+      parent.replaceChildren();
+      if (!t) return;
+      const result=verdict(t.dispatch), [title,,reply]=wording[result];
+      const line=node(parent,'div','','tf-record');
+      const caption=node(line,'span');
+      node(caption,'strong',title);
+      if (result==='empty') caption.append(' · No departure on file');
+      const view=link(line,result==='unavailable'?'Retry dispatch check':'Check dispatch record',()=>openDispatch(t));
+      view.setAttribute('aria-label',view.textContent+' for '+ticketName(t));
+      view.setAttribute('aria-controls','tf-dispatch');
+      if (parent.dataset.customerReply) {
+        const call=node(parent,'div','',t.monday.ready?'mr-copy ok':'mr-copy');
+        node(call,'strong','What to tell '+t.store).style.display='block';
+        const packing=['partial','full','unreconciled'].includes(result)?'':parent.dataset.customerReply+' ';
+        node(call,'span','“'+packing+reply+'”');
+      }
+    }
+    async function checkDispatch() {
+      const id=checking.id, current=++attempt, uid=issue;
+      evidence.textContent='Checking this order in IRIS…';
+      el('again').disabled=true;
+      let record;
+      try {
+        const r=await fetch('/csp/holiday/warehouse/inspections/'+encodeURIComponent(uid)+'/monday-recheck',
+          {cache:'no-store',signal:AbortSignal.timeout(12000)});
+        if (!r.ok) throw Error('Unavailable');
+        const data=await r.json(), found=data.tickets.filter(t=>t.id===id);
+        if (uid!==data.issueUid || found.length!==1 || !found[0].dispatch) throw Error('Wrong order');
+        record=found[0].dispatch;
+      } catch { record={status:'unavailable'}; }
+      if (current!==attempt || !dispatch.open) return;
+      if (uid!==issue) record={status:'unavailable'};
+      el('again').disabled=false;
+      const result=verdict(record), [title,explanation,reply]=wording[result];
+      evidence.replaceChildren();
+      node(evidence,'strong',title);
+      node(evidence,'p',explanation);
+      for (const entry of record.lines||[]) {
+        const product=checking.lines.find(l=>l.product===entry.product);
+        node(evidence,'p',entry.date+' · '+entry.quantity+' '+entry.unit+' · '+(product?.name||entry.product)+' · Shipment '+entry.shipment);
+      }
+      node(evidence,'p','“'+reply+'”');
+      // This refresh changes only evidence. It cannot reserve a pack or post a departure.
+      const t=rows.get(id);
+      if (t) t.dispatch=record;
+      for (const host of document.querySelectorAll('[data-dispatch-order]')) {
+        if (host.dataset.dispatchOrder===id && host.isConnected) drawDispatch(host,t||{...checking,dispatch:record});
+      }
+    }
+    let dispatchOrigin;
+    function openDispatch(t) {
+      checking=t;
+      dispatchOrigin=document.activeElement.closest('[data-dispatch-order]');
+      const head=el('identity');
+      head.replaceChildren();
+      node(head,'h3',ticketName(t));
+      node(head,'p',contents(t));
+      node(head,'small','Order '+t.id);
+      dispatch.showModal();
+      checkDispatch();
+    }
+    el('again').onclick=checkDispatch;
+    el('done').onclick=()=>dispatch.close();
+    dispatch.onclose=()=>{
+      ++attempt;
+      dispatchOrigin?.querySelector('button')?.focus({preventScroll:true});
+    };
+    document.addEventListener('holiday-show-dispatch',e=>drawDispatch(e.detail));
+    const key=()=> 'holiday-last-ticket-'+issue;
+    function remember(id) {
+      if (!rows.has(id)) return;
+      last=id;
+      try { sessionStorage.setItem(key(),id); } catch {}
+      returnLinks();
+    }
+    function open(id,fromList=false) {
+      remember(id);
+      if (fromList) {
+        returnId=id;
+        pos=results.scrollTop;
+        modal.close();
+      }
+      send(fromList?'holiday-find-ticket':'holiday-recheck-ticket',id);
+    }
+    function returnLinks() {
+      const t=rows.get(last);
+      el('return').hidden=!t;
+      const back=el('crew-return');
+      if (back) back.hidden=!t;
+      if (!t) return;
+      el('resume').textContent='Reopen '+ticketName(t)+' · Monday, Dec 14 plan · '+state(t.monday);
+      el('resume').onclick=()=>open(t.id);
+      if (back) {
+        back.textContent='Return to '+ticketName(t)+' · Monday '+(t.monday.ready?'ready':'short');
+        back.onclick=()=>open(t.id);
+      }
+    }
+    function callList(summary) {
+      const friday=document.querySelector('[data-friday-calls]');
+      if (friday && phase==='ready' && report) {
+        const section=report.heldReady===null?'initial':'counted';
+        if (friday.dataset.phase!==section) friday.open=section==='initial';
+        friday.dataset.phase=section;
+      }
+      for (const block of document.querySelectorAll('[data-monday-calls]')) {
+        block.replaceChildren();
+        block.hidden=true;
+        if (phase==='error') {
+          block.hidden=false;
+          node(block,'strong','Monday, Dec 14 · Call list unavailable');
+          link(block,'Retry Monday check',()=>send('holiday-reread-orders')).removeAttribute('aria-haspopup');
+          continue;
+        }
+        if (phase==='loading') {
+          block.hidden=false;
+          node(block,'p','Checking Monday’s call list…');
+          continue;
+        }
+        if (!report || report.heldReady===null) continue;
+        block.hidden=false;
+        const {lost,gained}=summary;
+        block.dataset.calls=String(lost.length);
+        node(block,'h4',summary.headline);
+        node(block,'p','Use Monday’s picks for the waiting backlog.');
+        node(block,'p',summary.before+' · '+gained+' gained · '+lost.length+' lost');
+        const calls=node(block,'div',null,'tf-calls');
+        if (!lost.length) node(calls,'strong','No new calls after the count');
+        else node(calls,'strong',lost.length+(lost.length===1?' new call':' new calls'));
+        for (const t of lost) link(calls,'Call '+ticketName(t)+' · '+contents(t)+' · '+state(t.monday),()=>open(t.id));
+        const ref=node(block,'div',null,'tf-reference');
+        node(ref,'strong',summary.friday);
+        node(ref,'p',summary.reason);
+        // Only attribute the date difference to a single order when the plan proves it.
+        const changes=report.tickets.filter(t=>t.dateResult);
+        if (changes.length===1 && changes[0].dateResult==='lost') {
+          const t=changes[0], gap=t.dateTrace?.[0];
+          if (gap && t.dateTrace.length===1 && gap.changes.length && gap.beforeStock===gap.afterStock &&
+              gap.beforeLeft>=gap.need && gap.afterLeft<gap.need) {
+            const packs=t.monday.missing.some(m=>m.name===gap.name && m.part==='PART004');
+            node(ref,'p','Earlier orders take more '+gap.name+' on Monday. '+t.store+' needs '+
+              gap.need+(packs?(gap.need===1?' pack':' packs'):' units')+' for '+day(t.committed)+
+              ' and only '+gap.afterLeft+(gap.afterLeft===1?' remains.':' remain.'));
+          }
+        }
+      }
+    }
+    function updateBoard() {
+      const block=document.getElementById('recovery-day-check');
+      if (!block || !selected) return;
+      block.replaceChildren();
+      const row=rows.get(selected.id);
+      block.hidden=false;
+      block.dataset.short=String(Boolean(row && !row.monday.ready));
+      const qualifier=selected.scenario?'Original orders, without this scenario. ':selected.window==='week'?'All orders through Dec 28. ':'';
+      const message=row?'Monday, Dec 14 plan · '+state(row.monday):'Monday, Dec 14 plan · '+(phase==='loading'?'Reading orders…':'Unavailable. Recheck before picking.');
+      node(block,'strong',message);
+      node(block,'p',qualifier+'If the backlog waited, use Monday’s picks.','rb-note');
+      if (row) link(block,'Recheck this ticket for Monday',()=>open(selected.id),'rb-link');
+      if (row) {
+        const proof=node(block,'div');
+        proof.dataset.dispatchOrder=row.id;
+        drawDispatch(proof,row);
+      }
+      const printed=document.querySelector('#recovery-sheet .rb-print-recheck');
+      if (printed) printed.textContent=message+' · '+qualifier+'If the backlog waited, do not pick from this Friday sheet.';
+    }
+    const days=el('days');
+    function hideDays(focus=false) {
+      days.hidden=true;
+      date.setAttribute('aria-expanded','false');
+      if (focus) date.focus();
+    }
+    function setDate(value) {
+      date.value=value;
+      date.textContent=value?day(value)+', '+value.slice(0,4):'All dates';
+      hideDays(true);
+      render();
+    }
+    date.onclick=()=>{
+      if (!days.hidden) return hideDays(true);
+      days.replaceChildren();
+      const options=[...new Set((report?.tickets||[]).map(t=>t.committed))].sort();
+      for (const d of ['',...options]) {
+        const pick=node(days,'button',d?day(d):'All dates');
+        pick.type='button'; pick.value=d;
+        pick.setAttribute('aria-pressed',String(d===date.value));
+        pick.onclick=()=>setDate(d);
+      }
+      days.hidden=false;
+      date.setAttribute('aria-expanded','true');
+      days.querySelector('[aria-pressed=true]')?.focus();
+    };
+    days.onkeydown=e=>{
+      const ix=Array.from(days.children).indexOf(e.target);
+      const target={ArrowLeft:ix-1,ArrowRight:ix+1,Home:0,End:days.children.length-1}[e.key];
+      if (target!==undefined) { e.preventDefault(); days.children[target]?.focus(); }
+    };
+    modal.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && !days.hidden) { e.preventDefault(); e.stopPropagation(); hideDays(true); }
+    });
+    modal.addEventListener('cancel',e=>{if (!days.hidden) {e.preventDefault();hideDays(true);}});
+    modal.addEventListener('close',()=>hideDays());
+    modal.addEventListener('focusin',e=>{if (!days.contains(e.target) && e.target!==date) hideDays();});
+    function render() {
+      results.replaceChildren();
+      results.scrollTop=0;
+      const total=el('total');
+      if (phase!=='ready' || !report) {
+        total.textContent=phase==='loading'?'Reading the latest orders…':'Couldn’t read the orders. Your decisions are unchanged.';
+        if (phase==='error') link(results,'Try again',()=>{ query.focus(); send('holiday-reread-orders'); }).removeAttribute('aria-haspopup');
+        return;
+      }
+      const words=query.value.toLowerCase().replace(/\b(?:dec(?:ember)?\s+|12\/)(\d{1,2})(?:,?\s+2026|\/2026)?\b/g,
+        (_,d)=>'2026-12-'+d.padStart(2,'0')).replace(/…|\.\.\./g,'').trim().split(/\s+/).filter(Boolean);
+      const matches=report.tickets.filter(t=>{
+        if (date.value && t.committed!==date.value) return false;
+        const haystack=[t.store,contents(t),t.id,t.committed,day(t.committed)].join(' ').toLowerCase();
+        return words.every(w=>haystack.includes(w));
+      }).sort((a,b)=>a.committed.localeCompare(b.committed)||a.store.localeCompare(b.store)||a.id.localeCompare(b.id));
+      total.textContent=matches.length+(matches.length===1?' ticket':' tickets')+' · Monday assumes Friday’s backlog is still waiting. A shortage cannot tell you whether a truck left.';
+      if (!matches.length) node(results,'p','No matching orders. Check the name and ship date, or clear the filters.');
+      for (const t of matches) {
+        const item=node(results,'article');
+        const row=link(item,'',()=>open(t.id,true),'tf-row');
+        row.dataset.order=t.id;
+        const label=node(row,'span');
+        node(label,'strong',t.store+' · Ship by '+day(t.committed));
+        node(label,'span',contents(t));
+        node(label,'small','Order …'+t.id.slice(-8)+' · Fri '+day(report.snapshot)+' · '+state(t.friday));
+        const status=node(row,'span','','tf-state');
+        node(status,'b','Mon '+day(report.monday)+' · '+state(t.monday),t.monday.ready?'':'tf-missing');
+        const record=node(item,'div');
+        record.dataset.dispatchOrder=t.id;
+        drawDispatch(record,t);
+      }
+    }
+    function showFinder(back=false) {
+      modal.showModal();
+      if (back) {
+        render();
+        results.scrollTop=pos;
+        const prior=Array.from(results.querySelectorAll('.tf-row')).find(row=>row.dataset.order===returnId);
+        (prior||query).focus({preventScroll:true});
+      } else {
+        query.focus();
+        query.select();
+        send('holiday-reread-orders');
+      }
+    }
+    el('form').onsubmit=e=>{
+      e.preventDefault();
+      const first=results.querySelector('.tf-row');
+      if (first) first.focus();
+    };
+    query.oninput=render;
+    el('clear').onclick=()=>{ query.value=''; setDate(''); query.focus(); };
+    el('close').onclick=()=>modal.close();
+    el('open').onclick=()=>showFinder();
+    document.addEventListener('holiday-back-to-results',()=>showFinder(true));
+    document.addEventListener('holiday-board-ticket',event=>{ selected=event.detail; updateBoard(); });
+    document.addEventListener('holiday-keep-ticket',event=>remember(event.detail));
+    document.addEventListener('holiday-comparison',event=>{
+      phase=event.detail.status;
+      report=event.detail.data||null;
+      rows=new Map(report?report.tickets.map(t=>[t.id,t]):[]);
+      if (report && issue!==report.issueUid) {
+        issue=report.issueUid;
+        last='';
+        try { last=sessionStorage.getItem(key())||''; } catch {}
+      }
+      returnLinks(); callList(event.detail.summary); updateBoard();
+      for (const box of document.querySelectorAll('#crew-sheet [data-dispatch-order]')) drawDispatch(box);
+      if (modal.open) render();
+    });
+    document.addEventListener('DOMContentLoaded',()=>{
+      const source=document.getElementById('recovery-find');
+      const calls=document.querySelector('[data-show-stores-to-call]');
+      if (calls) calls.addEventListener('click',()=>{
+        if (calls.getAttribute('aria-expanded')==='true') send('holiday-reread-orders');
+      });
+      if (source) {
+        source.hidden=false;
+        source.onclick=()=>showFinder();
+      }
+    },{once:true});
+  })();
+  </script>

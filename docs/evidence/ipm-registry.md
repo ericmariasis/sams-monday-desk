@@ -38,5 +38,5 @@ zn "SC"
 do ##class(CrunchCo.HilltopCheck).Show()
 ```
 
-The January 27 B02 pack qualifies for Hilltop. One pack stays held and 1,529 are available. The warehouse has 92 ready orders. No departure is recorded. [Why both observations matter](b02-history.md) · [Root module manifest](../../module.xml) · [Verification method](../../ipm/registry/src/cls/CrunchCo/HilltopCheck.cls)
+The January 27 B02 pack qualifies for Hilltop. One pack stays held and 1,529 are available. This terminal exercise applies the count to Friday’s December 11 shipping plan, taking 82 orders to 92 ready. If the backlog waits until Monday, use the [full desk](../../README.md#get-the-project). It shows 91 ready and one new call to Evergreen Grocers. No departure is recorded. [Why both observations matter](b02-history.md) · [Root module manifest](../../module.xml) · [Verification method](../../ipm/registry/src/cls/CrunchCo/HilltopCheck.cls)
 

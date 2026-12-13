@@ -104,7 +104,7 @@ AliasMatch "^/Save-Main-Street[.]mp4$" "/tmp/Save-Main-Street.mp4"
     Require all granted
     CSP On
 </LocationMatch>
-<LocationMatch "^/csp/holiday/warehouse/inspections/[a-zA-Z0-9-]+/(lots|ticket-impact|crew-report)$">
+<LocationMatch "^/csp/holiday/warehouse/inspections/[a-zA-Z0-9-]+/(lots|ticket-impact|crew-report|monday-recheck)$">
     Require all granted
     CSP On
 </LocationMatch>
@@ -206,7 +206,8 @@ def wait_for_warehouse_namespace(sco):
 def install(sco, password):
     wait_for_warehouse_namespace(sco)
     for module in ("order_recovery.py", "receiving_queue.py", "promise_engine.py", "agreement_engine.py",
-                   "main_street_challenge.py", "receiving_iris.py", "inspection_iris.py", "inspection_impact.py"):
+                   "main_street_challenge.py", "receiving_iris.py", "inspection_iris.py", "inspection_impact.py",
+                   "monday_recheck.py"):
         docker("cp", str(ROOT / module), f"{sco}:/usr/irissys/mgr/python/{module}")
     with tempfile.TemporaryDirectory() as directory:
         snapshot_file = Path(directory) / "open-orders.json"

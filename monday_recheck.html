@@ -1,0 +1,388 @@
+  <style>
+    #mr-overview { display:flex; align-items:center; justify-content:space-between; gap:.55rem 1.5rem; background:#e8ecdf; padding:.82rem 1rem; margin-bottom:1rem; border-block:1px solid #a5b29c; }
+    #mr-overview p,#mr-panel p { margin:0; }
+    #mr-overview small,#mr-panel small { display:block; color:#44574a; font-size:.82rem; line-height:1.4; }
+    #mr-ready { font:500 clamp(1.3rem,2.1vw,1.65rem)/1.3 Georgia,serif; letter-spacing:-.025em; }
+    #mr-gaps { flex:1; border-inline-start:1px solid #afbaa6; padding-left:1.35rem; font-size:.92rem; }
+    #mr-open,#mr-panel button,#monday-desk #mr-from-count { display:inline-block; min-height:2.75rem; padding:.5rem .85rem; border-radius:2px; font:650 .92rem/1.3 "Segoe UI",sans-serif; border:1px solid var(--md-ink); color:var(--md-ink); background:var(--md-paper); }
+    #mr-open,#mr-panel button[aria-pressed=true],#monday-desk #mr-from-count { background:var(--md-ink); color:#fffdf6; }
+    #mr-open { flex:none; }
+    #mr-open::after { content:" →"; }
+    #mr-open:hover,#mr-panel button:hover,#monday-desk #mr-from-count:hover { background:#335e4c; color:white; }
+    #mr-panel { --space:clamp(.95rem,2.6vw,1.75rem); width:min(61rem,96vw); max-width:96vw; max-height:91vh; max-height:91dvh; color:var(--md-ink); background:var(--md-paper); border:none; padding:0; overflow:auto; overscroll-behavior:contain; box-shadow:0 1.5rem 4rem #0f211a46; font-size:.95rem; overflow-wrap:anywhere; }
+    #mr-panel::backdrop { background:#0e241dc2; }
+    html:has(#mr-panel[open]) { overflow:hidden; }
+    #mr-panel .mr-title { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.5rem; background:#193d31; color:#fffdf6; padding:.7rem var(--space); }
+    #mr-panel h2 { font:500 clamp(1.4rem,3vw,2rem)/1.15 Georgia,serif; letter-spacing:-.025em; }
+    #mr-panel .mr-body { padding:1rem var(--space) var(--space); }
+    #mr-panel .mr-note { color:var(--md-muted); max-width:88ch; font-size:.9rem; }
+    #mr-panel .mr-group { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; margin:.9rem 0; }
+    #mr-panel .mr-group .mr-total { margin-right:auto; flex:1 1 18rem; }
+    #mr-panel .mr-group strong { font:600 1.27rem/1.25 Georgia,serif; }
+    #mr-panel #mr-dates .mr-total { font-size:.93rem; font-weight:600; color:#435448; }
+    #mr-panel #mr-dates { margin-bottom:.5rem; }
+    #mr-panel #mr-count { border-block:1px solid #a5b29c; background:#e8ecdf; margin:.6rem calc(-1 * var(--space)); padding:.85rem var(--space); }
+    #mr-panel .mr-find { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:.7rem; align-items:end; margin:.8rem 0; }
+    #mr-panel :is(input,select) { display:block; min-width:0; width:100%; height:2.75rem; margin-top:.25rem; padding:.4rem .55rem; border-radius:2px; border:1px solid #8b988c; color:inherit; background:#fff; font:400 1rem/1.3 "Segoe UI",sans-serif; }
+    #mr-panel :focus { scroll-margin-top:6rem; }
+    #mr-panel h3 { font:500 clamp(1.5rem,3vw,2rem)/1.2 Georgia,serif; letter-spacing:-.025em; margin:.65rem 0 .15rem; }
+    #mr-panel .mr-copy { background:#f6eddf; border-left:4px solid #984b24; padding:.7rem 1rem; margin:.8rem 0; }
+    #mr-panel .mr-copy.ok { border-color:#21634a; background:#edf2ea; }
+    #mr-panel .mr-trace { margin:.65rem 0; }
+    #mr-panel .mr-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem; margin-top:.8rem; }
+    #mr-panel .mr-pair h4 { margin:0; padding:.55rem 0; border-block:2px solid currentColor; font-size:.95rem; }
+    #mr-panel .mr-line { padding:.48rem 0; border-bottom:1px solid var(--md-rule); font-size:.9rem; }
+    #mr-panel .mr-alert { color:#873b1f; font-weight:700; }
+    #mr-panel .mr-jump { display:block; border:0; border-bottom:1px solid var(--md-rule); background:transparent; text-decoration:underline; text-align:left; width:100%; }
+    #mr-panel .mr-jump:hover { background:#edf2ea; color:var(--md-ink); }
+    #mr-panel .mr-reset { border:0; background:transparent; text-decoration:underline; padding:.2rem; }
+    @media(max-width:810px) {
+      #mr-overview { flex-wrap:wrap; gap:.4rem .75rem; padding:.65rem .8rem; margin-bottom:.65rem; }
+      #mr-gaps { order:3; flex-basis:100%; border:none; padding:0; font-size:.83rem; }
+      #mr-gaps small { display:block; }
+      #mr-panel .mr-pair,#mr-panel .mr-find { grid-template-columns:minmax(0,1fr); }
+      #mr-panel .mr-group strong { width:100%; }
+      #mr-panel .mr-group button { padding:.48rem .6rem; font-size:.86rem; }
+    }
+    @media(max-width:480px) {
+      #mr-open { order:4; width:100%; }
+      #mr-ready { display:inline; }
+      #mr-panel .mr-title { padding-block:.5rem; }
+    }
+  </style>
+  <section id="mr-overview" aria-label="Warehouse order book">
+    <div><small id="mr-scope">Warehouse order book</small><p id="mr-ready">Reading orders…</p></div>
+    <div id="mr-gaps"></div>
+    <div class="tf-actions">
+      <button type="button" id="tf-open" aria-haspopup="dialog" aria-controls="tf-dialog">Find a store ticket</button>
+      <button type="button" id="mr-open" aria-haspopup="dialog" aria-controls="mr-panel">Recheck for Monday</button>
+    </div>
+  </section>
+  <dialog id="mr-panel" aria-labelledby="mr-heading">
+    <div class="mr-title"><h2 id="mr-heading">Recheck for Monday</h2><button type="button" id="mr-back" hidden>Back to results</button><button type="button" id="mr-close" autofocus>Close</button></div>
+    <div class="mr-body">
+      <p id="mr-status" role="status"></p>
+      <button type="button" id="mr-retry" hidden>Try again</button>
+      <div id="mr-plan" hidden>
+        <div class="mr-group" id="mr-count"></div>
+        <div class="mr-group" id="mr-dates"></div>
+        <p class="mr-note" id="mr-rule"></p>
+        <details id="mr-stores">
+          <summary>Compare all stores and shortages</summary>
+          <p id="mr-assumptions" class="mr-note"></p>
+          <div id="mr-by-store"></div>
+        </details>
+        <p id="mr-context"></p>
+        <div class="mr-find">
+          <label>Search all orders<input id="mr-query" type="search" placeholder="Store, item or ticket ID" autocomplete="off"></label>
+          <label><span id="mr-total" aria-live="polite"></span><select id="mr-tickets"></select></label>
+        </div>
+        <div id="mr-detail"></div>
+        <button type="button" class="mr-reset" id="mr-refresh">Read the latest decisions from IRIS</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const get = id => document.getElementById('mr-'+id);
+    const panel = get('panel'), tickets = get('tickets'), query = get('query');
+    const day = iso => new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    const life = (end,start) => (Date.parse(end)-Date.parse(start))/86400000;
+    const label = row => row.store+' · '+day(row.committed)+' · …'+row.id.slice(-8);
+    const shortage = side => side.missing.map(g=>g.qty+' × '+g.name).join(', ');
+    const items = row => row.lines.map(p=>p.qty+' × '+p.name).join(', ');
+    let data, summary, byId, revision=0, selected, issue, sourceButton, requested;
+    function add(parent,tag,text,cls) {
+      const child=document.createElement(tag);
+      if (text) child.textContent=text;
+      if (cls) child.className=cls;
+      parent.append(child);
+      return child;
+    }
+    function button(parent,title,handler,cls) {
+      const el=add(parent,'button',title,cls);
+      el.type='button';
+      el.onclick=handler;
+      return el;
+    }
+    function breakdown(parent, title, side, other, original) {
+      const column=add(parent,'div');
+      add(column,'h4',title+' · '+day(side.day)+' · '+(side.ready?'Ready to pick':'Short'));
+      if (!side.ready) add(column,'p','Missing '+shortage(side),'mr-line mr-alert');
+      for (const p of side.picks) {
+        const line=add(column,'div','','mr-line');
+        const changed=!other.picks.some(q=>q.lot===p.lot && q.qty===p.qty);
+        add(line,changed?'strong':'span',p.qty+' × '+p.name);
+        add(line,'small',(p.bin?'A3, '+p.bin+' · ':'')+'Lot …'+p.lot.slice(-8)+' · Expires '+day(p.expires)+' · '+life(p.expires,side.day)+' days');
+        if (original && life(p.expires,other.day)<data.minimum) {
+          add(line,'p','Only '+life(p.expires,other.day)+' days on '+day(other.day)+' · replace this pick','mr-alert');
+        }
+      }
+    }
+    function trace(parent,gap,count) {
+      const box=add(parent,'div','','mr-trace');
+      add(box,'strong','Why the shortage? ');
+      add(box,'span','This order needs '+gap.need+' × '+gap.name+'. '+(count?'With all B02 stock held, ':'In the Friday plan, ')+gap.beforeLeft+
+        ' eligible units remained at its turn. The Monday plan leaves '+gap.afterLeft+'.');
+      if (!gap.changes.length) return;
+      const net=gap.changes.reduce((sum,r)=>sum+r.change,0);
+      const details=add(box,'details');
+      add(details,'summary','Trace '+gap.changes.length+' earlier orders · '+Math.abs(net)+(net<0?' fewer':' more')+' units assigned');
+      add(details,'p','Eligible units after reservations, before the queue · '+gap.beforeStock+' → '+gap.afterStock+'. Each line shows the change in eligible units used.','mr-note');
+      for (const diff of gap.changes) {
+        const row=byId.get(diff.id);
+        button(details,(diff.change>0?'+':'')+diff.change+' · '+label(row),()=>{
+          choose(count?'allCount':'all',row.id);
+          tickets.focus();
+        },'mr-jump');
+      }
+    }
+    const counting = () => ['lost','gained','allCount'].includes(selected);
+    function showTicket() {
+      const box=get('detail'), row=byId.get(tickets.value);
+      box.replaceChildren();
+      if (!row) { add(box,'p','No matching ticket. Try a store name or the last eight characters of the order ID.'); return; }
+      const count=counting(), earlier=count?(row.held||row.monday):row.friday, now=row.monday;
+      const summary=add(box,'div','','tf-dates');
+      for (const [title,side] of [['Friday, '+day(data.snapshot),row.friday],['Monday, '+day(data.monday),now]]) {
+        const stamp=add(summary,'div','',side.ready?'tf-ok':'tf-short');
+        add(stamp,'small',title+' plan');
+        add(stamp,'strong',side.ready?'Ready to pick':'Short · '+shortage(side));
+      }
+      add(box,'h3',label(row));
+      add(box,'p',items(row)+(row.promised?' · Saved promise':'')+' · Due '+day(row.committed),'mr-note');
+      const status=add(box,'div');
+      status.dataset.dispatchOrder=row.id;
+      status.dataset.customerReply=now.ready?'We can pack your order for '+day(now.day)+'.':
+        'We can’t pack your full order for '+day(now.day)+' yet. We’re short '+shortage(now)+'.';
+      document.dispatchEvent(new CustomEvent('holiday-show-dispatch',{detail:status}));
+      if (count && row.countResult==='gained') add(box,'p','The count cleared this shortage · '+shortage(earlier)+'.');
+      if (!count && row.atRisk.length) add(box,'p','The old pick falls below the '+data.minimum+'-day minimum. '+(now.ready?'Check the replacement before packing.':'Check the missing items before packing.'),'mr-alert');
+      if (!count && !row.atRisk.length && row.changed) add(box,'p','Earlier orders changed the stock available at this ticket’s turn.');
+      for (const gap of (count?row.countTrace:row.dateTrace)||[]) trace(box,gap,count);
+      const pair=add(box,'div','','mr-pair');
+      breakdown(pair,count?'Monday · All B02 held':'Friday plan',earlier,now,!count);
+      breakdown(pair,count?'Monday · After count':'Monday plan',now,earlier,false);
+      const ids=add(box,'details');
+      add(ids,'summary','Full order and lot IDs');
+      add(ids,'small','Order '+row.id);
+      const unique = new Map([...earlier.picks,...now.picks].map(p=>[p.lot,p.name]));
+      for (const [lot,name] of unique) add(ids,'small',name+' · '+lot);
+    }
+    function choose(key,preferred,search=false) {
+      selected=key;
+      if (!search) query.value='';
+      const term=query.value.trim().toLowerCase();
+      const count=counting();
+      const filters={
+        lost:r=>r.countResult==='lost', gained:r=>r.countResult==='gained',
+        risk:r=>r.atRisk.length, changed:r=>r.changed, all:()=>true, allCount:()=>true
+      };
+      const rows=data.tickets.filter(r=>filters[key](r) && (!term || [
+        label(r),items(r),r.id,r.committed,shortage(r.monday),...r.monday.picks.map(p=>p.name+' '+(p.bin||''))].join(' ').toLowerCase().includes(term)));
+      for (const b of panel.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',String(b.dataset.filter===key));
+      get('context').textContent=count
+        ? 'Monday only · Compare the full B02 hold with the saved crew count. Other stock stays fixed.'
+        : 'Same stock · Compare Friday’s plan with Monday’s. '+(key==='risk'?'These original picks would have too little shelf life.':key==='changed'?'Includes replacement lots and changes passed on to later orders.':'');
+      tickets.replaceChildren();
+      for (const row of rows) {
+        const option=add(tickets,'option',label(row)+' · '+items(row)+' · Monday '+(row.monday.ready?'ready':'short'));
+        option.value=row.id;
+      }
+      if (preferred && rows.some(r=>r.id===preferred)) tickets.value=preferred;
+      tickets.disabled=!rows.length;
+      get('total').textContent=rows.length+(rows.length===1?' matching ticket':' matching tickets')+' · Select an order';
+      showTicket();
+    }
+    function group(parent,key,text) {
+      const b=button(parent,text,()=>choose(key));
+      b.dataset.filter=key;
+      return b;
+    }
+    function stores() {
+      const box=get('by-store');
+      box.replaceChildren();
+      add(box,'p','Ready orders by store · select a store to see its tickets.','mr-note');
+      const all=new Map();
+      for (const ticket of data.tickets) {
+        if (!all.has(ticket.store)) all.set(ticket.store,[]);
+        all.get(ticket.store).push(ticket);
+      }
+      for (const name of [...all.keys()].sort()) {
+        const rows=all.get(name), ready=key=>rows.filter(r=>r[key].ready).length;
+        button(box,name+' · '+day(data.snapshot)+' '+ready('friday')+' → '+day(data.monday)+' '+ready('monday')+' of '+rows.length,()=>{
+          get('stores').open=false;
+          query.value=name;
+          choose('all',null,true);
+          tickets.focus();
+        },'mr-jump');
+      }
+      add(box,'p','Monday shortages · one order can lack several items.','mr-note');
+      const needs=new Map();
+      for (const t of data.tickets) for (const g of t.monday.missing) {
+        const gap=needs.get(g.name)||{orders:0,units:0};
+        gap.orders++;
+        gap.units+=g.qty;
+        needs.set(g.name,gap);
+      }
+      for (const [name,g] of [...needs].sort((a,b)=>b[1].orders-a[1].orders)) {
+        add(box,'p',name+' · '+g.units+(g.units===1?' unit':' units')+' short across '+g.orders+(g.orders===1?' order':' orders'));
+      }
+      if (!needs.size) add(box,'p','No shortages');
+    }
+    // Separately compare dispatch dates at the same stock and Monday before/after B02.
+    function describePlans(plan) {
+      const saved=plan.heldReady!==null;
+      return {
+        headline:'Monday, '+day(plan.monday)+' · '+plan.mondayReady+' of '+plan.total+' ready',
+        before:saved?plan.heldReady+' ready before the B02 count':'',
+        friday:'Friday, '+day(plan.snapshot)+' · '+plan.fridayReady+' ready with the same '+(saved?'B02 count':'stock'),
+        reason:'Friday’s plan allows dispatch on '+day(plan.snapshot)+'. With the backlog still here on '+day(plan.monday)+
+          ', '+(plan.risk?'some lots fall below the '+plan.minimum+'-day shelf-life minimum.':'we check each pick again against the '+plan.minimum+'-day shelf-life minimum.'),
+        gained:plan.tickets.filter(t=>t.countResult==='gained').length,
+        lost:plan.tickets.filter(t=>t.countResult==='lost')
+      };
+    }
+    function render(preserve) {
+      const prior=tickets.value;
+      const dates=get('dates'), count=get('count'), saved=data.heldReady!==null;
+      dates.replaceChildren(); count.replaceChildren();
+      const total=add(count,'div','','mr-total');
+      add(total,'strong',summary.headline);
+      add(total,'small',saved?summary.before:'Includes Friday’s waiting orders');
+      get('rule').textContent=summary.reason;
+      get('assumptions').textContent='Same orders through '+day(data.through)+', receipts and priorities. This read-only check assumes no weekend deliveries or departures.';
+      add(dates,'span',summary.friday,'mr-total');
+      group(dates,'risk',data.risk+' at risk');
+      group(dates,'changed',data.changed+' tickets change picks');
+      group(dates,'all','All '+data.total+' orders');
+      const {lost,gained}=summary;
+      let initial=data.risk?'risk':'all';
+      if (saved) {
+        group(count,'gained',gained+' gained').disabled=!gained;
+        group(count,'lost',lost.length+' lost').disabled=!lost.length;
+        group(count,'allCount','Compare all');
+        if (lost.length || gained) initial=lost.length?'lost':'gained';
+      } else {
+        add(total,'small',data.b02==='hold'?'B02 is on hold. Save the crew count to see which orders gain or lose stock.':'Using current B02 stock. No active counted hold.');
+        if (data.issueOpen) button(count,'Review B02 in A3',()=>{
+          if (byId.has(tickets.value) && (!get('back').hidden || query.value.trim() || tickets.selectedIndex>0))
+            document.dispatchEvent(new CustomEvent('holiday-keep-ticket',{detail:tickets.value}));
+          panel.close();
+          const sheet=document.querySelector('#monday-inspect > details');
+          sheet.open=true;
+          const control=sheet.querySelector('[data-open-counted-hold]');
+          (control.offsetWidth?control:sheet.querySelector('summary')).focus();
+        });
+      }
+      stores();
+      get('plan').hidden=false;
+      if (requested && !byId.has(requested)) throw Error('Order no longer in the warehouse plan');
+      if (requested) {
+        choose(saved?'allCount':'all',requested);
+        if (window.matchMedia('(max-width:810px)').matches) {
+          get('detail').scrollIntoView({block:'start'});
+        }
+      }
+      else choose(preserve && selected && (!counting() || saved)?selected:initial,preserve?prior:null,preserve);
+      requested=null;
+    }
+    function overview() {
+      get('scope').textContent='Monday with Friday’s backlog · '+data.total+' orders through '+day(data.through);
+      get('ready').textContent=data.mondayReady+' ready · '+(data.total-data.mondayReady)+' short';
+      // The API's original shortage summary describes Friday. Count affected Monday orders once per item.
+      const totals=new Map();
+      for (const t of data.tickets) {
+        for (const name of new Set(t.monday.missing.map(g=>g.name))) totals.set(name,(totals.get(name)||0)+1);
+      }
+      const gaps=get('gaps');
+      gaps.replaceChildren();
+      if (totals.size) {
+        add(gaps,'small','Most frequent shortages · orders across '+new Set(data.tickets.map(t=>t.store)).size+' stores');
+        add(gaps,'span',[...totals].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([name,n])=>name.replace(/ \(.+?\)$/,'')+' '+n).join(' · '));
+      } else add(gaps,'span','All orders covered');
+      if (sourceButton) sourceButton.hidden=data.heldReady===null;
+    }
+    async function read(url) {
+      const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error('Unavailable');
+      return response.json();
+    }
+    async function update(preserve=false) {
+      const request=++revision;
+      document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'loading'}}));
+      if (panel.open) {
+        get('retry').hidden=true;
+        get('status').textContent='Reading the order book from IRIS…';
+        get('plan').hidden=true;
+      }
+      try {
+        const uid=issue || (await read('/csp/holiday/warehouse/humidity')).issueUid;
+        if (!uid || request!==revision) throw Error('Awaiting inspection');
+        const fresh=await read('/csp/holiday/warehouse/inspections/'+encodeURIComponent(uid)+'/monday-recheck');
+        if (request!==revision) return;
+        if (fresh.issueUid!==uid || !fresh.total || fresh.total!==fresh.tickets.length) throw Error('Incomplete read');
+        issue=uid;
+        data=fresh;
+        summary=describePlans(data);
+        byId=new Map(data.tickets.map(t=>[t.id,t]));
+        overview();
+        document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'ready',data,summary}}));
+        if (panel.open) {
+          get('status').textContent='';
+          render(preserve);
+          if (preserve) tickets.focus();
+        }
+      } catch {
+        if (request!==revision) return;
+        issue=null;
+        document.dispatchEvent(new CustomEvent('holiday-comparison',{detail:{status:'error'}}));
+        get('scope').textContent='Warehouse order book';
+        get('ready').textContent='Recheck to read the latest plan';
+        get('gaps').replaceChildren();
+        if (sourceButton) sourceButton.hidden=true;
+        if (panel.open) {
+          get('plan').hidden=true;
+          get('status').textContent='Couldn’t read the latest inspection and orders. Your saved decisions are unchanged.';
+          get('retry').hidden=false;
+          get('retry').focus();
+        }
+      }
+    }
+    function openComparison(ticket,fromFinder=false) {
+      get('back').hidden=!fromFinder;
+      requested=typeof ticket==='string'?ticket:null;
+      get('stores').open=false;
+      panel.showModal();
+      panel.scrollTop=0;
+      update();
+    }
+    tickets.onchange=showTicket;
+    query.oninput=()=>choose(counting()?'allCount':'all',null,true);
+    document.addEventListener('holiday-recheck-ticket',event=>openComparison(event.detail));
+    document.addEventListener('holiday-find-ticket',event=>openComparison(event.detail,true));
+    document.addEventListener('holiday-reread-orders',()=>update());
+    get('back').onclick=()=>{
+      panel.close();
+      document.dispatchEvent(new Event('holiday-back-to-results'));
+    };
+    get('open').onclick=openComparison;
+    get('retry').onclick=()=>update();
+    get('refresh').onclick=()=>update(true);
+    get('close').onclick=()=>panel.close();
+    document.addEventListener('DOMContentLoaded',()=>{
+      const impact=document.querySelector('#crew-sheet [data-crew-impact]');
+      if (impact) {
+        sourceButton=button(impact.parentElement,'Recheck for Monday',openComparison);
+        sourceButton.id='mr-from-count';
+        sourceButton.hidden=true;
+        impact.after(sourceButton);
+      }
+      update();
+    },{once:true});
+    document.addEventListener('inspection-availability-changed',()=>update());
+    for (const name of ['holiday-promise-saved','holiday-receipt-recorded']) window.addEventListener(name,()=>update());
+    window.addEventListener('pageshow',event=>{if (event.persisted) update();});
+  })();
+  </script>
