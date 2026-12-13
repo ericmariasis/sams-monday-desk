@@ -6,13 +6,13 @@ Run the incoming shift at CrunchCo’s holiday warehouse. Read two crew reports,
 
 **A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and a date such as `Dec 21`, or choose **Ship date**. Match the baskets, quantities and last eight characters of the order ID. **Check dispatch record** reads the shipment lines for that order in IRIS. After the crew count, reopen the same ticket and compare the two plans.
 
-**[Start the incoming shift](#get-the-project)** · [Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
+**[Get the project](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip)** · [Start the incoming shift](#get-the-project) · [Watch with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
 
 ![Sam’s Monday desk before the count. With Friday’s backlog still waiting, 82 of 200 orders are ready across ten stores. The crew needs to inspect aisle A3.](docs/evidence/incoming-desk.png)
 
 ## Get the project
 
-Select **Get the project** on Open Exchange or download the project ZIP from GitHub. Extract the ZIP to a writable folder. Start Docker with Linux containers. With Python 3.10 or newer, run this command from the folder containing `start_warehouse.py`. First setup needs internet access.
+[Download the v1.0.4 ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip). Extract the ZIP to a writable folder. Start Docker with Linux containers. With Python 3.10 or newer, run this command from the folder containing `start_warehouse.py`. First setup needs internet access.
 
 ```powershell
 python -B start_warehouse.py --reader-review
@@ -48,7 +48,7 @@ After the count, 22 tickets need a shelf-life recheck. They are part of the 54 t
 
 **Next case** · [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on a separate fresh desk. Evergreen can fill 11 of 19 orders either way. See which four tickets change.
 
-**Without Docker** · Watch the three-minute narrated film above or open [Golden Oven’s early delivery](demo/Golden-Oven.html) directly from the extracted ZIP. For the other browser replays, run `python -B prepare_replay.py` with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html` or `demo/Save-Main-Street.html`.
+**Without Docker** · Watch the three-minute narrated film above or extract [the project ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip) and open `demo/Golden-Oven.html`. For the other browser replays, run `python -B prepare_replay.py` with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html` or `demo/Save-Main-Street.html`.
 
 [Four warehouse tasks](#four-warehouse-tasks) · [Technology bonus evidence](#technology-bonus-table) · [Separate Hilltop shift with Docker Compose](#start-with-hilltop)
 
@@ -179,7 +179,7 @@ To check the count on the incoming shift, open **Inspect aisle A3** on the same 
 | Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
 | First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
 | Second Article on Developer Community | [What a wet carton means for Hilltop’s pick ticket](https://community.intersystems.com/post/what-wet-carton-means-hilltop%E2%80%99s-pick-ticket-intersystems-iris) Predict the outcome, then open the B02 handoff to see which orders became ready and check dispatch. | + |
-| Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
+| Video | [Watch Sam’s Monday at CrunchCo with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 ## Run locally with IRIS
 
