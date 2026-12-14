@@ -2,7 +2,7 @@
 
 **TL;DR** · Hilltop is one peppermint bark pack short. A carton in B02 is wet. How much can Sam release?
 
-**[Open the live warehouse](https://samdesk.careercodepro.com/)** · Choose **Try it** to inspect the carton, save the crew count in IRIS and check Hilltop’s ticket. No sign-in or installation. Two 30-minute shifts are available at a time through December 27, 2026 (Eastern). Return in the same browser to resume.
+**[Open the live warehouse](https://samdesk.careercodepro.com/)** · Choose **Try it** to open Hilltop’s wet carton. Compare the labels, predict whether Hilltop can pick its pack and save the crew count in IRIS. Check dispatch and see who needs a call. Choose **Full desk** for the other decisions. No sign-in or installation. Two 30-minute shifts are available at a time through December 27, 2026 (Eastern). Return in the same browser to resume.
 
 **[Try Golden Oven in your browser](demo/Golden-Oven.html)** · Can one more candy cane pack hurt Evergreen? Choose a delivery, make a counteroffer and save a one-page handoff. This recorded IRIS forecast works offline even when both live shifts are busy. [Verify the picks](README.md#verify-the-golden-oven-picks) with `python -B verify_evergreen_offer.py` after setup.
 

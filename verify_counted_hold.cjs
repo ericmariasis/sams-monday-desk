@@ -167,8 +167,8 @@ async function run() {
     assert.equal(await panel.locator('[data-crew-units]').getAttribute('aria-invalid'),'true');
     await submit(panel,1); await history(panel,2);
     await checkImpact(page,panel,true);
-    assert.match(await panel.locator('[data-crew-impact]').innerText(),/Neither store needs a call/);
-    assert.match(await panel.locator('[data-crew-impact]').innerText(),answer==='yes'?/predicted both stores would need calls/:/predicted both could ship/);
+    assert.match(await panel.locator('[data-crew-impact]').innerText(),/Hilltop is ready to pick/);
+    assert.match(await panel.locator('[data-crew-impact]').innerText(),answer==='yes'?/predicted Hilltop would be ready to pick/:/predicted Hilltop would still be short/);
     assert.match(await panel.locator('[data-crew-work]').innerText(),/1,?530 physically in B02 · 1 held · 1,?529 available to pick/);
     const beforeReload=await panel.locator('[data-crew-history]').innerText();
     await screenshot(page,panel.locator('[data-crew-impact]'),device+'-result');
