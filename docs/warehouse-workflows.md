@@ -2,6 +2,16 @@
 
 [Return to the README and local setup](../README.md#run-locally-with-iris)
 
+## Check a packing promise
+
+Use a fresh full desk started with `python -B start_warehouse.py` for this comparison. In **Shipping plan**, leave **Include backlog** selected. With no extra packs, Friday’s plan covers 92 of 200 orders. Check **Show Dec 14–20 only**. Earlier orders keep their stock. Sam can cover 37 of the 77 orders on screen.
+
+Find **Hearthside Gifts**, December 16, order ending **71a3**. It needs one more candy cane pack. Switch to **Week only**. The same ticket is covered because earlier orders no longer compete for that stock. The worksheet covers 59 of 77. Select **Check this order with the backlog** before answering the store. For the current practice shift, use **Find a store ticket** and check dispatch separately.
+
+**At receiving**, the selected scope changes how the queue ranks each truck. Saving a receipt affects the whole warehouse. A date after December 28 moves every pending truck beyond the planning period. Choose **Go back and edit** to correct the date before saving. Confirm a later date only if it is the actual arrival.
+
+To repeat the browser check on a fresh, disposable installation, run `node verify_monday_decisions.cjs <local-desk-URL> <evidence-folder>` with Playwright and Chromium installed. This test records four partial deliveries and an intentionally late receipt. End that practice shift afterward.
+
 ## Compare Golden Oven’s truck dates
 
 Start a fresh full desk with `python -B start_warehouse.py`. On Sam’s Monday desk, open **Compare Golden Oven’s truck dates**, beside the peppermint-bark supplier calls. Choose December 17 or 18, predict a supplier, then select **Check my call**. Select a shipment to compare its orders, or choose **Move Golden Oven from December 17 to 18** and open a dated ticket. The forecast uses current IRIS stock, receipts, inspection holds and saved promises. Sam can compare both offers before recording a delivery.

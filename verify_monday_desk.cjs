@@ -37,7 +37,7 @@ async function run() {
         assert.ok(rect && rect.y >= 0 && rect.y + rect.height <= height, 'Truck date entry is visible at ' + width);
       }
       const call = desk.locator('#monday-call'), pack = desk.locator('#monday-pack'), inspect = desk.locator('#monday-inspect');
-      for (const [article, expected] of [[call,'Call Cocoa Ridge'],[pack,'Pull the January 9 lot'],[inspect,'Inspect aisle A3']]) {
+      for (const [article, expected] of [[call,'Check the dock log first'],[pack,'Pull the January 9 lot'],[inspect,'Inspect aisle A3']]) {
         const heading=article.getByRole('heading',{name:expected,exact:true});
         await heading.waitFor();
         const rect=await heading.boundingBox();
@@ -45,7 +45,7 @@ async function run() {
           assert.ok(rect && rect.y>=0 && rect.y+rect.height<=height,'Heading should fit before scrolling at '+width+': '+expected);
         }
       }
-      assert.equal(await call.locator('[data-value]').innerText(),'700');
+      assert.equal(await call.locator('[data-value]').textContent(),'700');
       // Save the initial desk before moving focus down to the receipt scenarios.
       if (out) {
         await fs.mkdir(out,{recursive:true});
@@ -54,40 +54,42 @@ async function run() {
       const weekend=call.locator('[data-weekend]');
       const toggle=weekend.locator('summary');
       const status=weekend.getByRole('status');
-      const harvest=weekend.getByRole('checkbox',{name:/Harvest Hollow.*280/});
-      const prairie=weekend.getByRole('checkbox',{name:/Prairie Crunch.*340/});
+      const harvest=weekend.getByRole('textbox',{name:/Harvest Hollow.*280/});
+      const prairie=weekend.getByRole('textbox',{name:/Prairie Crunch.*340/});
       const writes=[];
       const watch=req=>{ if(!['GET','HEAD'].includes(req.method())) writes.push(req.url()); };
       page.on('request',watch);
       await toggle.focus();
       await page.keyboard.press('Enter');
       const decision=async re=>{
-        assert.match(await status.innerText(),re);
-        assert.equal(await call.locator('[data-value]').innerText(),'700');
+        await status.filter({hasText:re}).waitFor({timeout:10000});
+        assert.equal(await call.locator('[data-value]').textContent(),'700');
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       };
+      await decision(/Check Harvest Hollow before calling/);
+      await prairie.fill('0');await harvest.fill('0');
       await decision(/Call Harvest Hollow first.*2,860.*610 \+ 280 = 890.*700/s);
-      if(out) {
-        await weekend.screenshot({path:path.join(out,'monday-pending-'+name+'.png')});
-      }
-      await harvest.focus();
-      await page.keyboard.press('Space');
+      if(out) await weekend.screenshot({path:path.join(out,'monday-pending-'+name+'.png')});
+      await weekend.getByRole('button',{name:/All 280/}).focus();await page.keyboard.press('Enter');
       await decision(/Call Cocoa Ridge first.*2,580.*700.*610/s);
-      assert.ok(await harvest.evaluate(el=>el===document.activeElement));
       if(out) await weekend.screenshot({path:path.join(out,'monday-received-'+name+'.png')});
-      await prairie.check();
-      await decision(/Call Cocoa Ridge first.*2,240.*700.*610/s);
-      await harvest.uncheck();
-      await decision(/Call Harvest Hollow first.*2,520.*890.*700/s);
-      await prairie.uncheck();
-      await decision(/Call Harvest Hollow first.*2,860.*890/s);
+      await prairie.fill('340');await decision(/Call Cocoa Ridge first.*2,240.*700.*610/s);
+      await harvest.fill('0');await decision(/Call Harvest Hollow first.*2,520.*890.*700/s);
+      await prairie.fill('0');
+      for (const [qty,expected] of [['100',/Harvest Hollow first.*2,760.*790.*700/s],
+          ['190',/tie at 700 each.*2,670/s],['191',/Call Cocoa Ridge first.*700.*699/s],
+          ['200',/Call Cocoa Ridge first.*700.*690/s],['280',/Call Cocoa Ridge first.*700.*610/s],
+          ['-1',/whole number/],['0.5',/whole number/],['281',/whole number/],['',/Check Harvest Hollow/]]) {
+        await harvest.fill(qty);await decision(expected);
+        assert.ok(await harvest.evaluate(el=>el===document.activeElement));
+        if(out && qty==='191') await weekend.screenshot({path:path.join(out,'dock-switch-'+name+'.png')});
+      }
+      await prairie.fill('');await harvest.fill('190');
+      await decision(/tie at 700 each.*Unknown receipt totals.*Prairie/s);
       await toggle.click();
       page.off('request',watch);
       assert.deepEqual(writes,[]);
-      console.log('PASS '+name+' · all four weekend receipt scenarios, Friday unchanged, no writes');
-      assert.match(await call.locator('[data-note]').innerText(),/2,240/);
-      assert.match(await call.locator('[data-next-call]').innerText(),/December 12.*Call Prairie Crunch first/);
-      assert.match(await call.locator('[data-next-note]').innerText(),/340.*Harvest Hollow.*280/);
+      console.log('PASS '+name+' · four full-load scenarios, partial quantities, tie, unknowns, bad input, Friday unchanged, no writes');
       assert.equal(await pack.locator('[data-value]').innerText(),'880');
       assert.match(await pack.locator('[data-pick-bin]').innerText(),/A3.*B01/);
       assert.match(await inspect.locator('[data-note]').innerText(),/B01 and B02.*indoors/);
@@ -117,6 +119,9 @@ async function run() {
         const text=await article.innerText();
         for (const pattern of patterns) assert.match(text,pattern);
         if (article===call) {
+          assert.match(await call.locator('[data-past-call]').innerText(),/Friday.*Call Cocoa Ridge/);
+          assert.match(await call.locator('[data-next-call]').innerText(),/December 12.*Call Prairie Crunch first/);
+          assert.match(await call.locator('[data-next-note]').innerText(),/340.*Harvest Hollow.*280/);
           const past=call.locator('[data-past-comparison] tbody tr');
           assert.match(await past.first().innerText(),/Cocoa Ridge.*700/s);
           const next=call.locator('[data-supplier-comparison] tbody tr');

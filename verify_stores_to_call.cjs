@@ -59,7 +59,7 @@ async function run() {
       p.on('pageerror', e=>errors.push(e.message));
       p.setDefaultTimeout(12000);
       await p.goto(target.href);
-      await p.getByRole('heading',{name:'Call Cocoa Ridge',exact:true}).waitFor();
+      await p.getByRole('heading',{name:'Check the dock log first',exact:true}).waitFor();
       const entry=p.locator('#monday-inspect');
       const issue=entry.getByLabel(issueText,{exact:true}).and(entry.locator('summary')), toggle=p.locator('[data-show-stores-to-call]');
       const calls=p.locator('[data-store-calls]'), tickets=p.locator('[data-show-ticket-impact]');

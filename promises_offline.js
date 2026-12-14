@@ -100,6 +100,7 @@ function saveOrderPromise(source,shipments,receipts,promises,input) {
     if (prior.shipmentId !== shipmentId || prior.window !== windowName) reject('This order already has a saved promise with different details.',409);
     return {promise:prior,duplicate:true};
   }
+  if (input.window==='week') throw Object.assign(new Error('Week only excludes earlier orders. Review this promise with the backlog included.'),{status:409});
   const stock = receivingLotSource(source,receipts);
   const physical = planHeldStock(stock,promises,windowName);
   let order = physical.orders.find(o => o.id === orderId);
@@ -442,7 +443,7 @@ function preparePalletPreview(source,shipments,receipts,promises,input) {
     lotId = nextPreviewLotId(source,receipts,promises);
   }
   const draft = {shipmentId,lineId,lotId,qty,receivedOn,expiry};
-  const checked = confirmOfflineReceipt(source,shipments,receipts,draft);
+  const checked = confirmOfflineReceipt(source,shipments,receipts,draft,true);
   if (checked.duplicate) throw Object.assign(new Error('This lot has already been recorded.'),{status:409});
 
   const referenceExpiry = '2027-02-01';

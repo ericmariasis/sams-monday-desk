@@ -27,7 +27,7 @@ async function verify(browser, url, screenshot) {
   const overdue = desk.locator('#monday-call');
   const panel = page.locator('#supplier-call-comparison');
   const results = panel.locator('#sc-results');
-  await overdue.getByRole('heading', {name:'Call Cocoa Ridge',exact:true}).waitFor();
+  await overdue.getByRole('heading', {name:'Check the dock log first',exact:true}).waitFor();
   assert.equal(await card.getByRole('heading', {level:2, name:title}).count(), 1);
   assert.equal(await entry.getAttribute('href'), '#supplier-call-comparison');
   assert.ok(await card.evaluate(el => el.previousElementSibling.id === 'monday-call'));

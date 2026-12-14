@@ -38,6 +38,8 @@ def save(source, shipments, receipts, promises, payload):
                 raise PromiseConflict("This order already has a saved promise with different details.")
             return {"promise": prior, "duplicate": True}
 
+    if window == "week":
+        raise PromiseConflict("Week only excludes earlier orders. Review this promise with the backlog included.")
     stock = with_receipts(source, receipts)
     physical = plan_with_promises(stock, promises, window)
     order = next((o for o in physical["orders"] if o["id"] == order_id), None)

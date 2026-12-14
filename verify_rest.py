@@ -522,6 +522,11 @@ def verify_receiving(sco, origin):
     post(eligible, 415, headers={"Content-Type": "text/plain"})
     post({**eligible, "qty": 0}, 400)
     post({**eligible, "lotId": source["lots"][0]["id"]}, 409)
+    outside = {**eligible, "lotId": prefix + "OUTSIDE", "qty": 1, "receivedOn": "2027-01-15"}
+    post(outside, 400)
+    post({**outside, "confirmReceivedOn": "2027-01-14"}, 400)
+    check_json(client, origin, QUEUE_ROUTE + "?window=extended", 200,
+               {"ready": 92, "improving": 26, "receipts": []}, log_body=False)
     short = {**eligible, "lotId": prefix + "SHORT", "expiry": "2027-01-05"}
     late = {**eligible, "lotId": prefix + "LATE", "qty": 1, "receivedOn": "2026-12-21"}
     post(short, 201)
@@ -584,6 +589,7 @@ def verify_promises(sco, origin):
     physical = {"orderId": hilltop_id, "window": "extended", "shipmentId": ""}
     post(physical, 403, headers={"X-Holiday-Receiving": ""})
     post({**physical, "window": "unknown"}, 400)
+    post({**physical, "window": "week"}, 409)
     with ThreadPoolExecutor(2) as workers:
         saves = list(workers.map(post, (physical, physical)))
     outcomes = [(code, value.get("duplicate"), value.get("error")) for code, value in saves]

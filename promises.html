@@ -77,8 +77,8 @@
     <p>Which stores can Sam commit to before the next delivery?</p>
   </div>
   <div class="pm-tools">
-    <div><label for="pm-window">Ship by</label><select id="pm-window">
-      <option value="extended">Through Dec 28</option><option value="week">Dec 14–20</option>
+    <div><label for="pm-window">Allocation scope</label><select id="pm-window">
+      <option value="extended">Include backlog · through Dec 28</option><option value="week">Week only · earlier orders excluded</option>
     </select></div>
     <div><label for="pm-shipment">Incoming shipment to compare</label><select id="pm-shipment"></select></div>
     <button type="button" id="pm-refresh" class="pm-link">Refresh promises</button>
@@ -218,7 +218,14 @@
           ui('save').textContent='View saved promise';return;
         }
         const order=selectedOrder();
-        if (!order) {ui('basis').textContent='No orders are eligible for a new promise in this window.';return;}
+        if (!order) {
+          ui('basis').textContent=ui('order').options.length ? 'Choose an eligible order to review.' : 'No orders are eligible for a new promise in this window.';
+          ui('save').textContent='Save promise';return;
+        }
+        if (windowName==='week') {
+          ui('basis').textContent='Dec 14–20 only. Earlier orders could need this stock. Recheck with the backlog before saving a promise.';
+          ui('save').textContent='Check with backlog';return;
+        }
         const physical=data.eligible.physical.some(o=>o.id===orderId);
         ui('basis').textContent=physical ? 'Recorded stock covers this order. Saving it holds its component quantities for '+order.customer+' on '+date(order.shipDate)+'.' :
           'This commitment depends on the selected shipment. Receiving must confirm enough eligible stock by '+date(order.shipDate)+' before a pick ticket is available.';
@@ -583,7 +590,7 @@
         ui('inbound').hidden=!pending(data.shipmentId);
         ui('baseline').textContent=data.baselineReady+' / '+data.total;
         const windowLabel=ui('window').selectedOptions[0].textContent;
-        ui('baseline-label').textContent='orders covered by recorded stock · Ship dates: '+windowLabel;
+        ui('baseline-label').textContent='orders covered by recorded stock · '+windowLabel;
         ui('forecast').textContent=data.availableOn && shipment ? 'Assumes the remaining '+shipment.supplier+' delivery arrives '+date(data.availableOn)+
           ' and expires '+date(data.assumedExpiry)+'. Gains and losses are measured against the recorded-stock plan.' :
           (shipment?'This delivery has no remaining quantity. These plans use recorded stock.':'There are no open deliveries. These plans use recorded stock.');
@@ -635,6 +642,10 @@
         }
         const order=selectedOrder();
         if (!order) return;
+        if (windowName==='week') {
+          emit('holiday-review-promise',{orderId,window:'extended',shipmentId:data.shipmentId});
+          return;
+        }
         const payload={orderId,window:windowName,shipmentId:data.eligible.physical.some(o=>o.id===orderId)?'':data.shipmentId};
         saving=true;controls();ui('feedback').textContent='Saving promise…';
         try {
@@ -705,7 +716,11 @@
         if (current && target.orderId) {
           const existing=data.promises.some(r=>r.orderId===target.orderId);
           if (existing) {registerId=target.orderId;register();ui('saved').focus();}
-          else if (!chooseOrder(target.orderId)) ui('feedback').textContent='This order no longer qualifies for a promise from the selected stock.';
+          else if (!chooseOrder(target.orderId)) {
+            orderId='';ui('order').value='';basis();controls();
+            ui('feedback').textContent='This order no longer qualifies for a promise from the selected stock.';
+            ui('order').focus();
+          }
         }
       });
       window.addEventListener('holiday-receipt-recorded',()=>refresh());

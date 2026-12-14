@@ -57,9 +57,14 @@ function rankReceivingQueue(source, shipments, receipts, windowName = 'week', pr
     assumedReceiptFloor:receivingFloor(receipts),assumedExpiry:'2027-02-01',receipts:sortedReceipts(receipts),shipments:ranked};
 }
 
-function confirmOfflineReceipt(source, shipments, receipts, input) {
+function confirmOfflineReceipt(source, shipments, receipts, input, preview=false) {
   function reject(message,status=400) { throw Object.assign(new Error(message),{status}); }
   const keys = ['shipmentId','lineId','lotId','qty','receivedOn','expiry'];
+  const acknowledged=input?.confirmReceivedOn;
+  if (acknowledged!==undefined) {
+    if (typeof acknowledged!=='string' || acknowledged!==input.receivedOn) reject('The receipt date changed. Check it again before saving.');
+    input={...input}; delete input.confirmReceivedOn;
+  }
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== keys.length ||
       keys.some(key => !Object.hasOwn(input,key))) reject('Provide the shipment, line, lot ID, quantity, receipt date and expiry.');
   if (typeof input.lotId !== 'string' || !/^[a-zA-Z0-9]/.test(input.lotId) || input.lotId.length > 64 || /[^A-Za-z0-9._-]/.test(input.lotId)) {
@@ -85,6 +90,7 @@ function confirmOfflineReceipt(source, shipments, receipts, input) {
   if (source.lots.some(lot => lot.id.toLowerCase() === id)) reject('This lot ID already exists in warehouse inventory.',409);
   const received = receipts.filter(r => r.shipmentId === shipment.id && r.lineId === line.id).reduce((sum,r) => sum+r.qty,0);
   if (input.qty > line.qty-received) reject('The quantity exceeds the outstanding units on this shipment line.',409);
+  if (!preview && input.receivedOn>'2026-12-28' && !acknowledged) reject('Confirm the date after December 28. It puts every pending truck outside the plan.');
   return {receipt:{...input,part:line.part},duplicate:false};
 }
 

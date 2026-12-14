@@ -231,8 +231,19 @@
     #monday-call .md-receipts p { margin:.15rem 0 .55rem; }
     #monday-call .md-receipts fieldset { margin:0; padding:0; min-width:0; border:none; }
     #monday-call .md-receipts legend { font-weight:650; padding:0; }
-    #monday-call [data-loads] label { display:flex; gap:.65rem; align-items:center; min-height:2.8rem; border-bottom:1px solid var(--md-rule); cursor:pointer; font-size:.9rem; }
-    #monday-call [data-loads] input { width:1.15rem; height:1.15rem; margin:0; flex:none; accent-color:var(--md-ink); }
+    #monday-call [data-loads] section { margin:.4rem 0 .7rem; border-top:1px solid var(--md-rule); padding:.55rem 0 0; }
+    #monday-call [data-loads] label { font-weight:700; display:block; }
+    #monday-call [data-loads] section > span { display:block; margin:.15rem 0; font-size:.82rem; }
+    #monday-call [data-loads] div { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin-top:.35rem; }
+    #monday-call [data-loads] input { width:5.8rem; border:1px solid #577563; background:white; border-radius:.22rem; font:600 1rem/1.3 system-ui; padding:.4rem; min-height:44px; color:var(--md-ink); }
+    #monday-call [data-loads] input::placeholder { font-size:.8rem; font-weight:400; color:#555e55; }
+    #monday-call [data-loads] input[aria-invalid=true] { border:2px solid #962e15; }
+    #monday-call .md-receipts button { border:1px solid #78917c; border-radius:.25rem; min-height:44px; padding:.36rem .6rem; background:var(--md-paper); cursor:pointer; font:650 .86rem/1.25 system-ui; color:#1e4836; }
+    #monday-call .md-receipts button:hover { background:#dae7d4; }
+    #monday-call [data-dock-help] { display:block; margin-top:.4rem; color:var(--md-muted); }
+    #monday-call [data-friday] { border-bottom:1px solid var(--md-rule); padding-bottom:.65rem; }
+    #monday-call [data-friday] strong { display:block; }
+    #monday-call [data-friday] [data-value] { font:inherit; font-weight:700; }
     #monday-call [data-scenario] { padding:.7rem; border-left:3px solid #a47838; background:var(--md-paper); margin:.75rem 0 .6rem; font-variant-numeric:tabular-nums; }
     #monday-call [data-scenario] strong { display:block; font:600 1.18rem/1.3 Georgia,serif; margin-bottom:.25rem; }
     #monday-call [data-scenario] span { display:block; }
@@ -1068,7 +1079,8 @@
       const row=rows.get(selected.id);
       block.hidden=false;
       block.dataset.short=String(Boolean(row && !row.monday.ready));
-      const qualifier=selected.scenario?'Original orders, without this scenario. ':selected.window==='week'?'All orders through Dec 28. ':'';
+      const qualifier=selected.window==='week'?'Monday includes earlier orders excluded from the week scenario. ':
+        selected.scenario?'Original orders, without this scenario. ':'';
       const message=row?'Monday, Dec 14 plan · '+state(row.monday):'Monday, Dec 14 plan · '+(phase==='loading'?'Reading orders…':'Unavailable. Recheck before picking.');
       node(block,'strong',message);
       node(block,'p',qualifier+'If the backlog waited, use Monday’s picks.','rb-note');
@@ -1205,20 +1217,22 @@
 
   <div class="md-grid">
     <article id="monday-call" aria-labelledby="monday-who">
-      <div class="md-slip"><p class="md-index"><b aria-hidden="true"></b> Friday, Dec 11 · Bark</p>
-        <h2 id="monday-who" data-answer>Checking inbound shipments…</h2><p data-note>Reading estimated arrivals and dock records.</p>
-        <p class="md-reading" hidden><strong data-value></strong><span data-unit></span></p>
-        <p class="md-next" hidden><strong data-next-call></strong><span data-next-note></span></p></div>
+      <div class="md-slip"><p class="md-index"><b aria-hidden="true"></b> Monday, Dec 14 · Bark</p>
+        <h2 id="monday-who" data-answer>Checking inbound shipments…</h2>
+        <p data-note>Reading estimated arrivals and dock records.</p></div>
       <details data-weekend hidden>
-        <summary aria-label="Check weekend receipts" aria-describedby="weekend-day">Check weekend receipts <small id="weekend-day">Monday, Dec 14</small></summary>
+        <summary>Check weekend receipts</summary>
         <div class="md-receipts">
-          <p>Check the dock log first. Records stop on Friday, Dec 11. Assume the older bark shipments are still open.</p>
-          <fieldset><legend>Which Dec 12 loads arrived in full?</legend><div data-loads></div></fieldset>
+          <p>Enter the total peppermint bark received for each Dec 12 load, including saved receipts. Leave a blank if you’re unsure.</p>
+          <fieldset disabled><legend>Units received by Monday</legend><div data-loads></div></fieldset>
           <div data-scenario role="status" aria-atomic="true"></div>
-          <small>Practice only. Checking a box leaves receipts and stock unchanged.</small>
+          <button type="button" data-read-dock>Refresh saved receipts</button>
+          <small data-dock-help>Read-only forecast. Entries here never change stock or dispatch. Record actual lots in the receiving queue.</small>
         </div>
       </details>
-      <details><summary>Compare both supplier calls</summary><div class="md-evidence">
+      <details><summary>Compare both supplier calls · Friday’s figures</summary><div class="md-evidence">
+        <p data-friday><strong data-past-call></strong><span class="md-reading" hidden><span data-value></span> <span data-unit></span></span></p>
+        <p class="md-next" hidden><strong data-next-call></strong><span data-next-note></span></p>
         <p data-call-reason hidden></p>
         <table data-past-comparison hidden><caption>Past estimated arrival</caption><thead><tr><th scope="col">Supplier</th><th scope="col">Units</th><th scope="col">Shipment lines</th></tr></thead><tbody></tbody></table>
         <table data-supplier-comparison hidden><caption>Expected next day</caption><thead><tr><th scope="col">Supplier</th><th scope="col">Units</th><th scope="col">Prior receipts on time</th></tr></thead><tbody></tbody></table>
@@ -1384,41 +1398,123 @@
       }
       const overdueRank=rank(past), dueRank=rank(due);
       const panel=document.getElementById('monday-call');
-      // Only the two Saturday loads vary. Reuse Friday's unconfirmed lines and ranking.
+      // Keep the Friday comparison intact. Only actual lot receipts reduce saved balances.
       const weekend=panel.querySelector('[data-weekend]');
-      if (incoming.asOf==='2026-12-11' && due.length && due.every(s=>s.estimatedArrival?.startsWith('2026-12-12'))) {
-        const loads=weekend.querySelector('[data-loads]');
-        const status=weekend.querySelector('[data-scenario]');
-        const controls=due.map(line=>{
-          const label=document.createElement('label'), box=document.createElement('input');
-          box.type='checkbox';
-          box.autocomplete='off';
-          label.append(box,shortSupplier(line.supplier)+' · '+n(line.quantity)+' units');
-          loads.append(label);
-          return {line,box};
+      const supported=incoming.asOf==='2026-12-11' && due.length && due.every(s=>s.estimatedArrival?.startsWith('2026-12-12'));
+      if (supported) {
+        const loads=weekend.querySelector('[data-loads]'), status=weekend.querySelector('[data-scenario]');
+        const retry=weekend.querySelector('[data-read-dock]'), fields=weekend.querySelector('fieldset');
+        let older=[], readVersion=0, available=false;
+        const controls=due.map((line,i)=>{
+          const box=document.createElement('section'), label=document.createElement('label'), group=document.createElement('div');
+          const input=document.createElement('input'), saved=document.createElement('span');
+          const name=shortSupplier(line.supplier);
+          label.textContent=name+' · '+n(line.quantity)+' units';
+          input.id='dock-'+i; label.htmlFor=input.id;
+          input.type='text'; input.inputMode='numeric'; input.autocomplete='off'; input.placeholder='Unknown';
+          saved.id=input.id+'-balance'; input.setAttribute('aria-describedby',saved.id);
+          const control={line,name,input,saved,qty:0};
+          function shortcut(text,fill) {
+            const b=document.createElement('button');
+            b.type='button'; b.textContent=text;
+            b.setAttribute('aria-label',text+' · '+name);
+            b.onclick=()=>{ input.value=String(fill()); calculate(); };
+            return b;
+          }
+          control.low=shortcut('None',()=>control.qty);
+          control.full=shortcut('All '+line.quantity,()=>line.quantity);
+          group.append(input,control.low,control.full);
+          box.append(label,saved,group);loads.append(box);
+          return control;
         });
-        function recheck() {
-          const pending=controls.filter(c=>!c.box.checked).map(c=>c.line);
-          const lines=past.concat(pending), ranked=rank(lines);
-          if (!ranked.length) {
-            status.textContent='All these loads are accounted for in this scenario.';
-            return;
-          }
-          const title=document.createElement('strong');
-          title.textContent='Monday forecast · Call '+leaders(ranked)+' first';
-          const condition=pending.length===controls.length ? 'If no weekend load arrived' :
-            pending.length===0 ? 'If all weekend loads arrived' :
-            'If only '+controls.filter(c=>c.box.checked).map(c=>shortSupplier(c.line.supplier)).join(' and ')+' arrived';
-          status.replaceChildren(title,condition+', '+n(total(lines))+' units remain unconfirmed.');
-          for (const supplier of ranked.slice(0,2)) {
-            const parts=[past,pending].map(group=>total(group.filter(row=>row.supplierId===supplier.id))).filter(Boolean).map(n);
-            const row=document.createElement('span');
-            row.textContent=shortSupplier(supplier.name)+' · '+(parts.length>1 ? parts.join(' + ')+' = ' : '')+n(supplier.units)+' units';
-            status.append(row);
-          }
+        function message(title,lines=[]) {
+          const heading=document.createElement('strong');heading.textContent=title;
+          status.replaceChildren(heading,...lines.map(text=>{
+            const row=document.createElement('span');row.textContent=text;return row;
+          }));
         }
-        loads.addEventListener('change',recheck);
-        recheck();
+        function calculate() {
+          if (!available) return;
+          const known=[...older], possible=[...older];
+          let error='';
+          const unknown=[];
+          for (const c of controls) {
+            const value=c.input.value.trim(), max=c.line.quantity;
+            const invalid=value!=='' && (!/^\d+$/.test(value) || Number(value)<c.qty || Number(value)>max);
+            c.input.setAttribute('aria-invalid',String(invalid));
+            if (invalid) {
+              error ||= c.name+' needs a whole number from '+c.qty+' to '+max+'.';
+              continue;
+            }
+            // Unknown deliveries span their full remaining range. Never assume an empty box means zero.
+            if (!value && c.qty<max) unknown.push(c.name);
+            const left=max-(value?Number(value):c.qty);
+            if (left) {
+              const row={...c.line,quantity:left};
+              possible.push(row);
+              if (value) known.push(row);
+            }
+          }
+          if (error) return message('Check the received quantity',[error]);
+          const minimum=rank(known), maximum=rank(possible);
+          const low=new Map(minimum.map(s=>[s.id,s.units]));
+          const details=maximum.filter((s,i)=>i<2 || known.length!==possible.length && s.units!==(low.get(s.id)||0))
+            .map(s=>{
+              const min=low.get(s.id)||0;
+              const parts=possible.filter(l=>l.supplierId===s.id);
+              const prior=total(parts.filter(l=>l.arrivalWindow==='past_eta'));
+              const dueNow=s.units-prior;
+              const amount=min!==s.units ? n(min)+'–'+n(s.units) :
+                (prior && dueNow ? n(prior)+' + '+n(dueNow)+' = ' : '')+n(s.units);
+              return shortSupplier(s.name)+' · '+amount+' units';
+            });
+          if (!maximum.length) return message('All bark is accounted for.');
+          const top=maximum[0];
+          const leadersAtRisk=maximum.filter(s=>s.units >= (low.get(top.id)||0));
+          const fixed=leadersAtRisk.every(s=>s.units===low.get(s.id));
+          const tie=maximum.filter(s=>s.units===top.units).length>1;
+          const verdict=fixed ? tie ? leaders(maximum)+' tie at '+n(top.units)+' each' : 'Call '+leaders(maximum)+' first' :
+            'Check '+unknown.filter(name=>leadersAtRisk.some(s=>shortSupplier(s.name)===name)).join(' and ')+' before calling';
+          const range=total(known)===total(possible)?n(total(known)):n(total(known))+'–'+n(total(possible));
+          message(verdict,[range+' units unconfirmed',...details,...(unknown.length?['Unknown receipt totals · '+unknown.join(' and ')]:[])]);
+        }
+        async function readDock() {
+          const version=++readVersion;
+          available=false;fields.disabled=true;retry.disabled=true;
+          status.textContent='Reading the receiving queue…';
+          try {
+            // This existing read returns every saved lot, including completely received shipment lines.
+            const ledger=offline?readOfflineReceipts():(await request('/csp/holiday/receiving/queue?window=extended')).receipts;
+            if (version!==readVersion) return;
+            if (!Array.isArray(ledger)) throw Error('Missing receipts');
+            function savedFor(line) {
+              const rows=ledger.filter(r=>r.shipmentId===line.shipmentId && r.lineId===line.shipmentLineId);
+              if (rows.some(r=>!Number.isSafeInteger(r.qty)||r.qty<1||!/^\d{4}-\d{2}-\d{2}$/.test(r.receivedOn))) throw Error('Invalid receipt');
+              const saved=rows.filter(r=>r.receivedOn<='2026-12-14').reduce((s,r)=>s+r.qty,0);
+              if (saved>line.quantity) throw Error('Invalid balance');
+              return saved;
+            }
+            older=past.map(l=>({...l,quantity:l.quantity-savedFor(l)})).filter(l=>l.quantity);
+            for (const c of controls) {
+              const saved=savedFor(c.line);
+              if (saved!==c.qty || saved===c.line.quantity) c.input.value=saved?String(saved):'';
+              c.qty=saved;
+              c.saved.textContent=n(saved)+' saved · '+n(c.line.quantity-saved)+' still unconfirmed on file';
+              c.input.readOnly=saved===c.line.quantity;
+              c.low.hidden=c.full.hidden=c.input.readOnly;
+              c.low.textContent=saved?'Saved '+n(saved):'None';
+              c.low.setAttribute('aria-label',c.low.textContent+' · '+c.name);
+            }
+            available=true;fields.disabled=false;calculate();
+          } catch {
+            if (version===readVersion) message('Receipt check unavailable',['Retry before choosing a supplier.']);
+          } finally { if (version===readVersion) retry.disabled=false; }
+        }
+        loads.addEventListener('input',calculate);
+        retry.onclick=readDock;
+        weekend.addEventListener('toggle',()=>{if (weekend.open) readDock();});
+        window.addEventListener('holiday-receipt-recorded',()=>{if (weekend.open) readDock();});
+        window.addEventListener('pageshow',event=>{if(event.persisted && weekend.open)readDock();});
         weekend.hidden=false;
       }
       function fillTable(selector,caption,ranked,lastColumn) {
@@ -1440,14 +1536,15 @@
       panel.querySelector('[data-next-note]').textContent=dueRank.map(s=>shortSupplier(s.name)+' '+n(s.units)).join(' · ')+(due.length?' units':'');
       panel.querySelector('.md-next').hidden=false;
       const reason=panel.querySelector('[data-call-reason]'), overall=rank(open);
-      reason.textContent='Compare the units for each supplier within the same arrival window. '+(overall.length?
+      reason.textContent=n(total(past))+' units were past their expected arrival on Friday. Compare suppliers within the same arrival window. '+(overall.length?
         'Across all '+n(open.length)+' open lines, '+leaders(overall)+' leads with '+n(overall[0].units)+' of '+n(total(open))+' units. ':'')+
         'Prior on-time rates compare recorded arrivals with the supplier’s committed date.';
       reason.hidden=false;
       const fields=open.map(s=>[shortSupplier(s.supplier)+' · '+n(s.quantity)+' units · '+(s.estimatedArrival?'estimated '+monthDay(s.estimatedArrival):'estimate unavailable'),
         'Shipment '+s.shipmentId+' · Line '+s.shipmentLineId]);
-      show('call',past.length?'Call '+leaders(overdueRank):'No shipments past estimated arrival',
-        n(past.length)+' peppermint bark lines totaling '+n(total(past))+' units were past estimate on Friday.',
+      panel.querySelector('[data-past-call]').textContent=past.length?'Friday, Dec 11 · Call '+leaders(overdueRank):'No shipments past estimated arrival';
+      show('call',supported?'Check the dock log first':'Review the Friday figures',
+        supported?'Two Saturday loads could change whom you call. Check full or partial deliveries before calling.':'The Monday forecast needs Saturday shipment lines.',
         fields,past.length?[n(overdueRank[0].units),'units from '+leaders(overdueRank)]:null);
     }
     let pickRevision=0;
@@ -2961,6 +3058,14 @@
     #recovery-board #recovery-day-check button { display:block; margin:.2rem 0 0; min-height:2.75rem; text-decoration:underline; text-underline-offset:.2em; }
     #recovery-board .rb-print-plan,#recovery-printout .rb-print-plan { font-size:1rem; font-weight:700; padding:.55rem 0; border-block:1px solid currentColor; }
     #recovery-printout { display:none; }
+    #recovery-board .rb-scope { margin:.5rem 0; border-left:3px solid #355e4b; padding:.55rem .8rem; background:#e7eee4; color:#21372e; font-size:.94rem; }
+    #recovery-board .rb-scope:empty { display:none; }
+    #recovery-board .rb-scope[data-week=true] { border-color:#965010; background:#fdf1d8; }
+    #recovery-board [hidden] { display:none !important; }
+    #recovery-board .rb-week-filter { display:flex; gap:.35rem; align-items:center; cursor:pointer; min-height:44px; font-weight:650; font-size:.92rem; }
+    #recovery-board .rb-week-filter input { min-width:1.2rem; width:1.2rem; height:1.2rem; accent-color:#244431; }
+    #recovery-board .rb-tools fieldset { min-width:0; }
+    #recovery-board .rb-tools button { white-space:normal; height:auto; }
     @media (max-width:680px) {
       #recovery-board .rb-split { grid-template-columns:minmax(0,1fr); }
       #recovery-board .rb-register { border-right:0; border-bottom:2px solid var(--rb-ink); }
@@ -2985,9 +3090,9 @@
     <div class="rb-total"><strong><span id="recovery-ready">–</span> / <span id="recovery-total">–</span></strong> <span id="recovery-total-label">orders ready</span></div>
   </div>
   <div class="rb-tools">
-    <fieldset><legend>Ship by</legend><div class="rb-buttons">
-      <button type="button" data-recovery-window="week" aria-pressed="true">Dec 14–20</button>
-      <button type="button" data-recovery-window="extended" aria-pressed="false">Through Dec 28</button>
+    <fieldset><legend>Which orders get stock?</legend><div class="rb-buttons">
+      <button type="button" data-recovery-window="extended" aria-pressed="true">Include backlog · through Dec 28</button>
+      <button type="button" data-recovery-window="week" aria-pressed="false">Week only · Dec 14–20</button>
     </div></fieldset>
     <fieldset><legend>Eligible candy-cane packs received Dec 15 · scenario</legend><div class="rb-buttons">
       <button type="button" data-recovery-packs="0" aria-pressed="true">0 packs</button>
@@ -2998,6 +3103,7 @@
     <button class="rb-link" type="button" id="recovery-reset" hidden>Reset scenario</button>
     <button class="rb-link" type="button" id="recovery-hearthside">Review Hearthside’s Dec 27–28 order →</button>
   </div>
+  <p id="recovery-scope" class="rb-scope" role="status"></p>
   <p class="rb-load" id="recovery-status" role="status">Reading the shipping plan…</p>
   <button type="button" class="rb-action" id="recovery-retry" hidden>Retry shipping plan</button>
   <div class="rb-changes" id="recovery-tradeoffs" hidden aria-live="polite"></div>
@@ -3006,6 +3112,8 @@
       <div class="rb-register-head"><h2 id="recovery-orders-title" tabindex="-1">Store orders</h2>
         <button id="recovery-find" class="rb-link" type="button" aria-haspopup="dialog" hidden>Find a store ticket</button>
         <p class="rb-note">Friday, Dec 11 plan · Select a store to check the date before picking.</p>
+        <label class="rb-week-filter" id="recovery-date-option"><input type="checkbox" id="recovery-date-filter"> Show Dec 14–20 only</label>
+        <p class="rb-note" id="recovery-visible" role="status"></p>
         <div class="rb-buttons" role="group" aria-label="Filter store orders">
           <button type="button" data-recovery-filter="all" aria-pressed="true">All</button>
           <button type="button" data-recovery-filter="short" aria-pressed="false">Short</button>
@@ -3067,7 +3175,7 @@
         let selected = '';
         let filter = 'all';
         let generation = 0;
-        let wanted = {window:'week',packs:0,protect:'',earlier:''};
+        let wanted = {window:'extended',packs:0,protect:'',earlier:''};
         let lastRequest = {};
 
         function make(tag, text, className) {
@@ -3076,13 +3184,18 @@
           if (className) item.className = className;
           return item;
         }
+        // Filter already allocated tickets. Filtering must never free an earlier order's stock.
+        const dateFilter=byId('date-filter');
+        const scopeName=plan=>plan.window==='week'?'Week only · Dec 14–20 · earlier orders excluded':'Backlog included · through Dec 28';
+        const inDates=order=>!dateFilter.checked || report.window==='week' ||
+          (order.shipDate>='2026-12-14' && order.shipDate<='2026-12-20');
         function matches(order) {
           return filter === 'all' || (filter === 'ready' ? order.ready : !order.ready);
         }
         function coverage(order) {
           if (!order.ready) return 'Short';
           if (order.picks.some(pick => pick.simulated)) return 'Covered if received';
-          return report.packs || report.protect || report.earlier ? 'Covered in plan' : 'Ready';
+          return report.window==='week' ? 'Week scenario' : report.packs || report.protect || report.earlier ? 'Covered in plan' : 'Ready';
         }
         function markButtons(dataset, value) {
           for (const button of board.querySelectorAll('[data-recovery-' + dataset + ']')) {
@@ -3090,7 +3203,7 @@
           }
         }
         function scenarioText(plan) {
-          const parts = [];
+          const parts = plan.window==='week' ? [scopeName(plan)] : [];
           if (plan.packs) parts.push(number.format(plan.packs) + ' extra eligible packs on Dec 15');
           for (const [id,label] of [[plan.protect,'first priority'],[plan.earlier,'requested ship date']]) {
             const change = plan.orders.find(order => order.id === id);
@@ -3108,6 +3221,7 @@
         function select(id, navigate) {
           const order = report.orders.find(item => item.id === id);
           if (!order) return;
+          if (!inDates(order)) dateFilter.checked=false;
           if (!matches(order)) filter = 'all';
           selected = order.id;
           renderOrders();
@@ -3116,14 +3230,20 @@
           }
         }
         function renderOrders() {
-          const rows = report.orders.filter(matches).sort((a,b) =>
+          const visible=report.orders.filter(inDates);
+          byId('date-option').hidden=report.window==='week';
+          const rows = visible.filter(matches).sort((a,b) =>
             Number(a.ready) - Number(b.ready) || a.shipDate.localeCompare(b.shipDate) || a.id.localeCompare(b.id));
           if (!rows.some(order => order.id === selected)) selected = rows.length ? rows[0].id : '';
           markButtons('filter',filter);
-          const counts = {all:report.total,short:report.total-report.ready,ready:report.ready};
+          const ready=visible.filter(o=>o.ready).length;
+          const counts = {all:visible.length,short:visible.length-ready,ready};
+          const scenario=Boolean(scenarioText(report));
+          byId('visible').textContent=ready+' of '+visible.length+(scenario?' covered':' ready')+
+            (dateFilter.checked && report.window==='extended'?' · Dec 14–20 · earlier orders keep their stock.':' · '+scopeName(report));
           for (const control of board.querySelectorAll('[data-recovery-filter]')) {
             const key = control.dataset.recoveryFilter;
-            const label = key === 'ready' && (report.packs || report.protect || report.earlier) ? 'Covered' : key[0].toUpperCase() + key.slice(1);
+            const label = key === 'ready' && scenario ? 'Covered' : key[0].toUpperCase() + key.slice(1);
             control.textContent = label + ' ' + number.format(counts[key]);
           }
           const ledger = byId('ledger');
@@ -3164,11 +3284,14 @@
           byId('ticket-label').textContent = title + ' · ' + order.picks.length + (order.picks.length === 1 ? ' lot' : ' lots');
           byId('print').textContent = 'Print ' + title.toLowerCase();
           sheet.replaceChildren(make('h3',title + ' · ' + order.customer),
-            make('p','Friday, December 11 · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
+            make('p','Friday, December 11 · '+scopeName(report)+' · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
             make('p','Order ' + order.id + ' · Ship ' + dateLabel(order.shipDate),'rb-meta'));
           if (!sourceNode) sheet.append(make('p','Recheck Monday availability before using these lots.','rb-print-recheck'));
           if (scenario || simulated) {
-            sheet.append(make('p','Planning only. ' + scenario + (simulated ? '. Includes a hypothetical receipt.' : '.'),'rb-sim'));
+            const assumptions = [report.window==='week'?'Recheck with the backlog before picking':'',
+              report.window==='week' ? scenarioText({...report,window:'extended'}) : scenario,
+              simulated ? 'Includes a hypothetical receipt' : ''].filter(Boolean);
+            sheet.append(make('p','Planning only. ' + assumptions.join('. ') + '.','rb-sim'));
           } else {
             const confirmed = order.picks.some(pick => pick.shipmentId);
             const description = confirmed ? (sourceNode ? 'Includes receipts entered in this offline rehearsal.' :
@@ -3203,12 +3326,13 @@
           byId('store').textContent = order ? order.customer : 'Select a store order';
           byId('order-id').textContent = order ? 'Order ' + order.id : '';
           const state = byId('order-status');
-          state.textContent = order ? 'Friday, Dec 11 · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          state.textContent = order ? 'Friday, Dec 11 · '+scopeName(report)+' · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
           byId('day-check').hidden=true;
           if (!order) return;
           state.dataset.ready = String(order.ready);
           byId('promise').hidden = !order.promised && (!order.ready || Boolean(report.packs || report.protect || report.earlier));
-          byId('promise').textContent = order.promised ? 'Review saved promise' : 'Review store promise';
+          byId('promise').textContent = report.window==='week' ? 'Check this order with the backlog' :
+            order.promised ? 'Review saved promise' : 'Review store promise';
           byId('requested').textContent = dateLabel(order.requested);
           byId('committed').textContent = dateLabel(order.committed);
           byId('shipdate').textContent = dateLabel(order.shipDate);
@@ -3242,7 +3366,7 @@
           byId('sheet').replaceChildren();
           if (!byId('ticket').hidden) pickSheet(order);
           if (!sourceNode) document.dispatchEvent(new CustomEvent('holiday-board-ticket',{detail:{
-            id:order.id, window:report.window, scenario:Boolean(report.packs||report.earlier||report.protect)
+            id:order.id, window:report.window, scenario:Boolean(report.window==='week'||report.packs||report.earlier||report.protect)
           }}));
           byId('handoff').hidden = !shortages.length;
           const request = byId('request');
@@ -3251,7 +3375,7 @@
             const cutoff = asDate(order.shipDate);
             cutoff.setUTCDate(cutoff.getUTCDate() + 22);
             const needed = shortages.map(row => number.format(row.qty) + ' units of ' + row.name).join(', ');
-            request.textContent = 'Please check stock for ' + order.customer + ', order ' + order.id + '. The ' +
+            request.textContent = scopeName(report) + ' · Please check stock for ' + order.customer + ', order ' + order.id + '. The ' +
               (policy ? 'scenario' : 'shipping plan') + ' is short ' + needed + ' for ' + dateLabel(order.shipDate) +
               '. Which quantities can receiving confirm by that date with expiration on ' + calendar.format(cutoff) +
               ' or later? Please include the lot IDs and expiration dates.';
@@ -3323,7 +3447,8 @@
             report = next;
             byId('print').disabled = false;
             byId('promise').disabled = false;
-            if (!previous || previous.window !== next.window) { selected = ''; filter = 'all'; }
+            if (!previous || previous.window !== next.window) filter = 'all';
+            if (navigation.hearthside || navigation.orderId && !next.orders.some(o=>o.id===navigation.orderId && inDates(o))) dateFilter.checked=false;
             if (navigation.orderId) {
               selected = navigation.orderId;
               filter = 'all';
@@ -3340,9 +3465,14 @@
             }
             byId('ready').textContent = number.format(report.ready);
             byId('total').textContent = number.format(report.total);
-            const windowLabel = board.querySelector('[data-recovery-window="'+report.window+'"]').textContent;
-            const statusLabel = report.packs || report.protect || report.earlier ? 'covered in scenario' : 'orders ready in plan';
-            byId('total-label').textContent = statusLabel+' · Ship dates: '+windowLabel;
+            const windowLabel = scopeName(report);
+            const weekOnly=report.window==='week';
+            byId('scope').dataset.week=String(weekOnly);
+            byId('scope').textContent=weekOnly?
+              'Week only · earlier orders excluded. This scenario gives the week first use of unreserved stock. Include the backlog before promising a basket.':
+              'Backlog included. Earlier commitments use stock first. Filter the list below to see the week without changing picks.';
+            const statusLabel = scenarioText(report) ? 'covered in scenario' : 'orders ready in plan';
+            byId('total-label').textContent = statusLabel+' · '+windowLabel;
             byId('reset').hidden = !report.packs && !report.protect && !report.earlier;
             markButtons('window',report.window);
             markButtons('packs',report.packs);
@@ -3366,6 +3496,7 @@
             if (version === generation) board.setAttribute('aria-busy','false');
           }
         }
+        dateFilter.onchange=()=>{ filter='all';renderOrders(); };
         for (const button of board.querySelectorAll('[data-recovery-window]')) {
           button.onclick = () => load({...wanted,window:button.dataset.recoveryWindow,protect:'',earlier:''});
         }
@@ -3378,7 +3509,8 @@
         byId('hearthside').onclick = () => load({window:'extended',packs:0,protect:'',earlier:''},{hearthside:true});
         byId('reset').onclick = () => load({window:wanted.window,packs:0,protect:'',earlier:''});
         byId('protect').onclick = () => load({...wanted,protect:report.protect === selected ? '' : selected});
-        byId('promise').onclick = () => window.dispatchEvent(new CustomEvent('holiday-review-promise',{
+        byId('promise').onclick = () => report.window==='week' ?
+          load({window:'extended',packs:0,protect:'',earlier:''},{orderId:selected}) : window.dispatchEvent(new CustomEvent('holiday-review-promise',{
           detail:{window:report.window,orderId:selected}
         }));
         window.addEventListener('holiday-promise-saved',() => load({window:wanted.window,packs:0,protect:'',earlier:''}));
@@ -3498,8 +3630,8 @@
     <p>Which stores can Sam commit to before the next delivery?</p>
   </div>
   <div class="pm-tools">
-    <div><label for="pm-window">Ship by</label><select id="pm-window">
-      <option value="extended">Through Dec 28</option><option value="week">Dec 14–20</option>
+    <div><label for="pm-window">Allocation scope</label><select id="pm-window">
+      <option value="extended">Include backlog · through Dec 28</option><option value="week">Week only · earlier orders excluded</option>
     </select></div>
     <div><label for="pm-shipment">Incoming shipment to compare</label><select id="pm-shipment"></select></div>
     <button type="button" id="pm-refresh" class="pm-link">Refresh promises</button>
@@ -3639,7 +3771,14 @@
           ui('save').textContent='View saved promise';return;
         }
         const order=selectedOrder();
-        if (!order) {ui('basis').textContent='No orders are eligible for a new promise in this window.';return;}
+        if (!order) {
+          ui('basis').textContent=ui('order').options.length ? 'Choose an eligible order to review.' : 'No orders are eligible for a new promise in this window.';
+          ui('save').textContent='Save promise';return;
+        }
+        if (windowName==='week') {
+          ui('basis').textContent='Dec 14–20 only. Earlier orders could need this stock. Recheck with the backlog before saving a promise.';
+          ui('save').textContent='Check with backlog';return;
+        }
         const physical=data.eligible.physical.some(o=>o.id===orderId);
         ui('basis').textContent=physical ? 'Recorded stock covers this order. Saving it holds its component quantities for '+order.customer+' on '+date(order.shipDate)+'.' :
           'This commitment depends on the selected shipment. Receiving must confirm enough eligible stock by '+date(order.shipDate)+' before a pick ticket is available.';
@@ -4004,7 +4143,7 @@
         ui('inbound').hidden=!pending(data.shipmentId);
         ui('baseline').textContent=data.baselineReady+' / '+data.total;
         const windowLabel=ui('window').selectedOptions[0].textContent;
-        ui('baseline-label').textContent='orders covered by recorded stock · Ship dates: '+windowLabel;
+        ui('baseline-label').textContent='orders covered by recorded stock · '+windowLabel;
         ui('forecast').textContent=data.availableOn && shipment ? 'Assumes the remaining '+shipment.supplier+' delivery arrives '+date(data.availableOn)+
           ' and expires '+date(data.assumedExpiry)+'. Gains and losses are measured against the recorded-stock plan.' :
           (shipment?'This delivery has no remaining quantity. These plans use recorded stock.':'There are no open deliveries. These plans use recorded stock.');
@@ -4056,6 +4195,10 @@
         }
         const order=selectedOrder();
         if (!order) return;
+        if (windowName==='week') {
+          emit('holiday-review-promise',{orderId,window:'extended',shipmentId:data.shipmentId});
+          return;
+        }
         const payload={orderId,window:windowName,shipmentId:data.eligible.physical.some(o=>o.id===orderId)?'':data.shipmentId};
         saving=true;controls();ui('feedback').textContent='Saving promise…';
         try {
@@ -4126,7 +4269,11 @@
         if (current && target.orderId) {
           const existing=data.promises.some(r=>r.orderId===target.orderId);
           if (existing) {registerId=target.orderId;register();ui('saved').focus();}
-          else if (!chooseOrder(target.orderId)) ui('feedback').textContent='This order no longer qualifies for a promise from the selected stock.';
+          else if (!chooseOrder(target.orderId)) {
+            orderId='';ui('order').value='';basis();controls();
+            ui('feedback').textContent='This order no longer qualifies for a promise from the selected stock.';
+            ui('order').focus();
+          }
         }
       });
       window.addEventListener('holiday-receipt-recorded',()=>refresh());
@@ -4152,7 +4299,7 @@
     #receiving-queue fieldset { padding:0; border:0; min-width:0; }
     #receiving-queue legend { font-size:.82rem; color:#4e6156; font-weight:650; padding:0; margin-bottom:.22rem; }
     #receiving-queue :is(button,input,select) { font:inherit; color:inherit; }
-    #receiving-queue :is(button,input,select):focus-visible,#receiving-queue summary:focus-visible,#rq-supplier:focus-visible { outline:3px solid #96631c; outline-offset:2px; }
+    #receiving-queue :is(button,input,select):focus-visible,#receiving-queue summary:focus-visible,#rq-supplier:focus-visible,#rq-delivery-title:focus-visible { outline:3px solid #96631c; outline-offset:2px; }
     #receiving-queue :is(input:not([type="checkbox"]),select),#receiving-queue .rq-btn { min-height:2.45rem; border:1px solid #a4b6a6; border-radius:3px; background:#fffef7; padding:.38rem .55rem; }
     #receiving-queue :is(input:not([type="checkbox"]),select) { width:100%; min-width:0; background:white; }
     #receiving-queue .rq-btn { font-size:.91rem; cursor:pointer; }
@@ -4181,6 +4328,8 @@
     #receiving-queue .rq-stores { max-height:11rem; overflow:auto; padding-left:1.25rem; font-size:.88rem; }
     #receiving-queue .rq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.15rem .65rem; }
     #receiving-queue .rq-form { border-top:1px solid #bbc8b8; padding-top:.25rem; }
+    #receiving-queue #rq-delivery { display:inline-flex; align-items:center; gap:.7rem; margin-top:.6rem; min-height:44px; font-weight:650; }
+    #receiving-queue :is(#rq-supplier,#rq-delivery-title) { scroll-margin-top:1rem; }
     #receiving-queue .rq-preview-action { margin-top:.65rem; }
     #receiving-queue #rq-preview-status:not(:empty) { padding:.35rem 0; }
     #receiving-queue #rq-preview-result { margin-top:.6rem; padding:.75rem .85rem; background:#f3f5ec; border-left:3px solid #49714e; overflow-wrap:anywhere; }
@@ -4237,19 +4386,30 @@
       #receiving-queue .rq-mode { margin-left:0; width:100%; }
       #receiving-queue .rq-tally { text-align:left; }
     }
+    #receiving-queue .rq-tools fieldset { min-width:0; }
+    #receiving-queue .rq-tools .rq-btn { white-space:normal; height:auto; }
+    #rq-scope { padding:.6rem .85rem; background:#e7eee4; border-left:3px solid #355e4b; }
+    #rq-scope:empty { display:none; }
+    #rq-scope[data-week=true] { background:#fff0d6; border-color:#965010; }
+    #rq-warning { position:static; margin:1rem 0 0; padding:clamp(.85rem,3vw,1.3rem); width:100%; max-width:none; border:1px solid #6e776c; border-top:5px solid #9e5c20; color:#163e33; background:#fffcf4; overflow-wrap:anywhere; }
+    #rq-warning h3 { font:600 1.6rem/1.15 Georgia,serif; margin:0 0 .65rem; }
+    #rq-warning p { font-size:1rem; line-height:1.45; margin:.7rem 0; }
+    #rq-warning .rq-btn { margin:.3rem .25rem .3rem 0; white-space:normal; min-height:44px; }
+    #rq-date-help:not([hidden]) { margin:.6rem 0; padding:.75rem .9rem; color:#573207; background:#fff0d6; border-left:3px solid #965010; font-size:1rem; line-height:1.45; }
   </style>
   <div class="rq-head">
     <div><h2 id="rq-title">Receiving queue</h2><p>Which incoming shipment could cover the most store orders?</p></div>
     <div><strong class="rq-tally" id="rq-ready">–</strong><span id="rq-ready-label">orders ready from recorded stock</span></div>
   </div>
   <div class="rq-tools">
-    <fieldset><legend>Ship by</legend>
-      <button type="button" class="rq-btn" data-rq-window="week" aria-pressed="true">Dec 14–20</button>
-      <button type="button" class="rq-btn" data-rq-window="extended" aria-pressed="false">Through Dec 28</button>
+    <fieldset><legend>Which orders get stock?</legend>
+      <button type="button" class="rq-btn" data-rq-window="extended" aria-pressed="true">Include backlog · through Dec 28</button>
+      <button type="button" class="rq-btn" data-rq-window="week" aria-pressed="false">Week only · Dec 14–20</button>
     </fieldset>
     <button type="button" class="rq-link" id="rq-refresh">Refresh queue</button>
     <p id="rq-mode" class="rq-mode"></p>
   </div>
+  <p id="rq-scope"></p>
   <p id="rq-status" role="status" class="rq-muted">Reading inbound shipments…</p>
   <div class="rq-split" id="rq-body" hidden>
     <section class="rq-left" aria-labelledby="rq-inbound">
@@ -4265,20 +4425,23 @@
       <h3 id="rq-supplier" tabindex="-1">Select a shipment</h3>
       <div id="rq-shipment-body" hidden>
         <p class="rq-meta" id="rq-shipment-id"></p>
+        <button type="button" id="rq-delivery" class="rq-btn rq-primary" aria-controls="rq-form">Record a delivery <span aria-hidden="true">↓</span></button>
         <div class="rq-forecast"><strong id="rq-projection"></strong><p class="rq-muted" id="rq-assumptions"></p>
           <details id="rq-store-detail"><summary id="rq-store-count"></summary><ul id="rq-stores" class="rq-stores"></ul></details>
           <button type="button" class="rq-link" id="rq-compare">Compare store promises for this shipment</button>
         </div>
-        <form id="rq-form" class="rq-form">
-          <fieldset id="rq-inputs"><h4>Record a delivery</h4>
+        <form id="rq-form" class="rq-form" aria-labelledby="rq-delivery-title">
+          <fieldset id="rq-inputs"><h4 id="rq-delivery-title" tabindex="-1" aria-describedby="rq-delivery-shipment">Record a delivery</h4>
+            <p class="rq-meta" id="rq-delivery-shipment"></p>
             <label for="rq-line">Shipment line</label><select id="rq-line" required></select>
             <p class="rq-meta" id="rq-balance"></p>
             <div class="rq-grid">
               <div><label for="rq-qty">Units received</label><input id="rq-qty" type="number" min="1" step="1" inputmode="numeric" aria-describedby="rq-target-note" required><p class="rq-meta" id="rq-target-note" hidden></p></div>
               <div><label for="rq-lot">Warehouse lot ID</label><input id="rq-lot" type="text" maxlength="64" required autocomplete="off" spellcheck="false"></div>
-              <div><label for="rq-arrival">Date received</label><input id="rq-arrival" type="date" required></div>
+              <div><label for="rq-arrival">Date received</label><input id="rq-arrival" type="date" max="9999-12-31" aria-describedby="rq-date-help" required></div>
               <div><label for="rq-expiry">Lot expiry</label><input id="rq-expiry" type="date" required></div>
             </div>
+            <div id="rq-date-help" hidden><strong id="rq-draft-note"></strong><span id="rq-date-risk" role="status"></span></div>
             <button class="rq-btn rq-preview-action" type="button" id="rq-preview" aria-controls="rq-preview-result">Preview pallet expiry</button>
             <p id="rq-preview-status" role="status" class="rq-meta"></p>
             <section id="rq-preview-result" aria-labelledby="rq-preview-title" hidden>
@@ -4332,6 +4495,13 @@
               <button class="rq-btn rq-primary" type="submit" id="rq-submit">Confirm receipt</button></div>
           </fieldset>
         </form>
+        <dialog id="rq-warning" aria-labelledby="rq-warning-heading" aria-describedby="rq-warning-lot rq-impact">
+          <h3 id="rq-warning-heading">Check the receipt date</h3>
+          <p id="rq-warning-lot"></p>
+          <p id="rq-impact">This date falls after December 28, the last ship date in the plan. Saving it puts every pending truck outside the plan. Golden Oven’s December 17 and 18 comparison will be unavailable. A saved receipt cannot be edited here.</p>
+          <button type="button" id="rq-cancel-date" class="rq-btn rq-primary" autofocus>Go back and edit</button>
+          <button type="button" id="rq-accept-date" class="rq-btn">Save this late receipt</button>
+        </dialog>
       </div>
     </section>
   </div>
@@ -4399,7 +4569,7 @@
       const replaySource = offline ? JSON.parse(document.getElementById('recovery-source').textContent) : null;
       const inbound = offline ? JSON.parse(fixture.textContent) : null;
       const knownShipments = new Map((inbound || []).map(s => [s.id,s]));
-      let windowName = 'week', queue, selectedId = '', lastFormId = '', lotId = '';
+      let windowName = 'extended', queue, selectedId = '', lastFormId = '', lotId = '';
       let version = 0, proofVersion = 0, saving = false, current = false;
       let pendingHandoff = null;
       let draftEdited=false, draftVersion=0;
@@ -4431,9 +4601,11 @@
       function selected() { return queue?.shipments.find(s => s.id===selectedId); }
       function lockInputs() {
         ui('inputs').disabled=saving || !current;
+        ui('delivery').disabled=ui('inputs').disabled;
         for (const b of panel.querySelectorAll('[data-rq-window],#rq-refresh,#rq-search,#rq-filter,#rq-shipments button,#rq-history,#rq-repeat')) b.disabled=saving;
       }
       function balance() {
+        showDateReview();
         const line=selected()?.lines.find(l => l.id===ui('line').value);
         ui('balance').textContent=line ? line.qty+' shipped · '+line.received+' recorded · '+line.remaining+' remaining' : '';
       }
@@ -4463,11 +4635,13 @@
         ui('split-note').hidden=true;ui('split-note').textContent='';
       }
       function showShipment() {
+        discardReview();
         const shipment = selected();
         ui('shipment-body').hidden=!shipment;
         ui('supplier').textContent=shipment?.supplier || 'Select a shipment';
         if (!shipment) {lastFormId='';draftEdited=false;clearProposal();return;}
         ui('shipment-id').textContent='ETA '+date(shipment.eta)+' · Shipment '+shipment.id;
+        ui('delivery-shipment').textContent=shipment.supplier+' · Shipment ending '+shortId(shipment.id);
         const projected=queue.ready+shipment.gain;
         ui('projection').textContent=projected+' of '+queue.total+' orders covered if this shipment arrives';
         ui('assumptions').textContent='Assumes all outstanding units arrive '+date(shipment.availableOn)+' with expiry '+date(queue.assumedExpiry)+'. Each shipment is evaluated separately.';
@@ -4513,7 +4687,10 @@
           const control=button('','',() => {
             clearProposal();
             selectedId=item.id; showShipments();
-            if (window.matchMedia('(max-width:680px)').matches) ui('supplier').focus();
+            if (window.matchMedia('(max-width:680px)').matches) {
+              ui('supplier').focus({preventScroll:true});
+              ui('supplier').scrollIntoView({block:'start'});
+            }
           });
           control.dataset.rqShipment=item.id;
           if (item.id===selectedId) control.setAttribute('aria-current','true');
@@ -4551,7 +4728,7 @@
             if (component) break;
           }
         }
-        ui('provenance').textContent=[original?.supplier,component ? component+' ('+receipt.part+')' : receipt.part,
+        ui('provenance').textContent=[scope(queue.window),original?.supplier,component ? component+' ('+receipt.part+')' : receipt.part,
           count(receipt.qty,'unit')+' received '+date(receipt.receivedOn),'Expires '+date(receipt.expiry),
           'Shipment line '+receipt.lineId].filter(Boolean).join(' · ');
         if (!stockPlan) { dest.append(elem('p','Reading physical picks for this lot…','rq-muted'));return; }
@@ -4613,7 +4790,11 @@
           if (id===proofVersion) ui('affected').textContent='Pick tickets could not be loaded. Refresh the queue to try again.';
         }
       }
+      function scope(key) {
+        return key==='week'?'Week only · Dec 14–20 · earlier orders excluded':'Backlog included · through Dec 28';
+      }
       async function refresh(keepShipment=false,background=false) {
+        discardReview();
         const turn=++version;
         ++proofVersion;
         if (!ui('agreement-report').hidden || ui('agreement-verify').disabled) {
@@ -4624,7 +4805,8 @@
         lockInputs();
         if (!background) ui('status').textContent='Reading inbound shipments…';
         ui('affected').replaceChildren();
-        for (const b of panel.querySelectorAll('[data-rq-window]')) b.setAttribute('aria-pressed',String(b.dataset.rqWindow===windowName));
+        // Keep the previous scope on screen until its replacement actually arrives.
+        if (queue && windowName!==queue.window) ui('body').hidden=true;
         try {
           let next;
           if (offline) next=rankReceivingQueue(inspectionAdjustedStock(replaySource),inbound,readOfflineReceipts(),windowName,readOfflinePromises());
@@ -4638,8 +4820,12 @@
           for (const shipment of queue.shipments) knownShipments.set(shipment.id,shipment);
           receipts=queue.receipts;
           ui('ready').textContent=queue.ready+' / '+queue.total;
-          const windowLabel=panel.querySelector('[data-rq-window="'+windowName+'"]').textContent;
-          ui('ready-label').textContent='orders ready from recorded stock · Ship dates: '+windowLabel;
+          for (const b of panel.querySelectorAll('[data-rq-window]')) b.setAttribute('aria-pressed',String(b.dataset.rqWindow===windowName));
+          ui('ready-label').textContent=(windowName==='week'?'covered in scenario':'orders ready from recorded stock')+' · '+scope(windowName);
+          ui('scope').dataset.week=String(windowName==='week');
+          ui('scope').textContent=windowName==='week'?
+            'Week only · earlier orders excluded. This changes the ranking. A confirmed receipt still changes stock for all orders.':
+            'Earlier orders get stock first. The queue ranks each truck by the complete orders it could add.';
           ui('improving').textContent=queue.improving+' of '+count(queue.shipments.length,'shipment')+' could add complete orders.';
           if ((keepShipment || remainingSplit?.firstConfirmed) && lastReceipt && queue.shipments.find(s => s.id===lastReceipt.shipmentId)?.gain<=0) ui('filter').checked=true;
           ui('body').hidden=false;
@@ -4666,7 +4852,7 @@
       }
       function renderPreview(result) {
         const checklist=result.mode==='checklist';
-        ui('preview-basis').textContent=count(result.qty,'unit')+' on '+date(result.receivedOn)+' · '+
+        ui('preview-basis').textContent=scope(windowName)+' · '+count(result.qty,'unit')+' on '+date(result.receivedOn)+' · '+
           (checklist?'Receiving checklist for '+result.order.customer:'Recorded stock plus this pallet');
         const rows=ui('preview-counts');rows.replaceChildren();
         for (const [label,day,n] of [['Printed',result.expiry,result.offeredReady],['Planning assumption',result.referenceExpiry,result.referenceReady]]) {
@@ -5024,7 +5210,7 @@
         ui('counter-keep').textContent=possible?
           (split.printedQty?'Keep '+count(split.printedQty,'unit')+' with the '+printed+' expiry.':'All '+count(result.qty,'unit')+' need the later expiry.') :
           'The comparison below uses all '+count(result.qty,'unit')+' of '+item+' at the '+later+' expiry.';
-        ui('counter-coverage').textContent=ready+' of '+result.total+' orders covered. The planning expiry covers '+result.referenceReady+'.';
+        ui('counter-coverage').textContent=scope(windowName)+' · '+ready+' of '+result.total+' orders covered. The planning expiry covers '+result.referenceReady+'.';
         ui('counter-basis').textContent=result.otherLines.length?
           'Also assumes delivery of the '+count(result.otherLines.length,'other checklist line')+' listed above.':
           'Based on recorded stock and this delivery.';
@@ -5103,6 +5289,7 @@
         }
         ui('line').value=line.id;balance();
         ui('qty').value=next.qty;ui('expiry').value=next.expiry;ui('arrival').value=next.receivedOn;ui('lot').value='';
+        showDateReview();
         draftEdited=true;++draftVersion;
         ui('split-note').textContent='Second lot of two. Check the later expiry and enter this lot’s own warehouse ID.';
         ui('split-note').hidden=false;
@@ -5157,12 +5344,74 @@
           } else if (nextLotReady) ui('lot').focus();
         }
       }
+      // Review the exact draft before an out-of-window write, including split and replacement lots.
+      const warning=ui('warning');
+      let review=null;
+      function discardReview() {
+        review=null;
+        if (warning.open) warning.close();
+      }
+      function outsidePlan(day) {
+        return day.length===10 && day>'2026-12-28';
+      }
+      function showDateReview(canceled=false) {
+        const day=ui('arrival').value, late=outsidePlan(day), submit=ui('submit');
+        submit.textContent=late?'Review late date':'Confirm receipt';
+        if (late) submit.setAttribute('aria-haspopup','dialog');
+        else submit.removeAttribute('aria-haspopup');
+        ui('date-help').hidden=!late;
+        ui('draft-note').textContent=canceled?'No receipt saved. Your draft is still here. ':'';
+        // On return the user has just heard the full warning. Describe the retained draft.
+        ui('arrival').setAttribute('aria-describedby',canceled?'rq-draft-note':'rq-date-help');
+        const risk=late ? date(day)+' is after December 28. Saving it would move all pending trucks beyond this plan. “Review late date” opens a check before anything is saved.' : '';
+        if (ui('date-risk').textContent!==risk) ui('date-risk').textContent=risk;
+      }
+      ui('arrival').addEventListener('input',()=>showDateReview());
+      function receiptDraft() {
+        return {shipmentId:selected()?.id,lineId:ui('line').value,lotId:ui('lot').value,
+          qty:ui('qty').valueAsNumber,receivedOn:ui('arrival').value,expiry:ui('expiry').value};
+      }
       ui('form').addEventListener('submit',event => {
         event.preventDefault();
-        const shipment=selected();
-        if (current && shipment) save({shipmentId:shipment.id,lineId:ui('line').value,lotId:ui('lot').value,qty:ui('qty').valueAsNumber,
-          receivedOn:ui('arrival').value,expiry:ui('expiry').value},true);
+        if (!current || saving || !selected()) return;
+        discardReview();
+        const draft=receiptDraft();
+        if (!outsidePlan(draft.receivedOn)) return save(draft,true);
+        review={draft,version,edits:draftVersion};
+        ui('warning-lot').textContent=selected().supplier+' · '+count(draft.qty,'unit')+' · Lot '+draft.lotId+' · Received '+date(draft.receivedOn)+'.';
+        ui('accept-date').textContent='Save receipt for '+date(draft.receivedOn);
+        // Keep the review beside this shipment. A page-wide modal replays unrelated live regions on close.
+        warning.show();
+        ui('cancel-date').focus({preventScroll:true});
+        warning.scrollIntoView({block:'nearest'});
       });
+      function cancelDate() {
+        review=null;
+        showDateReview(true);
+        ui('arrival').focus();
+        // Give assistive technology a rendered date field before removing its previous focus target.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if (!review && warning.open) warning.close();
+        }));
+      }
+      ui('cancel-date').onclick=cancelDate;
+      warning.addEventListener('cancel',event=>{event.preventDefault();cancelDate();});
+      warning.addEventListener('keydown',event=>{
+        if (event.key==='Escape') {event.preventDefault();event.stopPropagation();cancelDate();}
+      });
+      document.addEventListener('focusin',event=>{
+        if (review && !warning.contains(event.target)) discardReview();
+      });
+      ui('accept-date').onclick=()=>{
+        const draft=receiptDraft(), prior=review;
+        review=null;warning.close();
+        if (!prior || !current || saving || prior.version!==version || prior.edits!==draftVersion ||
+            Object.keys(draft).some(k=>prior.draft[k]!==draft[k])) {
+          feedback('The draft or queue changed. Check the lot and date again before saving.',true);
+          return;
+        }
+        save({...draft,confirmReceivedOn:draft.receivedOn},true);
+      };
       ui('preview').onclick=previewExpiry;
       ui('counter-find').onclick=findCounter;
       ui('agreement-save').onclick=saveAgreement;
@@ -5188,6 +5437,7 @@
         if (r) save({shipmentId:r.shipmentId,lineId:r.lineId,lotId:r.lotId,qty:r.qty,receivedOn:r.receivedOn,expiry:r.expiry});
       };
       ui('form').addEventListener('input',event=>{
+        discardReview();
         if (event.target===ui('later-expiry')) {clearCounter();return;}
         if (event.target!==ui('lot')) clearSplit();
         draftEdited=true;++draftVersion;clearPreview();
@@ -5197,6 +5447,11 @@
       ui('filter').onchange=showShipments;
       ui('search').oninput=showShipments;
       ui('refresh').onclick=() => {loadAgreements();refresh();};
+      ui('delivery').onclick=() => {
+        const title=ui('delivery-title');
+        title.focus({preventScroll:true});
+        title.scrollIntoView({block:'start'});
+      };
       ui('compare').onclick=() => {
         if (current && selected()) window.dispatchEvent(new CustomEvent('holiday-review-promise',{
           detail:{window:windowName,shipmentId:selectedId}
@@ -5242,6 +5497,7 @@
               ui('line').value=line.id;ui('line').dispatchEvent(new Event('change'));
               recoveryDraft=target.backup;
               ui('qty').value=option.qty;ui('arrival').value=option.availableOn;ui('expiry').value=option.expiry;
+              showDateReview();
               draftEdited=true;++draftVersion;
               const note=ui('target-note');note.hidden=false;
               note.textContent='Backup pack for '+agreement.order.customer+' under agreement '+shortId(agreement.id)+'. Check the actual dates and enter the warehouse lot ID.';

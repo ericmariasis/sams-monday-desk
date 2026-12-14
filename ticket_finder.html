@@ -309,7 +309,8 @@
       const row=rows.get(selected.id);
       block.hidden=false;
       block.dataset.short=String(Boolean(row && !row.monday.ready));
-      const qualifier=selected.scenario?'Original orders, without this scenario. ':selected.window==='week'?'All orders through Dec 28. ':'';
+      const qualifier=selected.window==='week'?'Monday includes earlier orders excluded from the week scenario. ':
+        selected.scenario?'Original orders, without this scenario. ':'';
       const message=row?'Monday, Dec 14 plan · '+state(row.monday):'Monday, Dec 14 plan · '+(phase==='loading'?'Reading orders…':'Unavailable. Recheck before picking.');
       node(block,'strong',message);
       node(block,'p',qualifier+'If the backlog waited, use Monday’s picks.','rb-note');

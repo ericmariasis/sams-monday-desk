@@ -69,6 +69,14 @@
     #recovery-board #recovery-day-check button { display:block; margin:.2rem 0 0; min-height:2.75rem; text-decoration:underline; text-underline-offset:.2em; }
     #recovery-board .rb-print-plan,#recovery-printout .rb-print-plan { font-size:1rem; font-weight:700; padding:.55rem 0; border-block:1px solid currentColor; }
     #recovery-printout { display:none; }
+    #recovery-board .rb-scope { margin:.5rem 0; border-left:3px solid #355e4b; padding:.55rem .8rem; background:#e7eee4; color:#21372e; font-size:.94rem; }
+    #recovery-board .rb-scope:empty { display:none; }
+    #recovery-board .rb-scope[data-week=true] { border-color:#965010; background:#fdf1d8; }
+    #recovery-board [hidden] { display:none !important; }
+    #recovery-board .rb-week-filter { display:flex; gap:.35rem; align-items:center; cursor:pointer; min-height:44px; font-weight:650; font-size:.92rem; }
+    #recovery-board .rb-week-filter input { min-width:1.2rem; width:1.2rem; height:1.2rem; accent-color:#244431; }
+    #recovery-board .rb-tools fieldset { min-width:0; }
+    #recovery-board .rb-tools button { white-space:normal; height:auto; }
     @media (max-width:680px) {
       #recovery-board .rb-split { grid-template-columns:minmax(0,1fr); }
       #recovery-board .rb-register { border-right:0; border-bottom:2px solid var(--rb-ink); }
@@ -93,9 +101,9 @@
     <div class="rb-total"><strong><span id="recovery-ready">–</span> / <span id="recovery-total">–</span></strong> <span id="recovery-total-label">orders ready</span></div>
   </div>
   <div class="rb-tools">
-    <fieldset><legend>Ship by</legend><div class="rb-buttons">
-      <button type="button" data-recovery-window="week" aria-pressed="true">Dec 14–20</button>
-      <button type="button" data-recovery-window="extended" aria-pressed="false">Through Dec 28</button>
+    <fieldset><legend>Which orders get stock?</legend><div class="rb-buttons">
+      <button type="button" data-recovery-window="extended" aria-pressed="true">Include backlog · through Dec 28</button>
+      <button type="button" data-recovery-window="week" aria-pressed="false">Week only · Dec 14–20</button>
     </div></fieldset>
     <fieldset><legend>Eligible candy-cane packs received Dec 15 · scenario</legend><div class="rb-buttons">
       <button type="button" data-recovery-packs="0" aria-pressed="true">0 packs</button>
@@ -106,6 +114,7 @@
     <button class="rb-link" type="button" id="recovery-reset" hidden>Reset scenario</button>
     <button class="rb-link" type="button" id="recovery-hearthside">Review Hearthside’s Dec 27–28 order →</button>
   </div>
+  <p id="recovery-scope" class="rb-scope" role="status"></p>
   <p class="rb-load" id="recovery-status" role="status">Reading the shipping plan…</p>
   <button type="button" class="rb-action" id="recovery-retry" hidden>Retry shipping plan</button>
   <div class="rb-changes" id="recovery-tradeoffs" hidden aria-live="polite"></div>
@@ -114,6 +123,8 @@
       <div class="rb-register-head"><h2 id="recovery-orders-title" tabindex="-1">Store orders</h2>
         <button id="recovery-find" class="rb-link" type="button" aria-haspopup="dialog" hidden>Find a store ticket</button>
         <p class="rb-note">Friday, Dec 11 plan · Select a store to check the date before picking.</p>
+        <label class="rb-week-filter" id="recovery-date-option"><input type="checkbox" id="recovery-date-filter"> Show Dec 14–20 only</label>
+        <p class="rb-note" id="recovery-visible" role="status"></p>
         <div class="rb-buttons" role="group" aria-label="Filter store orders">
           <button type="button" data-recovery-filter="all" aria-pressed="true">All</button>
           <button type="button" data-recovery-filter="short" aria-pressed="false">Short</button>
@@ -175,7 +186,7 @@
         let selected = '';
         let filter = 'all';
         let generation = 0;
-        let wanted = {window:'week',packs:0,protect:'',earlier:''};
+        let wanted = {window:'extended',packs:0,protect:'',earlier:''};
         let lastRequest = {};
 
         function make(tag, text, className) {
@@ -184,13 +195,18 @@
           if (className) item.className = className;
           return item;
         }
+        // Filter already allocated tickets. Filtering must never free an earlier order's stock.
+        const dateFilter=byId('date-filter');
+        const scopeName=plan=>plan.window==='week'?'Week only · Dec 14–20 · earlier orders excluded':'Backlog included · through Dec 28';
+        const inDates=order=>!dateFilter.checked || report.window==='week' ||
+          (order.shipDate>='2026-12-14' && order.shipDate<='2026-12-20');
         function matches(order) {
           return filter === 'all' || (filter === 'ready' ? order.ready : !order.ready);
         }
         function coverage(order) {
           if (!order.ready) return 'Short';
           if (order.picks.some(pick => pick.simulated)) return 'Covered if received';
-          return report.packs || report.protect || report.earlier ? 'Covered in plan' : 'Ready';
+          return report.window==='week' ? 'Week scenario' : report.packs || report.protect || report.earlier ? 'Covered in plan' : 'Ready';
         }
         function markButtons(dataset, value) {
           for (const button of board.querySelectorAll('[data-recovery-' + dataset + ']')) {
@@ -198,7 +214,7 @@
           }
         }
         function scenarioText(plan) {
-          const parts = [];
+          const parts = plan.window==='week' ? [scopeName(plan)] : [];
           if (plan.packs) parts.push(number.format(plan.packs) + ' extra eligible packs on Dec 15');
           for (const [id,label] of [[plan.protect,'first priority'],[plan.earlier,'requested ship date']]) {
             const change = plan.orders.find(order => order.id === id);
@@ -216,6 +232,7 @@
         function select(id, navigate) {
           const order = report.orders.find(item => item.id === id);
           if (!order) return;
+          if (!inDates(order)) dateFilter.checked=false;
           if (!matches(order)) filter = 'all';
           selected = order.id;
           renderOrders();
@@ -224,14 +241,20 @@
           }
         }
         function renderOrders() {
-          const rows = report.orders.filter(matches).sort((a,b) =>
+          const visible=report.orders.filter(inDates);
+          byId('date-option').hidden=report.window==='week';
+          const rows = visible.filter(matches).sort((a,b) =>
             Number(a.ready) - Number(b.ready) || a.shipDate.localeCompare(b.shipDate) || a.id.localeCompare(b.id));
           if (!rows.some(order => order.id === selected)) selected = rows.length ? rows[0].id : '';
           markButtons('filter',filter);
-          const counts = {all:report.total,short:report.total-report.ready,ready:report.ready};
+          const ready=visible.filter(o=>o.ready).length;
+          const counts = {all:visible.length,short:visible.length-ready,ready};
+          const scenario=Boolean(scenarioText(report));
+          byId('visible').textContent=ready+' of '+visible.length+(scenario?' covered':' ready')+
+            (dateFilter.checked && report.window==='extended'?' · Dec 14–20 · earlier orders keep their stock.':' · '+scopeName(report));
           for (const control of board.querySelectorAll('[data-recovery-filter]')) {
             const key = control.dataset.recoveryFilter;
-            const label = key === 'ready' && (report.packs || report.protect || report.earlier) ? 'Covered' : key[0].toUpperCase() + key.slice(1);
+            const label = key === 'ready' && scenario ? 'Covered' : key[0].toUpperCase() + key.slice(1);
             control.textContent = label + ' ' + number.format(counts[key]);
           }
           const ledger = byId('ledger');
@@ -272,11 +295,14 @@
           byId('ticket-label').textContent = title + ' · ' + order.picks.length + (order.picks.length === 1 ? ' lot' : ' lots');
           byId('print').textContent = 'Print ' + title.toLowerCase();
           sheet.replaceChildren(make('h3',title + ' · ' + order.customer),
-            make('p','Friday, December 11 · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
+            make('p','Friday, December 11 · '+scopeName(report)+' · '+(scenario||simulated?'Scenario only':'Snapshot plan · Verify the day of dispatch before picking'),'rb-print-plan'),
             make('p','Order ' + order.id + ' · Ship ' + dateLabel(order.shipDate),'rb-meta'));
           if (!sourceNode) sheet.append(make('p','Recheck Monday availability before using these lots.','rb-print-recheck'));
           if (scenario || simulated) {
-            sheet.append(make('p','Planning only. ' + scenario + (simulated ? '. Includes a hypothetical receipt.' : '.'),'rb-sim'));
+            const assumptions = [report.window==='week'?'Recheck with the backlog before picking':'',
+              report.window==='week' ? scenarioText({...report,window:'extended'}) : scenario,
+              simulated ? 'Includes a hypothetical receipt' : ''].filter(Boolean);
+            sheet.append(make('p','Planning only. ' + assumptions.join('. ') + '.','rb-sim'));
           } else {
             const confirmed = order.picks.some(pick => pick.shipmentId);
             const description = confirmed ? (sourceNode ? 'Includes receipts entered in this offline rehearsal.' :
@@ -311,12 +337,13 @@
           byId('store').textContent = order ? order.customer : 'Select a store order';
           byId('order-id').textContent = order ? 'Order ' + order.id : '';
           const state = byId('order-status');
-          state.textContent = order ? 'Friday, Dec 11 · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
+          state.textContent = order ? 'Friday, Dec 11 · '+scopeName(report)+' · '+(order.promised ? 'Saved promise · ' : '')+(order.ready ? coverage(order) : 'Short on eligible stock') : '';
           byId('day-check').hidden=true;
           if (!order) return;
           state.dataset.ready = String(order.ready);
           byId('promise').hidden = !order.promised && (!order.ready || Boolean(report.packs || report.protect || report.earlier));
-          byId('promise').textContent = order.promised ? 'Review saved promise' : 'Review store promise';
+          byId('promise').textContent = report.window==='week' ? 'Check this order with the backlog' :
+            order.promised ? 'Review saved promise' : 'Review store promise';
           byId('requested').textContent = dateLabel(order.requested);
           byId('committed').textContent = dateLabel(order.committed);
           byId('shipdate').textContent = dateLabel(order.shipDate);
@@ -350,7 +377,7 @@
           byId('sheet').replaceChildren();
           if (!byId('ticket').hidden) pickSheet(order);
           if (!sourceNode) document.dispatchEvent(new CustomEvent('holiday-board-ticket',{detail:{
-            id:order.id, window:report.window, scenario:Boolean(report.packs||report.earlier||report.protect)
+            id:order.id, window:report.window, scenario:Boolean(report.window==='week'||report.packs||report.earlier||report.protect)
           }}));
           byId('handoff').hidden = !shortages.length;
           const request = byId('request');
@@ -359,7 +386,7 @@
             const cutoff = asDate(order.shipDate);
             cutoff.setUTCDate(cutoff.getUTCDate() + 22);
             const needed = shortages.map(row => number.format(row.qty) + ' units of ' + row.name).join(', ');
-            request.textContent = 'Please check stock for ' + order.customer + ', order ' + order.id + '. The ' +
+            request.textContent = scopeName(report) + ' · Please check stock for ' + order.customer + ', order ' + order.id + '. The ' +
               (policy ? 'scenario' : 'shipping plan') + ' is short ' + needed + ' for ' + dateLabel(order.shipDate) +
               '. Which quantities can receiving confirm by that date with expiration on ' + calendar.format(cutoff) +
               ' or later? Please include the lot IDs and expiration dates.';
@@ -431,7 +458,8 @@
             report = next;
             byId('print').disabled = false;
             byId('promise').disabled = false;
-            if (!previous || previous.window !== next.window) { selected = ''; filter = 'all'; }
+            if (!previous || previous.window !== next.window) filter = 'all';
+            if (navigation.hearthside || navigation.orderId && !next.orders.some(o=>o.id===navigation.orderId && inDates(o))) dateFilter.checked=false;
             if (navigation.orderId) {
               selected = navigation.orderId;
               filter = 'all';
@@ -448,9 +476,14 @@
             }
             byId('ready').textContent = number.format(report.ready);
             byId('total').textContent = number.format(report.total);
-            const windowLabel = board.querySelector('[data-recovery-window="'+report.window+'"]').textContent;
-            const statusLabel = report.packs || report.protect || report.earlier ? 'covered in scenario' : 'orders ready in plan';
-            byId('total-label').textContent = statusLabel+' · Ship dates: '+windowLabel;
+            const windowLabel = scopeName(report);
+            const weekOnly=report.window==='week';
+            byId('scope').dataset.week=String(weekOnly);
+            byId('scope').textContent=weekOnly?
+              'Week only · earlier orders excluded. This scenario gives the week first use of unreserved stock. Include the backlog before promising a basket.':
+              'Backlog included. Earlier commitments use stock first. Filter the list below to see the week without changing picks.';
+            const statusLabel = scenarioText(report) ? 'covered in scenario' : 'orders ready in plan';
+            byId('total-label').textContent = statusLabel+' · '+windowLabel;
             byId('reset').hidden = !report.packs && !report.protect && !report.earlier;
             markButtons('window',report.window);
             markButtons('packs',report.packs);
@@ -474,6 +507,7 @@
             if (version === generation) board.setAttribute('aria-busy','false');
           }
         }
+        dateFilter.onchange=()=>{ filter='all';renderOrders(); };
         for (const button of board.querySelectorAll('[data-recovery-window]')) {
           button.onclick = () => load({...wanted,window:button.dataset.recoveryWindow,protect:'',earlier:''});
         }
@@ -486,7 +520,8 @@
         byId('hearthside').onclick = () => load({window:'extended',packs:0,protect:'',earlier:''},{hearthside:true});
         byId('reset').onclick = () => load({window:wanted.window,packs:0,protect:'',earlier:''});
         byId('protect').onclick = () => load({...wanted,protect:report.protect === selected ? '' : selected});
-        byId('promise').onclick = () => window.dispatchEvent(new CustomEvent('holiday-review-promise',{
+        byId('promise').onclick = () => report.window==='week' ?
+          load({window:'extended',packs:0,protect:'',earlier:''},{orderId:selected}) : window.dispatchEvent(new CustomEvent('holiday-review-promise',{
           detail:{window:report.window,orderId:selected}
         }));
         window.addEventListener('holiday-promise-saved',() => load({window:wanted.window,packs:0,protect:'',earlier:''}));

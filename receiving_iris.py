@@ -13,7 +13,7 @@ from main_street_challenge import (GOLDEN_CORRECTION_EXPIRY, GOLDEN_CORRECTION_L
                                    counteroffer_receiving_report, counteroffer_receiving_request,
                                    delivery_proof, delivery_request, departure_manifest, dispatch_report,
                                    later_offer, recovery_deadline, rematch_report)
-from order_recovery import AS_OF
+from order_recovery import AS_OF, WINDOWS
 from promise_engine import (PromiseConflict, compare, delivery_targets, find_order_recovery,
                             preview_pallet_expiry, recovery as promised_recovery, save, supplier_counteroffer)
 from receiving_queue import ReceiptConflict, call_date_comparison, confirm, rank
@@ -494,6 +494,12 @@ def receive(snapshot, body):
     inbound = shipments()
     try:
         payload = json.loads(body)
+        # Bind confirmation to the date under the receiving lock. Never store it as lot data.
+        acknowledged = None
+        if isinstance(payload, dict) and "confirmReceivedOn" in payload:
+            acknowledged = payload.pop("confirmReceivedOn")
+            if not isinstance(acknowledged, str) or acknowledged != payload.get("receivedOn"):
+                raise ValueError("The receipt date changed. Check it again before saving.")
         if isinstance(payload, dict) and "recoveryAgreementId" in payload:
             key = payload.pop("recoveryAgreementId")
             if not isinstance(key, str) or len(key) != 36:
@@ -505,6 +511,8 @@ def receive(snapshot, body):
                                       outbound_shipments(agreement["order"]["id"]))
         else:
             result = confirm(source, inbound, receipts, payload)
+        if not result["duplicate"] and result["receipt"]["receivedOn"] > WINDOWS["extended"][1] and not acknowledged:
+            raise ValueError("Confirm the date after December 28. It puts every pending truck outside the plan.")
     except AgreementConflict as error:
         return json.dumps({"error": "agreement_conflict", "message": str(error)})
     except ReceiptConflict as error:
