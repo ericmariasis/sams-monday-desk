@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sam’s Monday at CrunchCo · Warehouse contest demo</title>
+  <style>
+    :root { color-scheme:light; --ink:#152e24; --muted:#4a5c52; --paper:#f7f5eb; --rule:#aab5a8; --accent:#24553c; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.48 "Segoe UI",Arial,sans-serif; }
+    main { width:min(calc(100% - 2rem),68rem); margin:clamp(1.5rem,4vw,3rem) auto 3rem; }
+    header { border-top:3px double var(--ink); padding:.75rem 0 1.15rem; }
+    .edition { display:flex; justify-content:space-between; gap:1rem; margin:0; color:var(--muted); font-size:.84rem; }
+    h1,h2 { font-family:Georgia,serif; font-weight:500; line-height:1.15; }
+    h1 { margin:.6rem 0 .35rem; font-size:clamp(2.25rem,6vw,4.5rem); letter-spacing:-.045em; }
+    header p:last-child { margin:0; max-width:60ch; }
+    video { display:block; width:100%; aspect-ratio:16/9; background:#13251e; }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    a:focus-visible, button:focus-visible,video:focus-visible { outline:3px solid #8d590c; outline-offset:3px; }
+    .formats { display:flex; flex-wrap:wrap; gap:.35rem 1.4rem; margin:.7rem 0 1.3rem; }
+    h2 { margin:.5rem 0; font-size:1.55rem; }
+    ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; margin:0; list-style:none; gap:0 1.5rem; }
+    li { border-top:1px solid var(--rule); }
+    button { display:flex; align-items:baseline; gap:.8rem; width:100%; min-height:2.75rem; padding:.55rem .25rem; color:var(--ink);
+      border:0; background:transparent; text-align:left; font:inherit; cursor:pointer; }
+    button span { color:var(--muted); font-variant-numeric:tabular-nums; }
+    button:hover { background:#e9ede4; }
+    button[aria-current="true"] { font-weight:700; background:#e3e9dd; }
+    #player-note { margin:.6rem 0; }
+    #live-handoff { margin:.8rem 0; padding:.9rem 1rem; border-left:4px solid var(--accent); background:#e3e9dd; }
+    #live-handoff a { display:inline-block; min-height:2.75rem; padding:.6rem 0; font-weight:700; }
+    footer { margin-top:1.6rem; border-top:2px solid var(--ink); padding-top:.8rem; }
+    @media(max-width:580px) { ol { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="edition"><span>CrunchCo Distribution</span><span>Narrated film with English captions · 3 min</span></p>
+    <h1>Sam’s Monday at CrunchCo</h1>
+    <p>Sam follows up on bark past its estimated arrival date, confirms the next day’s loads, and picks a lot for Corner Pantry. Then a wet carton puts Hilltop’s December 19 order in doubt.</p>
+  </header>
+  <video id="film" aria-label="Sam’s Monday at CrunchCo, narrated contest demo with English captions" controls playsinline preload="metadata" poster="Sams-Monday.jpg">
+    <source src="Sams-Monday.mp4" type="video/mp4">
+    <track id="english" kind="captions" srclang="en" label="English" default>
+    <a href="Sams-Monday.mp4">Open the film</a>
+  </video>
+  <p id="player-note" role="status" hidden></p>
+  <section id="live-handoff" hidden aria-label="Your private Hilltop shift">
+    <strong>Your turn on the receiving desk</strong><br>
+    <a id="live-ticket" href="#live-handoff">Open my live Hilltop ticket</a><br>
+    Start with the short December 19 order. File the crew’s findings and identify the pack that saves it.
+  </section>
+  <p class="formats">
+    <a href="Sams-Monday.mp4">Open MP4</a>
+    <a href="Sams-Monday.en.vtt">English captions</a>
+    <a href="Sams-Monday-transcript.md">Read the transcript</a>
+  </p>
+  <nav aria-labelledby="chapters-heading">
+    <h2 id="chapters-heading">Play a chapter</h2>
+    <ol>
+      <li><button type="button" data-start="0"><span>0:00</span> Monday at the desk</button></li>
+      <li><button type="button" data-start="14"><span>0:14</span> Compare bark past its ETA and December 12 loads</button></li>
+      <li><button type="button" data-start="42"><span>0:42</span> Pick Corner Pantry’s lot</button></li>
+      <li><button type="button" data-start="70"><span>1:10</span> Inspect the wet carton</button></li>
+      <li><button type="button" data-start="93"><span>1:33</span> Make a prediction</button></li>
+      <li><button type="button" data-start="115"><span>1:55</span> Inspect Hilltop’s ticket</button></li>
+      <li><button type="button" data-start="136"><span>2:16</span> Read the crew’s count</button></li>
+      <li><button type="button" data-start="157"><span>2:37</span> Reopen Hilltop’s ticket</button></li>
+      <li><button type="button" data-start="162"><span>2:42</span> Recheck the backlog for Monday</button></li>
+    </ol>
+  </nav>
+  <footer><a href="Corner-Pantry-walkthrough.html#monday-inspect">Try the inspection on Sam’s desk · offline replay</a></footer>
+</main>
+<script id="local-captions" type="text/vtt">WEBVTT
+
+1
+00:00:00.580 --> 00:00:05.530
+It’s Monday at CrunchCo. Sam has baskets to pack and a
+weather alert on the desk.
+
+2
+00:00:06.205 --> 00:00:13.022
+Sam has to choose who to call and which lot to pack.
+What does a wet carton mean for Hilltop?
+
+3
+00:00:14.360 --> 00:00:21.030
+On December 11, eight bark shipments are
+past their estimated arrival dates.
+None has a recorded arrival.
+
+4
+00:00:21.650 --> 00:00:26.950
+Of those 2,240 units,
+Cocoa Ridge has 700, the most.
+
+5
+00:00:28.380 --> 00:00:32.934
+For the two loads due December 12,
+Prairie Crunch has 340 units.
+
+6
+00:00:34.480 --> 00:00:39.759
+The count for Harvest Hollow is 280.
+The first call goes to Prairie Crunch.
+
+7
+00:00:42.580 --> 00:00:48.660
+The December 14 order is for Corner Pantry. They need
+one pack of peppermint bark, weighing 8 ounces.
+
+8
+00:00:49.233 --> 00:00:54.875
+The pick location is aisle A3, B01. That lot expires
+January 9.
+
+9
+00:00:55.404 --> 00:01:00.982
+The stock count is 880. On the requested shipping
+date, there are 26 days of shelf life left.
+
+10
+00:01:03.350 --> 00:01:09.288
+The warehouse requires at least 22 days. This is the
+earliest lot that qualifies.
+
+11
+00:01:10.580 --> 00:01:17.702
+An outdoor humidity reading of 86 percent opened the
+inspection. A later reading of 89 percent kept it
+open.
+
+12
+00:01:18.880 --> 00:01:25.524
+The crew finds a wet outer carton in bin B02. They
+haven’t checked the individual packs yet.
+
+13
+00:01:26.672 --> 00:01:32.016
+Sam holds all 1,530 packs until the crew can check
+them.
+
+14
+00:01:33.580 --> 00:01:37.393
+For the December 19 order, Hilltop needs one more
+pack.
+
+15
+00:01:40.123 --> 00:01:44.923
+So, after the crew checks the packs, will Hilltop
+still need a shortage call?
+
+16
+00:01:55.580 --> 00:02:01.888
+This is Hilltop’s ticket during the precautionary
+hold. Its original pick used one bark pack from B02.
+
+17
+00:02:03.697 --> 00:02:06.910
+With the whole lot held, Hilltop is one pack short.
+
+18
+00:02:08.194 --> 00:02:14.402
+Across the warehouse, 82 of 200 orders are ready. Ten
+orders that could ship now need calls.
+
+19
+00:02:16.213 --> 00:02:22.027
+The crew just finished checking every pack. Their
+second report says only one had a broken seal.
+
+20
+00:02:22.610 --> 00:02:28.486
+The crew explicitly cleared the other 1,529. All were
+dry and intact.
+
+21
+00:02:28.648 --> 00:02:36.757
+Sam records one pack on hold. Both reports stay on
+file. The physical count stays at 1,530.
+
+22
+00:02:37.350 --> 00:02:41.917
+For Hilltop, pick the January 27 pack
+from bin B02.
+
+23
+00:02:42.180 --> 00:02:47.917
+Friday’s plan fills 92 orders. If the backlog
+waits until Monday, it’s 91.
+
+24
+00:02:48.200 --> 00:02:53.687
+Call Evergreen about their tray. They need three
+packs of gingerbread and we only have two.
+
+25
+00:02:54.328 --> 00:02:59.359
+Before the count, Hilltop was one bark pack short. Now
+it’s ready to ship.
+
+
+</script>
+<script>
+  (() => {
+    const film=document.querySelector('#film');
+    if(document.documentElement.dataset.liveTicket==='true'){
+      const handoff=document.querySelector('#live-handoff'),link=document.querySelector('#live-ticket');
+      handoff.hidden=false;link.href='/ticket#film-handoff';document.querySelector('footer').hidden=true;
+      film.addEventListener('ended',()=>{link.focus({preventScroll:true});handoff.scrollIntoView({block:'center'});});
+    }
+    const track=document.querySelector('#english');
+    // Many browsers disallow adjacent-file caption requests when an HTML file is opened directly.
+    const localCopy=document.querySelector('#local-captions').textContent.trimEnd()+'\n';
+    track.src=location.protocol==='file:' && localCopy.includes('-->')
+      ? URL.createObjectURL(new Blob([localCopy],{type:'text/vtt;charset=utf-8'}))
+      : 'Sams-Monday.en.vtt';
+    track.track.mode='showing';
+    const chapters=Array.from(document.querySelectorAll('[data-start]'));
+    let pending=null;
+    function display() {
+      const active=chapters.filter(b=>Number(b.dataset.start)<=film.currentTime).pop();
+      for (const chapter of chapters) {
+        if (chapter===active) chapter.setAttribute('aria-current','true');
+        else chapter.removeAttribute('aria-current');
+      }
+    }
+    function seek() {
+      if (pending===null || !film.readyState) return;
+      film.currentTime=pending;
+      pending=null;
+    }
+    function note(message) {
+      const status=document.querySelector('#player-note');
+      status.textContent=message;
+      status.hidden=false;
+    }
+    for (const b of chapters) b.addEventListener('click',()=>{
+      pending=Number(b.dataset.start);
+      seek();
+      film.play().catch(()=>note('Use the video’s Play button, or open the MP4 link below.'));
+    });
+    film.addEventListener('loadedmetadata',seek);
+    film.addEventListener('timeupdate',display);
+    film.addEventListener('seeked',display);
+    film.addEventListener('playing',()=>{document.querySelector('#player-note').hidden=true;});
+    film.addEventListener('error',()=>note('This browser could not play the film. Open the MP4 or read the transcript below.'));
+    display();
+  })();
+</script>
+</body>
+</html>
