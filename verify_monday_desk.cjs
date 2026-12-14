@@ -46,6 +46,45 @@ async function run() {
         }
       }
       assert.equal(await call.locator('[data-value]').innerText(),'700');
+      // Save the initial desk before moving focus down to the receipt scenarios.
+      if (out) {
+        await fs.mkdir(out,{recursive:true});
+        await page.screenshot({path:path.join(out, (live?'live':'offline')+'-'+name+'.png')});
+      }
+      const weekend=call.locator('[data-weekend]');
+      const toggle=weekend.locator('summary');
+      const status=weekend.getByRole('status');
+      const harvest=weekend.getByRole('checkbox',{name:/Harvest Hollow.*280/});
+      const prairie=weekend.getByRole('checkbox',{name:/Prairie Crunch.*340/});
+      const writes=[];
+      const watch=req=>{ if(!['GET','HEAD'].includes(req.method())) writes.push(req.url()); };
+      page.on('request',watch);
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      const decision=async re=>{
+        assert.match(await status.innerText(),re);
+        assert.equal(await call.locator('[data-value]').innerText(),'700');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      };
+      await decision(/Call Harvest Hollow first.*2,860.*610 \+ 280 = 890.*700/s);
+      if(out) {
+        await weekend.screenshot({path:path.join(out,'monday-pending-'+name+'.png')});
+      }
+      await harvest.focus();
+      await page.keyboard.press('Space');
+      await decision(/Call Cocoa Ridge first.*2,580.*700.*610/s);
+      assert.ok(await harvest.evaluate(el=>el===document.activeElement));
+      if(out) await weekend.screenshot({path:path.join(out,'monday-received-'+name+'.png')});
+      await prairie.check();
+      await decision(/Call Cocoa Ridge first.*2,240.*700.*610/s);
+      await harvest.uncheck();
+      await decision(/Call Harvest Hollow first.*2,520.*890.*700/s);
+      await prairie.uncheck();
+      await decision(/Call Harvest Hollow first.*2,860.*890/s);
+      await toggle.click();
+      page.off('request',watch);
+      assert.deepEqual(writes,[]);
+      console.log('PASS '+name+' · all four weekend receipt scenarios, Friday unchanged, no writes');
       assert.match(await call.locator('[data-note]').innerText(),/2,240/);
       assert.match(await call.locator('[data-next-call]').innerText(),/December 12.*Call Prairie Crunch first/);
       assert.match(await call.locator('[data-next-note]').innerText(),/340.*Harvest Hollow.*280/);
@@ -54,10 +93,6 @@ async function run() {
       assert.match(await inspect.locator('[data-note]').innerText(),/B01 and B02.*indoors/);
       assert.ok(await desk.evaluate(e=>e.getBoundingClientRect().top < window.innerHeight), 'Entry should open on the desk');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth+1), 'Horizontal overflow at '+width);
-      if (out) {
-        await fs.mkdir(out,{recursive:true});
-        await page.screenshot({path:path.join(out, (live?'live':'offline')+'-'+name+'.png')});
-      }
       let issueId = null;
       if (live) {
         const response = await context.request.get(new URL('/csp/holiday/warehouse/humidity', url).href);
@@ -73,7 +108,7 @@ async function run() {
         [pack,[/a19888ce-e9a9-4f0a-8783-a5829e81bd03/i,/880/,/26/]],
         [inspect,[/KCXY/i,/89\s*%/,/outdoor/i,issueId ? new RegExp(issueId,'i') : /[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}/i]]
       ]) {
-        const details=article.locator('details').first(), summary=details.locator(':scope > summary');
+        const details=article.locator('details:not([data-weekend])').first(), summary=details.locator(':scope > summary');
         // Exercise the keyboard interaction and verify the evidence becomes readable.
         if (await details.evaluate(e=>e.open)) await summary.click();
         await summary.focus();

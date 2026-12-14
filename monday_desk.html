@@ -34,6 +34,18 @@
     #monday-desk dd { margin:0; font-weight:500; overflow-wrap:anywhere; }
     #monday-call .md-next { grid-column:1/-1; border-top:1px solid var(--md-rule); margin:.65rem 0 0; padding-top:.5rem; font-size:.9rem; line-height:1.4; }
     #monday-call [data-next-note] { display:block; color:var(--md-muted); }
+    #monday-call [data-weekend] { background:#f1f4ea; border-bottom:1px solid var(--md-rule); }
+    #monday-call [data-weekend] > summary { border-top:none; }
+    #monday-call [data-weekend] > summary small { display:inline-block; margin-left:.5rem; font-size:.77rem; font-weight:500; color:var(--md-muted); }
+    #monday-call .md-receipts { padding:0 var(--md-pad) 1rem; font-size:.89rem; line-height:1.45; }
+    #monday-call .md-receipts p { margin:.15rem 0 .55rem; }
+    #monday-call .md-receipts fieldset { margin:0; padding:0; min-width:0; border:none; }
+    #monday-call .md-receipts legend { font-weight:650; padding:0; }
+    #monday-call [data-loads] label { display:flex; gap:.65rem; align-items:center; min-height:2.8rem; border-bottom:1px solid var(--md-rule); cursor:pointer; font-size:.9rem; }
+    #monday-call [data-loads] input { width:1.15rem; height:1.15rem; margin:0; flex:none; accent-color:var(--md-ink); }
+    #monday-call [data-scenario] { padding:.7rem; border-left:3px solid #a47838; background:var(--md-paper); margin:.75rem 0 .6rem; font-variant-numeric:tabular-nums; }
+    #monday-call [data-scenario] strong { display:block; font:600 1.18rem/1.3 Georgia,serif; margin-bottom:.25rem; }
+    #monday-call [data-scenario] span { display:block; }
     #monday-call table { width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:.8rem; font-size:.83rem; font-variant-numeric:tabular-nums; }
     #monday-call caption { text-align:start; font-weight:650; margin-bottom:.3rem; }
     #monday-call :is(td,th) { border-bottom:1px solid var(--md-rule); padding:.35rem .25rem; vertical-align:top; text-align:left; overflow-wrap:anywhere; }
@@ -157,19 +169,30 @@
       #monday-desk article > details > summary { padding:.48rem .9rem; }
     }
     @media(max-width:30rem) {
+      #monday-desk .md-deck { display:none; }
+      #monday-call [data-weekend] > summary small { margin-left:.35rem; }
       #monday-desk .md-index, #monday-desk .md-reading { grid-column:1/-1; }
       #monday-desk .md-reading { grid-row:auto; justify-content:flex-start; margin-top:.35rem; }
     }
   </style>
   <div class="md-head"><div><p class="md-eyebrow">Warehouse shift brief</p><h1 id="monday-title">Sam’s Monday desk</h1>
-    <p class="md-deck">Decisions before the crew starts packing.</p></div>
+    <p class="md-deck">Check the weekend dock log before calling suppliers.</p></div>
     <p class="md-edition"><time datetime="2026-12-14">Monday, December 14, 2026</time></p></div>
   <div class="md-grid">
     <article id="monday-call" aria-labelledby="monday-who">
-      <div class="md-slip"><p class="md-index"><b aria-hidden="true"></b> Peppermint bark · Dec 11 snapshot</p>
+      <div class="md-slip"><p class="md-index"><b aria-hidden="true"></b> Friday, Dec 11 · Bark</p>
         <h2 id="monday-who" data-answer>Checking inbound shipments…</h2><p data-note>Reading estimated arrivals and dock records.</p>
         <p class="md-reading" hidden><strong data-value></strong><span data-unit></span></p>
         <p class="md-next" hidden><strong data-next-call></strong><span data-next-note></span></p></div>
+      <details data-weekend hidden>
+        <summary aria-label="Check weekend receipts" aria-describedby="weekend-day">Check weekend receipts <small id="weekend-day">Monday, Dec 14</small></summary>
+        <div class="md-receipts">
+          <p>Check the dock log first. Records stop on Friday, Dec 11. Assume the older bark shipments are still open.</p>
+          <fieldset><legend>Which Dec 12 loads arrived in full?</legend><div data-loads></div></fieldset>
+          <div data-scenario role="status" aria-atomic="true"></div>
+          <small>Practice only. Checking a box leaves receipts and stock unchanged.</small>
+        </div>
+      </details>
       <details><summary>Compare both supplier calls</summary><div class="md-evidence">
         <p data-call-reason hidden></p>
         <table data-past-comparison hidden><caption>Past estimated arrival</caption><thead><tr><th scope="col">Supplier</th><th scope="col">Units</th><th scope="col">Shipment lines</th></tr></thead><tbody></tbody></table>
@@ -306,7 +329,7 @@
       if (key==='pack') { currentPick=undefined; pickLocation(); }
       if (key==='call') {
         const card=document.getElementById('monday-call');
-        for (const part of card.querySelectorAll('table,.md-next,[data-call-reason]')) part.hidden=true;
+        for (const part of card.querySelectorAll('table,.md-next,[data-call-reason],[data-weekend]')) part.hidden=true;
       }
       show(key,'Record unavailable',offline?'Reopen the walkthrough to retry.':'Reload the desk to retry the IRIS request.',[]);
     }
@@ -336,6 +359,43 @@
       }
       const overdueRank=rank(past), dueRank=rank(due);
       const panel=document.getElementById('monday-call');
+      // Only the two Saturday loads vary. Reuse Friday's unconfirmed lines and ranking.
+      const weekend=panel.querySelector('[data-weekend]');
+      if (incoming.asOf==='2026-12-11' && due.length && due.every(s=>s.estimatedArrival?.startsWith('2026-12-12'))) {
+        const loads=weekend.querySelector('[data-loads]');
+        const status=weekend.querySelector('[data-scenario]');
+        const controls=due.map(line=>{
+          const label=document.createElement('label'), box=document.createElement('input');
+          box.type='checkbox';
+          box.autocomplete='off';
+          label.append(box,shortSupplier(line.supplier)+' · '+n(line.quantity)+' units');
+          loads.append(label);
+          return {line,box};
+        });
+        function recheck() {
+          const pending=controls.filter(c=>!c.box.checked).map(c=>c.line);
+          const lines=past.concat(pending), ranked=rank(lines);
+          if (!ranked.length) {
+            status.textContent='All these loads are accounted for in this scenario.';
+            return;
+          }
+          const title=document.createElement('strong');
+          title.textContent='Monday forecast · Call '+leaders(ranked)+' first';
+          const condition=pending.length===controls.length ? 'If no weekend load arrived' :
+            pending.length===0 ? 'If all weekend loads arrived' :
+            'If only '+controls.filter(c=>c.box.checked).map(c=>shortSupplier(c.line.supplier)).join(' and ')+' arrived';
+          status.replaceChildren(title,condition+', '+n(total(lines))+' units remain unconfirmed.');
+          for (const supplier of ranked.slice(0,2)) {
+            const parts=[past,pending].map(group=>total(group.filter(row=>row.supplierId===supplier.id))).filter(Boolean).map(n);
+            const row=document.createElement('span');
+            row.textContent=shortSupplier(supplier.name)+' · '+(parts.length>1 ? parts.join(' + ')+' = ' : '')+n(supplier.units)+' units';
+            status.append(row);
+          }
+        }
+        loads.addEventListener('change',recheck);
+        recheck();
+        weekend.hidden=false;
+      }
       function fillTable(selector,caption,ranked,lastColumn) {
         const table=panel.querySelector(selector), body=table.tBodies[0];
         table.caption.textContent=caption; body.replaceChildren();
@@ -352,7 +412,7 @@
         return h?.totalReceived?h.onTime+' of '+h.totalReceived+' ('+(100*h.onTime/h.totalReceived).toFixed(1)+'%)':'Unavailable';
       });
       panel.querySelector('[data-next-call]').textContent=nextDay+' · '+(due.length?'Call '+leaders(dueRank)+' first':'No loads expected');
-      panel.querySelector('[data-next-note]').textContent=dueRank.map(s=>shortSupplier(s.name)+' '+n(s.units)).join(' · ')+(due.length?' units expected.':'');
+      panel.querySelector('[data-next-note]').textContent=dueRank.map(s=>shortSupplier(s.name)+' '+n(s.units)).join(' · ')+(due.length?' units':'');
       panel.querySelector('.md-next').hidden=false;
       const reason=panel.querySelector('[data-call-reason]'), overall=rank(open);
       reason.textContent='Compare the units for each supplier within the same arrival window. '+(overall.length?
@@ -362,7 +422,7 @@
       const fields=open.map(s=>[shortSupplier(s.supplier)+' · '+n(s.quantity)+' units · '+(s.estimatedArrival?'estimated '+monthDay(s.estimatedArrival):'estimate unavailable'),
         'Shipment '+s.shipmentId+' · Line '+s.shipmentLineId]);
       show('call',past.length?'Call '+leaders(overdueRank):'No shipments past estimated arrival',
-        n(past.length)+' lines totaling '+n(total(past))+' units are past their estimated arrival with no dock arrival recorded.',
+        n(past.length)+' peppermint bark lines totaling '+n(total(past))+' units were past estimate on Friday.',
         fields,past.length?[n(overdueRank[0].units),'units from '+leaders(overdueRank)]:null);
     }
     let pickRevision=0;

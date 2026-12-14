@@ -1,20 +1,22 @@
 # Sam’s Monday Desk
 
-**Hilltop is one peppermint bark pack short. The carton in bin B02 is wet. How much can Sam release?**
+**TL;DR** · Hilltop is one peppermint bark pack short. A carton in B02 is wet. How much can Sam release?
 
-Run the incoming shift at CrunchCo’s holiday warehouse. Read two crew reports, record the hold in InterSystems IRIS and check Hilltop’s December 19 pick ticket. Then see which store needs a call if Friday’s backlog waits until Monday.
+**[Open the live warehouse](https://samdesk.careercodepro.com/)** · Choose **Try it** to inspect the carton, save the crew count in IRIS and check Hilltop’s ticket. No sign-in or installation. Two 30-minute shifts are available at a time through December 27, 2026 (Eastern). Return in the same browser to resume.
 
-**[Try it in your browser](https://samdesk.careercodepro.com/)** through December 27, 2026 (Eastern). No account or Docker needed. Choose **Try it** for the wet carton or **Start before the inspection** for Golden Oven’s truck dates. Return in the same browser to resume your 30-minute shift. If both warehouses are busy, watch the film or download the project below.
+**[Try Golden Oven in your browser](demo/Golden-Oven.html)** · Can one more candy cane pack hurt Evergreen? Choose a delivery, make a counteroffer and save a one-page handoff. This recorded IRIS forecast works offline even when both live shifts are busy. [Verify the picks](#verify-the-golden-oven-picks) with `python -B verify_evergreen_offer.py` after setup.
 
-**A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and a date such as `Dec 21`, or choose **Ship date**. Match the baskets, quantities and last eight characters of the order ID. **Check dispatch record** reads the shipment lines for that order in IRIS. After the crew count, reopen the same ticket and compare the two plans.
+**[Install with Docker](#get-the-project)** · Run your own desk and SCO Workbench. The first build can take about 22 minutes on a smaller computer.
 
-**[Get the project](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip)** · [Start the incoming shift](#get-the-project) · [Watch with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
+[Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
+
+**A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and ship date. Match the basket, quantity and last eight characters of the order ID. Open **Check dispatch record** before confirming a shipment.
 
 ![Sam’s Monday desk before the count. With Friday’s backlog still waiting, 82 of 200 orders are ready across ten stores. The crew needs to inspect aisle A3.](docs/evidence/incoming-desk.png)
 
 ## Get the project
 
-[Download the v1.0.4 ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip). Extract the ZIP to a writable folder. Start Docker with Linux containers. With Python 3.10 or newer, run this command from the folder containing `start_warehouse.py`. First setup needs internet access.
+Select **Get the project** on Open Exchange or download the project ZIP from GitHub. Extract the ZIP to a writable folder. Start Docker with Linux containers. With Python 3.10 or newer, run this command from the folder containing `start_warehouse.py`. First setup needs internet access.
 
 ```powershell
 python -B start_warehouse.py --reader-review
@@ -50,7 +52,7 @@ After the count, 22 tickets need a shelf-life recheck. They are part of the 54 t
 
 **Next case** · [Compare Golden Oven’s truck dates](#compare-golden-ovens-truck-dates) on a separate fresh desk. Evergreen can fill 11 of 19 orders either way. See which four tickets change.
 
-**Without Docker** · Watch the three-minute narrated film above or extract [the project ZIP](https://github.com/ericmariasis/sams-monday-desk/releases/download/v1.0.4/Sams-Monday-Desk.zip) and open `demo/Golden-Oven.html`. For the other browser replays, run `python -B prepare_replay.py` with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html` or `demo/Save-Main-Street.html`.
+**Without Docker** · Watch the three-minute narrated film above or open [Golden Oven’s early delivery](demo/Golden-Oven.html) directly from the extracted ZIP. For the other browser replays, run `python -B prepare_replay.py` with Python 3.10+ and internet access, then open `demo/Corner-Pantry-walkthrough.html` or `demo/Save-Main-Street.html`.
 
 [Four warehouse tasks](#four-warehouse-tasks) · [Technology bonus evidence](#technology-bonus-table) · [Separate Hilltop shift with Docker Compose](#start-with-hilltop)
 
@@ -91,7 +93,16 @@ The desk compares plans using the recorded stock. The same terminal prints the *
 
 [Open the recorded Golden Oven exercise](demo/Golden-Oven.html) from the extracted ZIP in a browser. No setup is needed. Try to protect Evergreen’s two December 17 orders. Follow the early packs, then see which Christmas orders lose coverage. Can you help another store without costing any store a ready ticket?
 
-This exercise replays 431 quantities with one B02 pack held. It cannot change your live warehouse. To reproduce every result after setup, run `python -B verify_evergreen_offer.py`. If you have not launched the full desk, run `python -B contest_fixtures.py` first to fetch the pinned data.
+### Verify the Golden Oven picks
+
+Open a terminal in the extracted folder with Python 3.10 or newer. Run the first command once with internet access if setup has not already prepared the pinned data.
+
+```powershell
+python -B contest_fixtures.py
+python -B verify_evergreen_offer.py
+```
+
+Look for **431 splits**, **200 orders per split** and **16 handoff rows**. The check recomputes the picks with one damaged B02 pack held. It checks the supplier request and the seven shortages, quantities and minimum expiry dates in the one-page PDF. This is a forecast. It records no agreement, receipt or shipment.
 
 ## Start with Hilltop
 
@@ -135,12 +146,23 @@ The full desk uses InterSystems IRIS for Supply Chain Orchestrator (SCO). The ov
 
 | Sam’s question | Where to look on the full desk | A result to check |
 | --- | --- | --- |
-| Who should I call? | On Sam’s desk, compare peppermint-bark shipments by estimated arrival. [Check the two supplier calls](#check-the-two-supplier-calls). | To trace a shipment already expected by December 11, call **Cocoa Ridge** (700 units). To confirm the December 12 trucks, call **Prairie Crunch** (340 units) before Harvest Hollow (280). |
+| Who should I call? | Start with **Check weekend receipts** on Monday. The two comparisons below use the Friday snapshot. [Check the two supplier calls](#check-the-two-supplier-calls). | To trace a shipment already expected by December 11, call **Cocoa Ridge** (700 units). To confirm the December 12 trucks, call **Prairie Crunch** (340 units) before Harvest Hollow (280). |
 | Which lot should I pack? | [Look up peppermint bark for three ship dates](#look-up-a-peppermint-bark-lot) on the running full desk. | Corner Pantry can take the January 9 lot on December 14. It has 26 days left and the order needs at least 22. |
 | Where should I inspect? | Under **Inspect aisle A3**, choose **Open inspection and shift handoff**. Check the packaging in B01 and B02. Mark **Can ship** or **Hold** beside each lot number. When a hold changes Corner Pantry’s pick, the confirmation gives the new bin and expiry. | Open the same running desk in a fresh browser profile to check both saved decisions. The November weather prompted the inspection. The December crew reports determine which stock to release. [Weather, inspection and save times](#when-did-the-weather-inspection-and-save-happen) |
 | What needs attention across the warehouse? | Open the printed [SCO Workbench dashboard](docs/warehouse-workflows.md#open-the-sco-workbench-dashboard). Choose **Open A3 inspection** to read the indoor crew reports. | The three gauges show 53% of inventory units expiring within the window, 60% supplier on-time delivery and 89% outdoor humidity. [When was the humidity measured?](#when-did-the-weather-inspection-and-save-happen) |
 
 ## Check the two supplier calls
+
+**On Monday, December 14, check the dock log first.** Open **Check weekend receipts** in the bark supplier card. Try leaving both Saturday loads unchecked, then check just Harvest Hollow. This read-only forecast assumes Friday’s eight older lines are still open. The source contains no weekend receipts.
+
+| Monday scenario | First call by unconfirmed units |
+| --- | --- |
+| Neither Saturday load arrived | Harvest Hollow leads with 610 + 280 = **890** of 2,860 units. |
+| Harvest Hollow’s 280 arrived in full | Cocoa Ridge leads with **700** of 2,580 units. Harvest has 610 left. |
+
+The boxes change only this forecast. Check actual receipts before calling. The Power BI report and film use Friday’s cutoff.
+
+### Friday’s two calls
 
 The December 11, 2026 snapshot shows ten inbound peppermint-bark lines with blank arrival records at CrunchCo. Start with what Sam needs to know.
 
@@ -182,7 +204,7 @@ To check the count on the incoming shift, open **Inspect aisle A3** on the same 
 | Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
 | First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
 | Second Article on Developer Community | [What a wet carton means for Hilltop’s pick ticket](https://community.intersystems.com/post/what-wet-carton-means-hilltop%E2%80%99s-pick-ticket-intersystems-iris) Predict the outcome, then open the B02 handoff to see which orders became ready and check dispatch. | + |
-| Video | [Watch Sam’s Monday at CrunchCo with English captions](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday.html) · [Play on phone](https://ericmariasis.github.io/sams-monday-desk/v1.0.4/demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
+| Video | [Watch Sam’s Monday at CrunchCo with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) (3 min, narrated). Follow the supplier call, Corner Pantry’s lot pick, and the wet-carton count that gets Hilltop ready to ship. To play from a downloaded ZIP, extract it and open `demo/Sams-Monday.html`. | + |
 
 ## Run locally with IRIS
 

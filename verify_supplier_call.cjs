@@ -31,11 +31,15 @@ async function verify(browser, url, screenshot) {
   assert.equal(await card.getByRole('heading', {level:2, name:title}).count(), 1);
   assert.equal(await entry.getAttribute('href'), '#supplier-call-comparison');
   assert.ok(await card.evaluate(el => el.previousElementSibling.id === 'monday-call'));
+  // The order book above the cards loads separately. Measure a single rendered frame
+  // so the cards cannot shift between the three geometry reads.
+  await page.locator('#mr-ready').filter({hasText:/\d+ ready/}).waitFor();
   for (const viewport of [{width:390, height:844}, {width:1180, height:900}]) {
     await page.setViewportSize(viewport);
-    const linkBox = await entry.boundingBox();
-    const truckBox = await card.boundingBox();
-    const overdueBox = await overdue.boundingBox();
+    await page.waitForFunction(width=>innerWidth===width, viewport.width);
+    const [linkBox,truckBox,overdueBox] = await page.evaluate(() =>
+      ['monday-truck-dates','monday-call-entry','monday-call'].map(id =>
+        document.getElementById(id).getBoundingClientRect().toJSON()));
     assert.ok(linkBox.y >= 0 && linkBox.y + linkBox.height <= viewport.height);
     assert.ok(linkBox.height >= 44);
     assert.ok(Math.abs(truckBox.width - overdueBox.width) <= 1);

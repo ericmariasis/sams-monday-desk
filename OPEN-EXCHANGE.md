@@ -1,12 +1,16 @@
 # Sam’s Monday Desk
 
-**Hilltop is one peppermint bark pack short. The carton in bin B02 is wet. How much can Sam release?**
+**TL;DR** · Hilltop is one peppermint bark pack short. A carton in B02 is wet. How much can Sam release?
 
-Run the incoming shift at CrunchCo’s holiday warehouse. Read two crew reports, record the hold in InterSystems IRIS and check Hilltop’s December 19 pick ticket. Then see which store needs a call if Friday’s backlog waits until Monday.
+**[Open the live warehouse](https://samdesk.careercodepro.com/)** · Choose **Try it** to inspect the carton, save the crew count in IRIS and check Hilltop’s ticket. No sign-in or installation. Two 30-minute shifts are available at a time through December 27, 2026 (Eastern). Return in the same browser to resume.
 
-**A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and a date such as `Dec 21`, or choose **Ship date**. Match the baskets, quantities and last eight characters of the order ID. **Check dispatch record** reads the shipment lines for that order in IRIS. After the crew count, reopen the same ticket and compare the two plans.
+**[Try Golden Oven in your browser](demo/Golden-Oven.html)** · Can one more candy cane pack hurt Evergreen? Choose a delivery, make a counteroffer and save a one-page handoff. This recorded IRIS forecast works offline even when both live shifts are busy. [Verify the picks](README.md#verify-the-golden-oven-picks) with `python -B verify_evergreen_offer.py` after setup.
 
-**[Start the incoming shift](#get-the-project)** · [Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
+**[Install with Docker](#get-the-project)** · Run your own desk and SCO Workbench. The first build can take about 22 minutes on a smaller computer.
+
+[Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
+
+**A store on the phone?** Choose **Find a store ticket** on the desk or in **Shipping plan**. Enter the store and ship date. Match the basket, quantity and last eight characters of the order ID. Open **Check dispatch record** before confirming a shipment.
 
 ![Sam’s Monday desk before the count. With Friday’s backlog still waiting, 82 of 200 orders are ready across ten stores. The crew needs to inspect aisle A3.](docs/evidence/incoming-desk.png)
 
@@ -30,7 +34,7 @@ The outdoor station recorded the weather in November. The indoor crew reports fo
 
 [Check the results in the README](README.md#get-the-project) · [Compare Golden Oven’s truck dates next](README.md#compare-golden-ovens-truck-dates)
 
-**Without Docker** · Watch the three-minute film above or open `demo/Golden-Oven.html` from the extracted ZIP. The other browser replays need `python -B prepare_replay.py` first.
+**Without Docker** · Watch the three-minute film above or open [Golden Oven’s early delivery](demo/Golden-Oven.html) in the extracted ZIP. The other browser replays need `python -B prepare_replay.py` first.
 
 ## Four warehouse tasks
 
@@ -38,7 +42,7 @@ To see the **full warehouse desk and Supply Chain Orchestrator (SCO) Workbench**
 
 | Sam’s question | What judges can check |
 | --- | --- |
-| Who should I call? | At the December 11 snapshot, call **Cocoa Ridge** to trace 700 bark units past their estimated arrival. To confirm the two trucks expected **December 12**, start with **Prairie Crunch** (340 units), then Harvest Hollow (280). [See the shipment totals and historical on-time rates](README.md#check-the-two-supplier-calls). |
+| Who should I call? | For Monday, open **Check weekend receipts** and try both outcomes for Harvest Hollow’s 280 units. At the December 11 snapshot, call **Cocoa Ridge** to trace 700 bark units past their estimated arrival. To confirm the two trucks expected **December 12**, start with **Prairie Crunch** (340 units), then Harvest Hollow (280). [See the shipment totals and historical on-time rates](README.md#check-the-two-supplier-calls). |
 | Which lot should I pack? | Open [all three lot lookups](docs/bark-lot-lookups.html) in the extracted ZIP. The lot API finds a January 9 pack for Corner Pantry’s December 14 order. Its 26 days of shelf life clear the 22-day minimum. |
 | Where should I inspect? | An 86% outdoor reading opened a native SCO issue and a later 89% reading continued it. Follow the [weather data](data/weather/README.md) to the issue, then use the indoor report for aisle A3, bin B02 to decide what can ship. |
 | What needs attention across the warehouse? | The [Workbench dashboard](docs/warehouse-workflows.md#open-the-sco-workbench-dashboard) shows 53% expiring inventory, 60% supplier on-time delivery and the recorded outdoor humidity of 89%. **Open A3 inspection** leads to the crew’s indoor findings. |
@@ -53,6 +57,7 @@ To see the **full warehouse desk and Supply Chain Orchestrator (SCO) Workbench**
 | Docker Container Usage | The [Compose configuration](compose.yaml) starts the contest SCO image. [Start with Hilltop](README.md#start-with-hilltop) gives the launch command and shows how to check the store’s ticket after the crew counts the wet carton. | + |
 | Find a Bug in Supply Chain Orchestrator | [SCO #51](https://github.com/intersystems-community/sco-bug-reports/issues/51) · Updating a shipment with no lines requires an empty `lineItems` array. [SCO #60](https://github.com/intersystems-community/sco-bug-reports/issues/60) · Looking up one shipment returns an object where the API specification promises an array. Both reports include steps to reproduce. | + |
 | IPM Package Deployment | [Install the Hilltop component](docs/evidence/ipm-registry.md) in a fresh SCO `SC` namespace. Save the B02 count and pick, then reopen the ticket. This guided exercise uses Friday’s shipping plan (82 → 92 ready). The full desk also checks Monday’s backlog (82 → 91). | + |
+| Online Demo | [Open Sam’s live warehouse](https://samdesk.careercodepro.com/) without a sign-in. Save the B02 count, then follow the 89% gauge in **Open warehouse dashboard** to A3 and Hilltop’s pick ticket. The Power BI report runs separately in Power BI Desktop. | + |
 | Implement an InterSystems Community Idea | [DPI-I-978](https://ideas.intersystems.com/ideas/DPI-I-978) · [See the B02 field changes, two practice desks and affected orders](docs/evidence/b02-history.md). | + |
 | Complete the Survey | [Participation recorded December 12, 2026](docs/evidence/survey.md) | + |
 | First Article on Developer Community | [Which supplier should I call first?](https://community.intersystems.com/post/which-supplier-should-i-call-first-measuring-time-delivery-intersystems-supply-chain) Compare the two December 12 bark shipments and trace a split delivery in Power BI and IRIS. | + |
