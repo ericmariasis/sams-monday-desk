@@ -26,6 +26,16 @@ class GoldenOven(unittest.TestCase):
     def test_wrong_minimum(self):
         self.reject("at least 16</strong>", "at least 15</strong>", "incorrect decision")
 
+    def test_driver_callback(self):
+        plans, cases = self.replayed
+        self.assertEqual([plans[n]["ready"] for n in (14, 15)], [154, 155])
+        for ticket, expected in {"7bf2": (True, True), "4408": (False, True),
+                                 "1a39": (True, False), "a534": (False, True)}.items():
+            with self.subTest(ticket=ticket):
+                self.assertEqual(tuple(cases[n][ticket]["ready"] for n in ("14", "15")), expected)
+        self.reject("Would you take 15?", "Would you take 16?", "incorrect decision")
+        self.reject("Christmas Day order <code>a534", "Christmas Day order <code>1a39", "incorrect decision")
+
     def test_wrong_print_summary(self):
         self.reject("153 ready both ways", "152 ready both ways", "incorrect decision")
 

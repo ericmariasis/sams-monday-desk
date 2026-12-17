@@ -213,7 +213,7 @@
         <dialog id="rq-warning" aria-labelledby="rq-warning-heading" aria-describedby="rq-warning-lot rq-impact">
           <h3 id="rq-warning-heading">Check the receipt date</h3>
           <p id="rq-warning-lot"></p>
-          <p id="rq-impact">This date falls after December 28, the last ship date in the plan. Saving it puts every pending truck outside the plan. Golden Oven’s December 17 and 18 comparison will be unavailable. A saved receipt cannot be edited here.</p>
+          <p id="rq-impact"></p>
           <button type="button" id="rq-cancel-date" class="rq-btn rq-primary" autofocus>Go back and edit</button>
           <button type="button" id="rq-accept-date" class="rq-btn">Save this late receipt</button>
         </dialog>
@@ -984,6 +984,7 @@
         clearPreview();clearSplit();
         ui('qty').value=split.printedQty || split.laterQty;
         ui('expiry').value=split.printedQty?expiry:laterExpiry;
+        showDateReview();
         if (!split.printedQty) ui('lot').value='';
         if (split.printedQty && split.laterQty) remainingSplit={shipmentId,lineId,qty:split.laterQty,expiry:laterExpiry,receivedOn};
         draftEdited=true;++draftVersion;
@@ -1010,7 +1011,7 @@
         ui('split-note').hidden=false;
         return true;
       }
-      async function save(input,fromForm=false) {
+      async function save(input,fromForm=false,reviewedReceiptCount) {
         if (saving) return;
         const backup=fromForm && recoveryDraft?.option.shipmentId===input.shipmentId && recoveryDraft.option.lineId===input.lineId?recoveryDraft:null;
         const nextLot=fromForm?remainingSplit:null;
@@ -1023,9 +1024,15 @@
             const ledger=readOfflineReceipts();
             result=backup?confirmRecoveryReceipt(inspectionAdjustedStock(replaySource),inbound,ledger,readOfflinePromises(),backup.agreement,input):
               confirmOfflineReceipt(inspectionAdjustedStock(replaySource),inbound,ledger,input);
-            if (!result.duplicate) writeOfflineReceipts([...ledger,result.receipt]);
+            if (!result.duplicate) {
+              if (reviewedReceiptCount!==undefined && reviewedReceiptCount!==ledger.length) {
+                throw new Error('Another receipt was saved. Refresh the queue and review this date again.');
+              }
+              writeOfflineReceipts([...ledger,result.receipt],input.confirmReceivedOn);
+            }
           } else {
-            const payload=backup?{...input,recoveryAgreementId:backup.agreement.id}:input;
+            const payload={...input,reviewedReceiptCount};
+            if (backup) payload.recoveryAgreementId=backup.agreement.id;
             const reply=await fetch('/csp/holiday/receiving/receipts',{method:'POST',headers:{'Content-Type':'application/json','X-Holiday-Receiving':'1'},body:JSON.stringify(payload)});
             if (!reply.ok) {
               const data=await reply.json().catch(() => ({}));
@@ -1059,29 +1066,51 @@
           } else if (nextLotReady) ui('lot').focus();
         }
       }
-      // Review the exact draft before an out-of-window write, including split and replacement lots.
+      // Review the exact draft before moving the forecast past the first offer.
       const warning=ui('warning');
       let review=null;
       function discardReview() {
         review=null;
         if (warning.open) warning.close();
       }
-      function outsidePlan(day) {
-        return day.length===10 && day>'2026-12-28';
+      function dateImpact(draft) {
+        const day=draft.receivedOn;
+        if (!queue || day.length!==10) return null;
+        const floor=queue.assumedReceiptFloor,late=day>'2026-12-28';
+        if (!late && (day<='2026-12-17' || day<=floor)) return null;
+        const trucks=queue.shipments;
+        // Count a truck once, only if it still has outstanding units after this
+        // receipt and its current forecast is earlier than the reviewed day.
+        const moving=trucks.filter(t=>t.availableOn<day && t.lines.some(l=>
+          l.unit.toLowerCase()==='each' && l.remaining>(
+            t.id===draft.shipmentId && l.id===draft.lineId ? draft.qty || 0 : 0))).length;
+        const active=floor<='2026-12-17' && trucks.length>1 &&
+          trucks.some(t=>t.id==='a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0');
+        const comparison=active?
+          (offline?'In a live shift, you could no longer compare ':'You’ll no longer be able to compare ')+
+            'Golden Oven’s December 17 and 18 offers as future arrivals.':
+          'Golden Oven’s December 17 and 18 comparison is already unavailable in this plan.';
+        const shift=moving ?
+          'Saving moves '+count(moving,'pending truck')+' to '+date(day)+' or later in the forecast.':
+          'No remaining truck moves later in the forecast.';
+        const boundary=late ? date(day)+' is after December 28. All pending trucks would be outside the plan. ' : '';
+        return {late,comparison,shift,boundary};
       }
       function showDateReview(canceled=false) {
-        const day=ui('arrival').value, late=outsidePlan(day), submit=ui('submit');
-        submit.textContent=late?'Review late date':'Confirm receipt';
-        if (late) submit.setAttribute('aria-haspopup','dialog');
+        const effect=dateImpact(receiptDraft()),submit=ui('submit');
+        submit.textContent=!effect?'Confirm receipt':effect.late?'Review late date':'Review forecast change';
+        if (effect) submit.setAttribute('aria-haspopup','dialog');
         else submit.removeAttribute('aria-haspopup');
-        ui('date-help').hidden=!late;
+        ui('date-help').hidden=!effect;
         ui('draft-note').textContent=canceled?'No receipt saved. Your draft is still here. ':'';
         // On return the user has just heard the full warning. Describe the retained draft.
         ui('arrival').setAttribute('aria-describedby',canceled?'rq-draft-note':'rq-date-help');
-        const risk=late ? date(day)+' is after December 28. Saving it would move all pending trucks beyond this plan. “Review late date” opens a check before anything is saved.' : '';
+        const risk=effect ? effect.boundary+effect.shift+' '+effect.comparison+
+          ' “'+submit.textContent+'” opens a check before anything is saved.' : '';
         if (ui('date-risk').textContent!==risk) ui('date-risk').textContent=risk;
       }
       ui('arrival').addEventListener('input',()=>showDateReview());
+      ui('qty').addEventListener('input',()=>showDateReview());
       function receiptDraft() {
         return {shipmentId:selected()?.id,lineId:ui('line').value,lotId:ui('lot').value,
           qty:ui('qty').valueAsNumber,receivedOn:ui('arrival').value,expiry:ui('expiry').value};
@@ -1090,10 +1119,13 @@
         event.preventDefault();
         if (!current || saving || !selected()) return;
         discardReview();
-        const draft=receiptDraft();
-        if (!outsidePlan(draft.receivedOn)) return save(draft,true);
-        review={draft,version,edits:draftVersion};
+        const draft=receiptDraft(),effect=dateImpact(draft);
+        if (!effect) return save(draft,true);
+        review={draft,version,edits:draftVersion,receiptCount:queue.receipts.length};
+        ui('warning-heading').textContent=effect.late?'Check the receipt date':'What changes if you save?';
         ui('warning-lot').textContent=selected().supplier+' · '+count(draft.qty,'unit')+' · Lot '+draft.lotId+' · Received '+date(draft.receivedOn)+'.';
+        ui('impact').textContent=effect.boundary+effect.shift+' '+effect.comparison+
+          ' No receipt saved yet. A saved receipt cannot be edited here.';
         ui('accept-date').textContent='Save receipt for '+date(draft.receivedOn);
         // Keep the review beside this shipment. A page-wide modal replays unrelated live regions on close.
         warning.show();
@@ -1125,7 +1157,7 @@
           feedback('The draft or queue changed. Check the lot and date again before saving.',true);
           return;
         }
-        save({...draft,confirmReceivedOn:draft.receivedOn},true);
+        save({...draft,confirmReceivedOn:draft.receivedOn},true,prior.receiptCount);
       };
       ui('preview').onclick=previewExpiry;
       ui('counter-find').onclick=findCounter;
@@ -1223,7 +1255,10 @@
             if (Number.isInteger(target.proposedQty) && target.proposedQty>0) {
               const note=ui('target-note');note.hidden=false;
               if (line.remaining===target.expectedRemaining && target.proposedQty<=line.remaining) {
-                if (!preserve || !ui('qty').value) ui('qty').value=target.proposedQty;
+                if (!preserve || !ui('qty').value) {
+                  ui('qty').value=target.proposedQty;
+                  showDateReview();
+                }
                 note.textContent='Checklist target '+count(target.proposedQty,'unit')+'. Enter the quantity physically received.';
               } else {
                 note.textContent='The shipment balance changed. Recheck the target or enter the quantity physically received.';

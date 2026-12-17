@@ -16,7 +16,7 @@ from main_street_challenge import (GOLDEN_CORRECTION_EXPIRY, GOLDEN_CORRECTION_L
 from order_recovery import AS_OF, WINDOWS
 from promise_engine import (PromiseConflict, compare, delivery_targets, find_order_recovery,
                             preview_pallet_expiry, recovery as promised_recovery, save, supplier_counteroffer)
-from receiving_queue import ReceiptConflict, call_date_comparison, confirm, rank
+from receiving_queue import GOLDEN_CALL_DATES, ReceiptConflict, call_date_comparison, confirm, earliest_arrival, rank
 
 
 WAREHOUSE = "LOC-WARE-001"
@@ -495,11 +495,17 @@ def receive(snapshot, body):
     try:
         payload = json.loads(body)
         # Bind confirmation to the date under the receiving lock. Never store it as lot data.
-        acknowledged = None
+        acknowledged = reviewed_count = None
         if isinstance(payload, dict) and "confirmReceivedOn" in payload:
             acknowledged = payload.pop("confirmReceivedOn")
             if not isinstance(acknowledged, str) or acknowledged != payload.get("receivedOn"):
                 raise ValueError("The receipt date changed. Check it again before saving.")
+            # The web review is based on an append-only ledger. A later receipt can
+            # change both the number of pending trucks and the comparison status.
+            if "reviewedReceiptCount" in payload:
+                reviewed_count = payload.pop("reviewedReceiptCount")
+                if type(reviewed_count) is not int or reviewed_count < 0:
+                    raise ValueError("Check the receipt preview again.")
         if isinstance(payload, dict) and "recoveryAgreementId" in payload:
             key = payload.pop("recoveryAgreementId")
             if not isinstance(key, str) or len(key) != 36:
@@ -511,8 +517,16 @@ def receive(snapshot, body):
                                       outbound_shipments(agreement["order"]["id"]))
         else:
             result = confirm(source, inbound, receipts, payload)
-        if not result["duplicate"] and result["receipt"]["receivedOn"] > WINDOWS["extended"][1] and not acknowledged:
-            raise ValueError("Confirm the date after December 28. It puts every pending truck outside the plan.")
+        if not result["duplicate"]:
+            day = result["receipt"]["receivedOn"]
+            if reviewed_count is not None and reviewed_count != len(receipts):
+                raise ReceiptConflict("Another receipt was saved. Refresh the queue and review this date again.")
+            if not acknowledged:
+                if day > WINDOWS["extended"][1]:
+                    raise ValueError("Confirm the date after December 28. It puts every pending truck outside the plan.")
+                if day > max(earliest_arrival(receipts), GOLDEN_CALL_DATES[0]):
+                    raise ValueError("Confirm the date before moving the forecast past December 17. "
+                                     "Golden Oven’s December 17 and 18 offers cannot both be future arrivals.")
     except AgreementConflict as error:
         return json.dumps({"error": "agreement_conflict", "message": str(error)})
     except ReceiptConflict as error:

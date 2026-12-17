@@ -112,7 +112,9 @@ def replay():
         if n in (0, 12, 13, 14, 15, 16, 22):
             selected[n] = orders
     # Preserve every order ready at 12 and add Lakeview. A minimum protects only the Evergreen pair.
-    fixed = next(n for n, ids in enumerate(coverage) if coverage[12] | {"7bf2"} <= ids)
+    qualifying = [n for n, ids in enumerate(coverage) if coverage[12] | {"7bf2"} <= ids]
+    require(qualifying == [14], "14 must be the only offer keeping all 12-pack promises and adding Lakeview")
+    fixed = qualifying[0]
     pair = {"adbe", "1a39"}
     minimum = 1 + max(n for n, ids in enumerate(coverage) if not pair <= ids)
     require(fixed == 14 and minimum == 16 and pair <= coverage[12] and not pair <= coverage[13],
@@ -120,10 +122,19 @@ def replay():
     require(coverage[13]-coverage[12] == {"7bf2", "0e04"} and coverage[12]-coverage[13] == {"1a39", "c3b3"}
             and coverage[14] == coverage[12] | {"7bf2"}, "Ticket switches changed")
     require(coverage[0]-coverage[14] == coverage[0]-coverage[12], "Different Christmas tickets need calls")
-    require(any(k == "4408" and q == 2 for k, _, q in plans[15]["picks"]) and "1a39" not in coverage[15],
-            "The 15-pack explanation changed")
+    require(coverage[15]-coverage[14] == {"4408", "a534"} and coverage[14]-coverage[15] == {"1a39"}
+            and plans[15]["ready"] == 155, "The extra pack must cover two Riverbend tickets and cost Evergreen one")
+    require(plans[15]["picks"][:-1] == plans[14]["picks"][:-1]
+            and plans[15]["picks"][-1] == ["4408", "Riverbend Pharmacy", 2],
+            "The 15-pack pick order changed")
     keys = (coverage[fixed] ^ coverage[0]) | {"c3b3", "4408"}
     traces = {str(n): trace_tickets(stock, orders, keys) for n, orders in selected.items()}
+    require(traces["14"]["4408"]["short"] == "1 × Candy Canes (12 ct)"
+            and traces["15"]["1a39"]["short"] == "1 × Candy Canes (12 ct)"
+            and traces["14"]["a534"]["short"] == "1 × Gingerbread Cookies (10 ct)"
+            and traces["15"]["a534"]["due"] == "2026-12-25"
+            and traces["15"]["a534"]["eligible"] == 1,
+            "The candy cane and gingerbread trade changed")
     return plans, traces
 
 
@@ -191,6 +202,8 @@ def check_page(page, replayed):
     for claim in ("430 candy cane packs</b>", "418 on Dec 18", "417 on Dec 18",
                   "Six earlier tickets take nine packs.", "First six · 9", "16</b>cookie packs picked",
                   "Ask for exactly 14 packs.", "153 → 154 ready", "At 15, Riverbend <code>4408</code>",
+                  "Would you take 15?", "Keep 14</button>", "Take 15</button>",
+                  "Riverbend’s Christmas Day order <code>a534</code>",
                   "152 → 154 ready", "Take 12 to protect both Evergreen orders",
                   "at least 16</strong>", "Nine orders gain stock. Seven Christmas orders",
                   "ask for at least 16 to protect both Evergreen orders. At 15, Riverbend 4408",

@@ -20,6 +20,7 @@ async function run() {
   const page=await context.newPage();
   const base='/csp/holiday/', ledger=base+'receiving/receipts', promises=base+'receiving/promises';
   const golden=promises+'?window=extended&shipmentId=a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0';
+  const dates=base+'receiving/call-comparison';
   const shipmentId='f9cf1253-8c6c-4b4b-9218-20d123d66fe0', lineId=shipmentId+'-10';
   const lotId='MONDAY-CHECK';
   await context.route(/^https?:/,route=>{
@@ -181,22 +182,51 @@ async function run() {
       assert.equal(await el('#rq-qty').inputValue(),'1');
       assert.equal(await el('#rq-lot').inputValue(),lotId);
       assert.equal(await el('#rq-expiry').inputValue(),'2027-02-25');
-      assert.equal(await el('#rq-date-help').textContent(),'');
+      await wait('#rq-date-help',/110 pending trucks.*Dec 22.*Golden Oven/);
       assert.equal(await el('#rq-arrival').getAttribute('aria-describedby'),'rq-date-help');
-      await wait('#rq-submit',/^Confirm receipt$/);
+      await wait('#rq-submit',/^Review forecast change$/);
       await el('#rq-arrival').fill(late.receivedOn);
     }
-    await el('#rq-arrival').fill('2026-12-28');
-    await wait('#rq-submit',/^Confirm receipt$/);
-    assert.equal(await el('#rq-date-help').textContent(),'');
+    const shift={...late,lotId:'DATE-CHECK',receivedOn:'2026-12-21'};
+    await el('#rq-lot').fill(shift.lotId);
+    // Two open trucks are already forecast for Dec 18 and another for Dec 19.
+    // Do not count any of them until a receipt actually pushes it later.
+    for(const day of [17,18,19,20,21,22,28,29]){
+      await el('#rq-arrival').fill('2026-12-'+day);
+      if(day===17){
+        await wait('#rq-submit',/^Confirm receipt$/);
+        assert.equal(await el('#rq-date-help').textContent(),'');
+        assert.equal(await el('#rq-submit').getAttribute('aria-haspopup'),null);
+        continue;
+      }
+      await wait('#rq-submit',day>28?/^Review late date$/:/^Review forecast change$/);
+      const affected=day===18 ? 107 : day===19 ? 109 : 110;
+      await wait('#rq-date-help',new RegExp(affected+' pending trucks.*Dec '+day+'.*Golden Oven.*December 17 and 18'));
+      if(day!==21)continue;
+      await el('#rq-submit').focus();
+      await page.keyboard.press('Enter');
+      await wait('#rq-warning',/DATE-CHECK.*110 pending trucks.*Dec 21.*Golden Oven.*December 17 and 18/s);
+      assert.ok(await el('#rq-cancel-date').evaluate(e=>e===document.activeElement));
+      await shot('#rq-warning','forecast-date');
+      await page.keyboard.press('Escape');
+      await el('#rq-warning').waitFor({state:'hidden'});
+      await wait('#rq-date-help',/No receipt saved.*draft is still here/);
+      assert.ok(await el('#rq-arrival').evaluate(e=>e===document.activeElement));
+      for(const [field,value] of Object.entries({qty:'1',lot:shift.lotId,arrival:shift.receivedOn,expiry:shift.expiry})){
+        assert.equal(await el('#rq-'+field).inputValue(),value);
+      }
+    }
     assert.equal(writes.length,0);
     if(live) {
       assert.equal(before.improving,26);assert.equal(before.shipments.length,110);
+      assert.equal((await get(dates)).status,'available');
+      assert.match((await post(ledger,shift,400)).message,/Golden Oven/);
+      assert.match((await post(ledger,{...shift,confirmReceivedOn:'2026-12-18'},400)).message,/changed/);
       assert.match((await post(ledger,late,400)).message,/December 28/);
       assert.match((await post(ledger,{...late,confirmReceivedOn:'2027-01-14'},400)).message,/changed/);
       assert.deepEqual(await queue(),before);
       assert.deepEqual(await get(golden),compare);
-      observations.rejected={status:[400,400],improving:before.improving,shipments:before.shipments.length,comparison:'unchanged'};
+      observations.rejected={status:[400,400,400,400],improving:before.improving,shipments:before.shipments.length,comparison:'unchanged'};
     }
     console.log('PASS date warning before preview or save · cancel, Esc and Enter retain the draft and leave December intact');
     let prev=0;
@@ -225,6 +255,32 @@ async function run() {
     await wait(status,/Call Cocoa Ridge first.*690/s);
     assert.equal(await harvest.inputValue(),'200');
     console.log('PASS saved totals · 100, 190, 191, 200 · minimum, no double counting, reload');
+    await enter(1,shift.lotId,shift.receivedOn);
+    await el('#rq-submit').click();
+    await wait('#rq-warning',/110 pending trucks.*Dec 21.*Golden Oven/s);
+    const preview=await el('#rq-impact').innerText();
+    const approval=live?page.waitForResponse(r=>r.url()===url.origin+ledger && r.request().method()==='POST'):null;
+    await el('#rq-accept-date').click();
+    await wait('#rq-feedback',/Recorded .*DATE-CHECK/);
+    if(live){
+      assert.equal((await approval).status(),201);
+      const confirmed={...shift,confirmReceivedOn:shift.receivedOn,reviewedReceiptCount:4};
+      assert.deepEqual(writes.at(-1),[ledger,confirmed]);
+      const after=await queue();
+      assert.equal(after.assumedReceiptFloor,shift.receivedOn);
+      assert.equal(after.receipts.length,5);
+      assert.equal(after.shipments.length,110);
+      assert.ok(after.shipments.every(t=>t.availableOn>=shift.receivedOn));
+      assert.equal((await get(dates)).status,'unavailable');
+      assert.equal((await post(ledger,confirmed,200)).duplicate,true);
+      assert.deepEqual(await queue(),after);
+      observations.forecast={preview,floor:after.assumedReceiptFloor,pending:after.shipments.length,comparison:'unavailable',duplicate:200};
+    }
+    await enter(1,lotId,shift.receivedOn);
+    await wait('#rq-submit',/^Confirm receipt$/);
+    await el('#rq-arrival').fill('2026-12-22');
+    await wait('#rq-date-help',/110 pending trucks.*Dec 22.*already unavailable/);
+    console.log('PASS receipt preview · Dec 21 confirmed once · no repeated review for the same forecast date');
     await enter(1,lotId,late.receivedOn);
     await el('#rq-submit').click();
     await shot('#rq-warning','late-date');
@@ -233,11 +289,11 @@ async function run() {
     await wait('#rq-feedback',/Recorded .*MONDAY-CHECK/);
     if(live){
       assert.equal((await accepted).status(),201);
-      assert.deepEqual(writes.at(-1),[ledger,{...late,confirmReceivedOn:late.receivedOn}]);
+      assert.deepEqual(writes.at(-1),[ledger,{...late,confirmReceivedOn:late.receivedOn,reviewedReceiptCount:5}]);
       const after=await queue();
       assert.equal(after.improving,0);
       assert.equal(after.assumedReceiptFloor,late.receivedOn);
-      assert.equal(after.receipts.length,5);
+      assert.equal(after.receipts.length,6);
       assert.equal((await post(ledger,late,200)).duplicate,true);
       assert.deepEqual(await queue(),after);
       observations.accepted={status:201,receipts:after.receipts.length,improving:after.improving,duplicate:200};

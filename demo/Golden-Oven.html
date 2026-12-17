@@ -24,6 +24,13 @@ a{color:var(--leaf);text-underline-offset:4px}button{border:1px solid #779287;ba
 .baselines>div+div{border-color:var(--rust)}.baselines h3{font:700 1.03rem/1.3 system-ui,sans-serif;letter-spacing:0}
 .baselines strong{font:700 1.65rem/1.12 Georgia,serif;color:var(--pine)}
 .baselines p,.followup{font-size:1rem;line-height:1.38}.baselines p:last-child{margin-bottom:0}
+.callback{margin:1rem 0 0;background:var(--sheet);border-top:3px solid var(--gold);padding:clamp(.85rem,2vw,1.3rem)}
+.callback h3{margin-top:.25rem;font-size:1.55rem;scroll-margin-top:3rem}
+.callback .controls{margin:.9rem 0 0}.callback button{flex:1;padding-inline:.6rem;color:var(--pine);border-color:var(--pine)}
+.callback button:hover,.callback button:focus-visible{background:var(--pale)}
+.callback p:last-child{margin-bottom:0}
+#callbackTable .atRisk{background:#f9efe4}#callbackTable small{display:block;font-weight:450;color:#465f55}
+#callbackTable .ok,#callbackTable .bad{vertical-align:middle}
 #shortages{margin-top:1.5rem;scroll-margin-top:1.1rem}#riskLink{display:inline-block;margin:.5rem 0 0;padding:.6rem 0}
 .vote button{display:flex;align-items:center;gap:1rem;border:1.8px solid var(--pine);text-align:left;padding:14px 20px;color:var(--pine);background:var(--sheet);box-shadow:0 3px 0 #c6d1c4}
 .vote .num{font:700 2.7rem/1 Georgia,serif;border-right:1px solid #94ac9b;padding-right:1rem;flex:none;white-space:nowrap}.vote small{display:block;font-weight:450;font-size:.9rem;color:#415e54}
@@ -173,19 +180,41 @@ body{background:white}body:has(#hardcopy:empty) #screen{display:block!important}
 </section>
 <section id="solution" aria-labelledby="win" hidden>
 <div class="solution">
-<p class="cap" id="how"></p><h2 tabindex="-1" id="win">Ask for exactly 14 packs.</h2>
+<p class="cap" id="how"></p><h2 tabindex="-1" id="win">14 packs cover Lakeview too.</h2>
 <div class="two baselines">
 <div><h3>14 instead of 12</h3><p><strong>153 → 154 ready</strong></p><p>Lakeview <code>7bf2</code> gets both packs. All 153 other orders stay ready, including both December 17 Evergreen orders.</p></div>
 <div><h3>14 instead of waiting until Dec 18</h3><p><strong>152 → 154 ready</strong></p><p>Nine orders gain stock. Seven Christmas orders lose it. <b>Those same seven are already short at 12.</b></p></div>
 </div>
+<section class="callback" aria-label="Golden Oven’s follow-up offer">
+<div id="callbackQuestion">
+<p class="cap">The driver calls back</p>
+<h3 id="callbackTitle">Would you take 15?</h3>
+<p>Golden Oven can fit one more pack on the December 17 truck. Can you still cover Lakeview and every order that was ready at 12?</p>
+<div class="controls" role="group" aria-labelledby="callbackTitle">
+<button type="button" id="keep14">Keep 14</button>
+<button type="button" id="take15">Take 15</button>
+</div>
+</div>
+<div id="callbackResult" hidden>
+<p class="cap" id="prediction"></p>
+<h3 id="verdict" tabindex="-1" aria-describedby="prediction why14">Ask for exactly 14 packs.</h3>
+<p id="why14"></p>
+<table id="callbackTable"><caption class="sr">December 17 delivery options and the store orders they cover</caption></table>
+<p>After Lakeview picks, one pack remains at 14. Riverbend needs two, so Evergreen gets the last pack.</p>
+<p>At 15, Riverbend <code>4408</code> takes both. Evergreen <code>1a39</code> gets none. That change also frees up gingerbread for Riverbend’s Christmas Day order <code>a534</code>.</p>
+<p class="note" id="proof14"></p>
+</div>
+</section>
 <a class="next" id="riskLink" href="#shortages">Check the seven tickets and their expiry requirements ↓</a>
+<div id="requestScript" hidden>
 <blockquote>“Can you get exactly 14 candy cane packs here before the December 17 picks? Leave the other 416 and all 220 cashew packs on the December 18 truck.”</blockquote>
+</div>
 <p class="followup"><b>Before promising a store delivery</b>, confirm the split with Golden Oven, rerun the plan for the confirmed quantity and check replacement gingerbread against each ship date.</p>
 <div class="strip" role="img" aria-label="The first six orders use nine. Evergreen adbe takes two, Lakeview 7bf2 takes two, and Evergreen 1a39 takes the last pack."><div id="blocks"></div></div>
 <p class="key">First six · 9 &nbsp; / &nbsp; Evergreen · 2 &nbsp; / &nbsp; Lakeview · 2 &nbsp; / &nbsp; Evergreen · 1</p>
 <div class="two terms">
 <div><b>Only 12 or 13 available?</b><p>Take 12 to protect both Evergreen orders. Then check Lakeview’s one-pack shortage.</p></div>
-<div><b>Can only promise a minimum?</b><p>Ask for <strong>at least 16</strong> to protect both Evergreen orders. At 15, Riverbend <code>4408</code> takes two and Evergreen <code>1a39</code> misses out. Recheck the other stores once the count is firm.</p></div>
+<div id="minimumAdvice" hidden><b>Can only promise a minimum?</b><p>Ask for <strong>at least 16</strong> to protect both Evergreen orders. Recheck the other stores once the count is firm.</p></div>
 </div>
 <div class="actions"><a href="#cookies" class="primary">Follow the gingerbread ↓</a><a href="#record" class="jump">Supplier decision record</a></div>
 <details id="verify"><summary>Verify these picks</summary>
@@ -278,9 +307,14 @@ function createOffers(dataset){
     const keeps=diff.lost.length===0;
     return {p,pair,lake,keeps,...diff,meets:pair&&lake&&keeps};
   }
-  const first=dataset.index.findIndex((_,n)=>check(n).meets);
-  const lastFail=dataset.index.reduce((ans,_,n)=>!check(n).pair?n:ans,-1);
-  return {offer,compare,check,first,minimum:lastFail+1};
+  const qualifying=[];
+  let minimum=0;
+  dataset.index.forEach((_,n)=>{
+    const x=check(n);
+    if(x.meets)qualifying.push(n);
+    if(!x.pair)minimum=n+1;
+  });
+  return {offer,compare,check,first:qualifying[0],qualifying,minimum};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=createOffers;
 
@@ -316,14 +350,20 @@ function changed(list,p){
   }
   if(!p.changed.length)el(list).append(node('li','No change from waiting for the truck.'));
 }
-function table(won){
-  const t=el('compare'),nums=won?[12,13,first]:[12,13];
+function ticketTable(t,nums,tickets,callback=false){
   for(const r of [...t.querySelectorAll('thead,tbody,tfoot')])r.remove();
   function cells(group,label,content,title=false){
     const line=group.insertRow();
     const head=node('th','');
     head.scope=title?'col':'row';
-    if(Array.isArray(label))head.append(label[0]+' ',node('code',label[1]));
+    if(Array.isArray(label)){
+      const [store,id]=label;
+      head.append(store+' ',node('code',id));
+      if(callback){
+        head.append(node('small',day(cases[nums[0]][id].due)));
+        if(cases[nums[0]][id].ready&&!cases[nums[1]][id].ready)line.className='atRisk';
+      }
+    }
     else head.textContent=label;
     line.append(head);
     for(const n of nums){
@@ -335,12 +375,15 @@ function table(won){
   }
   cells(t.createTHead(),'Early packs',n=>String(n),true);
   const body=t.createTBody();
-  for(const [store,k] of [['Evergreen','adbe'],['Lakeview','7bf2'],['Evergreen','1a39']]){
+  for(const [store,k] of tickets){
     cells(body,[store,k],n=>cases[n][k].ready?'Ready':'Short');
   }
   const foot=t.createTFoot();
-  cells(foot,'Evergreen',n=>offer(n).store+'/19');
-  cells(foot,'All stores',n=>offer(n).ready+'/200');
+  if(!callback)cells(foot,'Evergreen',n=>offer(n).store+'/19');
+  cells(foot,'All stores',n=>offer(n).ready+'/'+trace.ordersPerOffer);
+}
+function table(won){
+  ticketTable(el('compare'),won?[12,13,first]:[12,13],[['Evergreen','adbe'],['Lakeview','7bf2'],['Evergreen','1a39']]);
   el('impact').textContent=won?'At 14, all three tickets qualify. Lakeview is the only new ready order compared with 12.':'Evergreen drops from 11 to 10 ready. The warehouse still has 153 ready because other orders take their place.';
 }
 let solved=false,objectURL;
@@ -384,6 +427,25 @@ function tryCounter(n){
 form('propose',()=>tryCounter(el('proposed').valueAsNumber));
 el('proposed').addEventListener('input',()=>{el('feedback').textContent='';});
 button('reveal',()=>win(true));
+function callback(choice){
+  const extra=first+1;
+  const {lost}=model.compare(first,extra);
+  el('prediction').textContent='You chose '+choice+' · Recorded IRIS forecast';
+  el('why14').textContent='At '+extra+', the total rises from '+offer(first).ready+' to '+offer(extra).ready+
+    ' ready, but '+cases[extra][lost[0]].customer+' loses its December 17 order '+lost[0]+'.';
+  ticketTable(el('callbackTable'),[first,extra],[
+    ['Lakeview','7bf2'],['Riverbend','4408'],['Evergreen','1a39'],['Riverbend','a534']
+  ],true);
+  el('proof14').textContent='Across all '+data.index.length+' recorded offers, only '+model.qualifying.join(', ')+
+    ' packs keep all '+offer(12).ready+' orders covered at 12 and add Lakeview 7bf2.';
+  el('callbackQuestion').hidden=true;
+  el('callbackResult').hidden=false;
+  el('requestScript').hidden=false;
+  el('minimumAdvice').hidden=false;
+  jump('verdict');
+}
+button('keep14',()=>callback(first));
+button('take15',()=>callback(first+1));
 function win(reveal){
   solved=true;
   el('proposeLink').hidden=true;
@@ -486,6 +548,12 @@ button('use',()=>{
 el('count').addEventListener('input',()=>{el('result').hidden=true;});
 button('reset',()=>{
   solved=false;
+  el('callbackQuestion').hidden=false;
+  el('callbackResult').hidden=true;
+  el('requestScript').hidden=true;
+  el('minimumAdvice').hidden=true;
+  el('callbackTable').querySelectorAll('thead,tbody,tfoot').forEach(section=>section.remove());
+  for(const id of ['prediction','why14','proof14'])el(id).textContent='';
   for(const k of ['reset','decision','solution','goals','lab','result','math'])el(k).hidden=true;
   el('intro').hidden=false;el('counter').hidden=false;
   el('hint').textContent='Show the pick order';el('hint').setAttribute('aria-expanded','false');

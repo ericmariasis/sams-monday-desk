@@ -1,0 +1,47 @@
+name: Warehouse release checks
+
+"on": [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify the pinned data, warehouse decisions and 431 offers
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "### Warehouse checks · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python -B -u check_release.py | tee "$RUNNER_TEMP/decisions.log"
+          grep '^PASS ' "$RUNNER_TEMP/decisions.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the offline receipt preview and Golden Oven callback in Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/desk-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/desk-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome)"
+          python -B prepare_replay.py
+          node verify_golden_callback.cjs demo/Golden-Oven.html "$RUNNER_TEMP/offers"
+          node verify_monday_decisions.cjs demo/Corner-Pantry-walkthrough.local.html "$RUNNER_TEMP/receiving"
+          echo 'PASS · both driver answers, receipt preview, cancellation and confirmation in Chrome' >> "$GITHUB_STEP_SUMMARY"
+      - name: Install in fresh IRIS and verify the three Workbench gauges
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          github.ref == 'refs/heads/main' ||
+          startsWith(github.ref, 'refs/heads/release/') ||
+          startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -u -c 'from check_release import check_workbench; check_workbench()' | tee "$RUNNER_TEMP/warehouse.log"
+          grep '^PASS disposable IRIS' "$RUNNER_TEMP/warehouse.log" >> "$GITHUB_STEP_SUMMARY"

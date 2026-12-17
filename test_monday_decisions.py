@@ -33,10 +33,36 @@ class ReceiptDateTest(unittest.TestCase):
                 self.assertIn(self.post(**extra)["error"], ("invalid_receipt", "receipt_conflict"))
         self.iris.sql.exec.assert_not_called()
 
-    def test_on_time_and_last_plan_day(self):
-        for day in (12, 21, 22, 28):
+    def test_earlier_or_same_day_does_not_advance_forecast_past_first_offer(self):
+        for day in (12, 15, 16, 17):
             with self.subTest(day=day):
                 self.assertFalse(self.post(receivedOn=f"2026-12-{day}")["duplicate"])
+        self.assertEqual(8, self.iris.sql.exec.call_count)
+
+    def test_comparison_date_requires_confirmation_before_writes(self):
+        for day in (18, 21, 22, 28):
+            with self.subTest(day=day):
+                when = f"2026-12-{day}"
+                self.iris.reset_mock()
+                self.assertIn("Golden Oven", self.post(receivedOn=when)["message"])
+                self.assertIn("changed", self.post(receivedOn=when, confirmReceivedOn="2026-12-17")["message"])
+                self.assertEqual("receipt_conflict", self.post(receivedOn=when, confirmReceivedOn=when,
+                                                               reviewedReceiptCount=1)["error"])
+                self.iris.sql.exec.assert_not_called()
+                result = self.post(receivedOn=when, confirmReceivedOn=when, reviewedReceiptCount=0)
+                self.assertEqual({**self.draft, "receivedOn": when, "part": "PART002"}, result["receipt"])
+                self.assertEqual(2, self.iris.sql.exec.call_count)
+
+    def test_confirmed_forecast_never_rewinds_and_retry_is_idempotent(self):
+        when = "2026-12-21"
+        review = dict(receivedOn=when, confirmReceivedOn=when, reviewedReceiptCount=0)
+        self.receipts.append(self.post(**review)["receipt"])
+        self.assertTrue(self.post(**review)["duplicate"])  # Repeated original click.
+        self.assertTrue(self.post(receivedOn=when)["duplicate"])
+        self.assertEqual(2, self.iris.sql.exec.call_count)
+        for day in (17, 18, 21):
+            self.assertFalse(self.post(lotId="SECOND", receivedOn=f"2026-12-{day}")["duplicate"])
+        self.assertIn("Golden Oven", self.post(lotId="SECOND", receivedOn="2026-12-22")["message"])
         self.assertEqual(8, self.iris.sql.exec.call_count)
 
     def test_next_day_requires_review(self):

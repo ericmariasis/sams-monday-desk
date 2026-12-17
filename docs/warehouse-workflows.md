@@ -8,9 +8,9 @@ Use a fresh full desk started with `python -B start_warehouse.py` for this compa
 
 Find **Hearthside Gifts**, December 16, order ending **71a3**. It needs one more candy cane pack. Switch to **Week only**. The same ticket is covered because earlier orders no longer compete for that stock. The worksheet covers 59 of 77. Select **Check this order with the backlog** before answering the store. For the current practice shift, use **Find a store ticket** and check dispatch separately.
 
-**At receiving**, the selected scope changes how the queue ranks each truck. Saving a receipt affects the whole warehouse. A date after December 28 moves every pending truck beyond the planning period. Choose **Go back and edit** to correct the date before saving. Confirm a later date only if it is the actual arrival.
+**At receiving**, the selected scope changes how the queue ranks each truck. Saving a receipt affects the whole warehouse. If a date moves the forecast past the December 17 pickup, review how many trucks would move and whether Golden Oven’s two dates can still be compared. A date after December 28 moves every pending truck beyond the planning period. The preview leaves the receipt unsaved. Choose **Go back and edit** to keep the draft, or confirm only after checking the delivery date.
 
-To repeat the browser check on a fresh, disposable installation, run `node verify_monday_decisions.cjs <local-desk-URL> <evidence-folder>` with Playwright and Chromium installed. This test records four partial deliveries and an intentionally late receipt. End that practice shift afterward.
+To repeat the browser check on a fresh, disposable installation, run `node verify_monday_decisions.cjs <local-desk-URL> <evidence-folder>` with Playwright and Chromium installed. This test records partial deliveries, a December 21 receipt and an intentionally late receipt. End that practice shift afterward.
 
 ## Compare Golden Oven’s truck dates
 

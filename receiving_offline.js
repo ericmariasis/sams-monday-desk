@@ -112,7 +112,13 @@ function readOfflineReceipts() {
   if (!Array.isArray(entries)) throw new Error('Could not read the saved rehearsal receipts.');
   return entries;
 }
-function writeOfflineReceipts(receipts) {
+// Apply the forecast check only when saving to the receiving ledger. Independent
+// practice scenarios also calculate receipts but never move this desk's dates.
+function writeOfflineReceipts(receipts, confirmedDate) {
+  const day=receipts.at(-1).receivedOn;
+  if (day>'2026-12-17' && day>receivingFloor(receipts.slice(0,-1)) && day!==confirmedDate) {
+    throw new Error('Confirm the date before moving the forecast past December 17.');
+  }
   const store = offlineReceivingStore();
   if (store) store.setItem('holiday-receiving-v1:'+location.pathname,JSON.stringify(receipts));
   else pageReceipts = receipts;

@@ -530,7 +530,13 @@ def verify_receiving(sco, origin):
     short = {**eligible, "lotId": prefix + "SHORT", "expiry": "2027-01-05"}
     late = {**eligible, "lotId": prefix + "LATE", "qty": 1, "receivedOn": "2026-12-21"}
     post(short, 201)
-    post(late, 201)
+    post(late, 400)
+    post({**late, "confirmReceivedOn": "2026-12-18"}, 400)
+    post({**late, "confirmReceivedOn": late["receivedOn"], "reviewedReceiptCount": 0}, 409)
+    check_json(client, origin, QUEUE_ROUTE, 200, {"assumedReceiptFloor": "2026-12-15"}, log_body=False)
+    post({**late, "confirmReceivedOn": late["receivedOn"], "reviewedReceiptCount": 1}, 201)
+    post(late, 200)
+    check_json(client, origin, QUEUE_ROUTE, 200, {"assumedReceiptFloor": late["receivedOn"]}, log_body=False)
     check_json(client, origin, RECOVERY_ROUTE, 200, {"ready": 59, "total": 77}, log_body=False)
     with ThreadPoolExecutor(2) as workers:
         responses = list(workers.map(post, (eligible, eligible)))

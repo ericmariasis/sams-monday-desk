@@ -6,7 +6,7 @@
 
 **[Try Golden Oven in your browser](demo/Golden-Oven.html)** · Can one more candy cane pack hurt Evergreen? Choose a delivery, make a counteroffer and save a one-page handoff. This recorded IRIS forecast works offline even when both live shifts are busy. [Verify the picks](README.md#verify-the-golden-oven-picks) with `python -B verify_evergreen_offer.py` after setup.
 
-**[Install with Docker](#get-the-project)** · Run your own desk and SCO Workbench. The first build can take about 22 minutes on a smaller computer.
+**[Install with Docker](#get-the-project)** · Open the desk while SCO Workbench builds. Allow about 47 minutes for the first full setup on a smaller computer. [See the measured times and recovery steps](README.md#run-locally-with-iris).
 
 [Watch with English captions](demo/Sams-Monday.html) · [Play on phone](demo/Sams-Monday-phone.mp4) · [Read the transcript](demo/Sams-Monday-transcript.md)
 
